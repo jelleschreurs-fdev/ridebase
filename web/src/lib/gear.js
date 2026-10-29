@@ -1,0 +1,36 @@
+// Fietsen en onderdelen: welke fiets bij een rit hoort, en opmaak voor slijtage.
+export const COUNT_LABEL = { outdoor: 'buiten', indoor: 'binnen', all: 'binnen en buiten' }
+export const gearType = (gear, part) => gear?.types?.find(t => t.id === part)
+export const fmtDay = d => d ? new Date(String(d).slice(0, 10) + 'T12:00').toLocaleDateString('nl-BE', { day: 'numeric', month: 'short', year: 'numeric' }) : '–'
+export const fmtAge = days => { const m = Math.floor(days / 30.4); return m < 1 ? `${days} d` : m < 12 ? `${m} mnd` : `${Math.floor(m / 12)} j ${m % 12 ? (m % 12) + ' mnd' : ''}`.trim() }
+export const fmtNum = n => Number(n || 0).toLocaleString('nl-BE')
+
+export function rideIndoor (r) {
+  if (r.kind === 'local') return !!r.virtual || ['mywhoosh', 'cloud'].includes(r.source)
+  return /indoor|virtual|trainer/.test(r.garmin?.type || '')
+}
+export const rideKeys = r => [r.key, r.garmin?.id ? `g:${r.garmin.id}` : null].filter(Boolean)
+export const rideGear = (r, gear) => rideKeys(r).map(k => gear?.rides?.[k]).find(Boolean) || null
+export function rideBike (r, gear) {
+  const bikes = gear?.bikes || [], g = rideGear(r, gear)
+  return (g && bikes.find(b => b.id === g.bike)) || bikes.find(b => rideIndoor(r) ? b.indoor : b.outdoor) || null
+}
+export function compInfo (gear, id) {
+  for (const b of gear?.bikes || []) {
+    const c = b.components.find(x => x.id === id)
+    if (c) return { b, c, t: gearType(gear, c.part), st: gear.stats?.[id] || {} }
+  }
+  return null
+}
+export function wearInfo (st, c) {
+  if (st.pct == null) return null
+  const lim = [c.limit_km ? `${fmtNum(c.limit_km)} km` : null, c.limit_months ? `${c.limit_months} mnd` : null].filter(Boolean).join(' of ')
+  const far = st.eta && (new Date(st.eta) - Date.now()) > 3 * 365 * 864e5
+  const when = st.status === 'due' ? 'Nu vervangen' : far ? 'Nog ruim op tijd'
+    : st.eta ? `Vervangen rond ${fmtDay(st.eta)}${st.eta_by === 'leeftijd' ? ' (leeftijd)' : ''}` : 'Nog geen tempo om te schatten'
+  return { pct: Math.min(1, st.pct), label: `${Math.round(st.pct * 100)}% van ${lim}`, when, status: st.status }
+}
+export function bikeAlerts (b, gear) {
+  const live = b.components.filter(c => !c.retired), st = gear?.stats || {}
+  return { live, due: live.filter(c => st[c.id]?.status === 'due'), soon: live.filter(c => st[c.id]?.status === 'soon') }
+}

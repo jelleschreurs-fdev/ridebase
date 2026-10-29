@@ -1,0 +1,30 @@
+<script setup>
+import { onMounted, onBeforeUnmount } from 'vue'
+import { store, load, pollEvents } from './store.js'
+import TopBar from './components/TopBar.vue'
+import ConnectDialog from './components/ConnectDialog.vue'
+import GearDialog from './components/GearDialog.vue'
+
+let timer = 0
+onMounted(async () => {
+  await load(); pollEvents()
+  timer = setInterval(pollEvents, 60 * 1000)
+})
+onBeforeUnmount(() => clearInterval(timer))
+</script>
+
+<template>
+  <div class="wrap">
+    <TopBar />
+    <main>
+      <router-view v-slot="{ Component }">
+        <component :is="Component" />
+      </router-view>
+    </main>
+  </div>
+  <ConnectDialog />
+  <GearDialog />
+  <div class="toasts" aria-live="polite">
+    <div v-for="t in store.toasts" :key="t.id" class="toast" role="status">{{ t.msg }}</div>
+  </div>
+</template>

@@ -1,0 +1,43 @@
+<script setup>
+import { computed } from 'vue'
+import { store } from '../store.js'
+const b = computed(() => store.body)
+const hasLoad = computed(() => b.value?.series.some(x => x.load || x.missing))
+const max = computed(() => Math.max(...b.value.series.map(x => x.load + x.missing), 1))
+const extra = computed(() => b.value.acute_full - b.value.acute)
+const scale = v => Math.min(Math.max((v - 0.4) / (1.8 - 0.4), 0), 1) * 100
+const moved = computed(() => b.value.ratio_full != null && b.value.ratio != null && Math.abs(b.value.ratio_full - b.value.ratio) > 0.01)
+const fmtR = v => v.toFixed(2).replace('.', ',')
+const day = d => new Date(d).toLocaleDateString('nl-BE', { day: 'numeric', month: 'short' })
+</script>
+
+<template>
+  <section class="card" aria-labelledby="load-h">
+    <div class="card-head"><h2 id="load-h">Belasting deze week</h2><span class="sub">{{ b?.source === 'personal_api' ? 'via Garmin Personal API' : '' }}</span></div>
+    <div v-if="!b" class="body-empty">{{ store.plan ? 'Belasting kon niet berekend worden.' : 'Wordt berekend…' }}</div>
+    <div v-else-if="!hasLoad" class="body-empty">Geen trainingsbelasting gevonden. Die komt uit Garmin: koppel de Personal API om ze te zien.
+      <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
+    <div v-else class="load-body">
+      <div class="big"><span class="n">{{ b.acute }}</span><span class="u">in Garmin, laatste 7 dagen</span>
+        <span v-if="extra > 0" class="plus" title="Geschat op basis van je eigen ritten in Garmin">+{{ extra }} na uploaden</span></div>
+      <div class="bars" role="img" aria-label="Belasting per dag over 28 dagen">
+        <div v-for="(x, i) in b.series" :key="x.date" class="b" :class="{ wk: i >= 21 }" :title="`${day(x.date)}: ${Math.round(x.load)}${x.missing ? `, ±${Math.round(x.missing)} ontbreekt` : ''}`">
+          <i v-if="x.load" :style="{ height: (x.load / max * 100).toFixed(1) + '%' }"></i>
+          <i v-if="x.missing" class="miss" :style="{ height: Math.max(x.missing / max * 100, 6).toFixed(1) + '%' }"></i>
+          <i v-if="!x.load && !x.missing" class="zero"></i>
+        </div>
+      </div>
+      <div class="bars-axis"><span>4 weken geleden</span><span>vandaag</span></div>
+      <div class="legend"><span><i style="background:var(--cobalt)"></i>deze week</span><span><i style="background:var(--ink);opacity:.8"></i>vorige weken</span>
+        <span v-if="b.missing.length"><i style="background:repeating-linear-gradient(-45deg,var(--add) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--add)"></i>ontbreekt in Garmin (schatting)</span></div>
+      <div v-if="b.ratio != null" class="gauge">
+        <div class="gauge-top"><span>Deze week tegenover het gemiddelde van 4 weken</span><b>{{ fmtR(b.ratio) }}<span v-if="moved" style="color:var(--add)"> wordt {{ fmtR(b.ratio_full) }}</span></b></div>
+        <div class="track"><span class="band" :style="{ left: scale(0.8) + '%', right: (100 - scale(1.3)) + '%' }"></span>
+          <span class="m now" :style="{ left: scale(b.ratio) + '%' }" title="Nu in Garmin"></span>
+          <span v-if="moved" class="m full" :style="{ left: scale(b.ratio_full) + '%' }" title="Na uploaden"></span></div>
+        <div class="track-axis"><span :style="{ left: scale(0.8) + '%' }">0,8</span><span :style="{ left: scale(1.3) + '%' }">1,3</span></div>
+      </div>
+      <ul v-if="b.notes.length" class="notes"><li v-for="n in b.notes" :key="n.text"><span class="dot" :class="n.level === 'warn' ? 'w' : 'b'"></span><span>{{ n.text }}</span></li></ul>
+    </div>
+  </section>
+</template>
