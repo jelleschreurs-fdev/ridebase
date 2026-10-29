@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import { store, setFocus, toggleSelect } from '../store.js'
-import { SELECTABLE, MARK, metrics, metricsG, sportName, fmtTime, lineType, shiftText, estimateFor } from '../lib/format.js'
+import { SELECTABLE, MARK, metrics, metricsG, sportName, fmtTime, lineType, estimateFor } from '../lib/format.js'
+import { lineBadge, lineVia } from '../lib/sync.js'
 import DiffDetail from './DiffDetail.vue'
 
 const props = defineProps({ r: { type: Object, required: true }, unified: Boolean })
@@ -16,21 +17,8 @@ const est = computed(() => estimateFor(store.body, props.r.key))
 const fresh = computed(() => store.fresh.has(props.r.key))
 const cls = computed(() => [`l-${t.value}`, { noload: props.r.verify === 'no_load', on: sel.value, open: isOpen.value, focus: store.focusKey === props.r.key, fresh: fresh.value }])
 
-const badge = computed(() => {
-  const x = props.r
-  if (t.value === 'done') return x.verify === 'no_load' ? ['warn', 'Geen trainingsbelasting'] : ['add', x.verify === 'verified' ? 'Staat in Garmin' : 'Geüpload']
-  const common = { new: sel.value ? ['add', 'Wordt toegevoegd'] : ['', 'Niet geselecteerd'], failed: ['bad', 'Mislukt'], exported: ['warn', 'Nog importeren'], unverified: ['warn', 'Niet bevestigd'] }
-  if (props.unified) return { ...common, overlap: ['warn', 'Overlapt'], ctx: ['', 'Al in Garmin'], ignored: ['', 'Genegeerd'] }[t.value] || null
-  return { ...common, overlap: g.value ? ['warn', shiftText(x.start, g.value.start)] : null }[t.value] || null
-})
-const via = computed(() => {
-  const x = props.r, gg = g.value
-  if (x.kind !== 'local') return 'Alleen in Garmin'
-  if (t.value === 'unverified') return 'Geüpload, nog niet teruggevonden in Garmin'
-  if (x.state === 'garmin_device') return 'Opgenomen door je Garmin-toestel'
-  if (gg && t.value !== 'new') return `In Garmin als ${gg.name || gg.type}${t.value === 'overlap' ? `, ${shiftText(x.start, gg.start).toLowerCase()}` : ''}${gg.training_load ? `, load ${Math.round(gg.training_load)}` : x.verify === 'no_load' ? ', zonder trainingsbelasting' : ''}`
-  return ''
-})
+const badge = computed(() => lineBadge(props.r, { selected: sel.value, unified: props.unified }))
+const via = computed(() => lineVia(props.r))
 function toggleOpen () { const k = props.r.key; store.open.has(k) ? store.open.delete(k) : store.open.add(k); store.focusKey = k }
 function pick () { toggleSelect(props.r.key); store.focusKey = props.r.key }
 function rowClick (e) { if (!e.target.closest('.detail, input, button')) setFocus(props.r.key) }
@@ -48,7 +36,7 @@ function rowClick (e) { if (!e.target.closest('.detail, input, button')) setFocu
       <div v-if="via" class="via">{{ via }}</div>
     </div>
     <div class="tail"><span v-if="badge" class="badge" :class="badge[0]">{{ badge[1] }}</span>
-      <button class="expand" :aria-expanded="isOpen" aria-label="Details" @click="toggleOpen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5"/></svg></button></div>
+      <button class="expand" :aria-expanded="isOpen" aria-label="Details" @click="toggleOpen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5" /></svg></button></div>
     <DiffDetail v-if="isOpen" :r="r" />
   </div>
 
@@ -72,7 +60,7 @@ function rowClick (e) { if (!e.target.closest('.detail, input, button')) setFocu
       <div v-else-if="r.state === 'garmin_device'" class="cell empty">Opgenomen door je Garmin-toestel</div>
       <div v-else class="cell empty">Niet gevonden</div>
       <div class="tail"><span v-if="badge" class="badge" :class="badge[0]">{{ badge[1] }}</span>
-        <button class="expand" :aria-expanded="isOpen" aria-label="Details" @click="toggleOpen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5"/></svg></button></div>
+        <button class="expand" :aria-expanded="isOpen" aria-label="Details" @click="toggleOpen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5" /></svg></button></div>
     </div>
     <DiffDetail v-if="isOpen" :r="r" />
   </div>

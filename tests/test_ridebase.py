@@ -13,7 +13,9 @@ def env(tmp_path, monkeypatch):
     (tmp_path / "mw").mkdir()
     import importlib
     from m2g import paths, plan, ledger
-    importlib.reload(paths); importlib.reload(ledger); importlib.reload(plan)
+    importlib.reload(paths)
+    importlib.reload(ledger)
+    importlib.reload(plan)
     paths.ensure_dirs()
     return tmp_path, paths, plan, ledger
 
@@ -49,7 +51,7 @@ def test_gear_km_indoor_outdoor_and_replace(env, tmp_path):
 
 
 def test_gear_clean_look_import_and_no_photos(env, tmp_path):
-    import importlib, json
+    import importlib
     from ridebase import gear
     importlib.reload(gear)
     cfg = gear.save({"bikes": [{"name": "A", "indoor": 1, "components": [
@@ -59,7 +61,8 @@ def test_gear_clean_look_import_and_no_photos(env, tmp_path):
     assert len(b["components"]) == 1 and b["components"][0]["counts"] == "all" and "photo" not in b
     assert b["look"]["type"] == "tt" and b["look"]["frame"] == "#F2F4FB" and b["look"]["accent"] == "#FFD400"
     assert b["look"]["wheel_front"] == "deep" and b["look"]["accent_parts"] == ["fork"]
-    gear.PHOTOS.mkdir(parents=True); (gear.PHOTOS / "x.png").write_bytes(b"x")
+    gear.PHOTOS.mkdir(parents=True)
+    (gear.PHOTOS / "x.png").write_bytes(b"x")
     cfg = gear.import_bikes({"bikes": [{"name": "a", "look": {"type": "road", "frame": "#EEEEEE"}},
                                        {"name": "Focus", "outdoor": True, "look": {"type": "road", "brakes": "disc"},
                                         "components": [{"part": "tire_front", "name": "GP"}]}]})
@@ -103,7 +106,9 @@ def test_app_serves_frontend_and_gear_api(env, tmp_path, monkeypatch):
     from http.server import ThreadingHTTPServer
     from m2g import server
     from ridebase import app, gear
-    importlib.reload(server); importlib.reload(gear); importlib.reload(app)
+    importlib.reload(server)
+    importlib.reload(gear)
+    importlib.reload(app)
     monkeypatch.setattr(app, "_app_file", lambda rel: {"index.html": b"<div id=app></div>", "assets/x.js": b"1"}.get(rel))
     server.STATE = type("S", (), {"lock": threading.Lock(), "backend": None})()
     app.register()
@@ -113,7 +118,8 @@ def test_app_serves_frontend_and_gear_api(env, tmp_path, monkeypatch):
     try:
         assert urllib.request.urlopen(base + "/").read() == b"<div id=app></div>"
         assert urllib.request.urlopen(base + "/materiaal").read() == b"<div id=app></div>"   # navigatie in de app
-        r = urllib.request.urlopen(base + "/assets/x.js"); assert r.read() == b"1" and "javascript" in r.headers["Content-Type"]
+        r = urllib.request.urlopen(base + "/assets/x.js")
+        assert r.read() == b"1" and "javascript" in r.headers["Content-Type"]
         req = urllib.request.Request(base + "/api/gear", data=json.dumps({"bikes": [{"name": "TT", "indoor": True}]}).encode(),
                                      headers={"X-M2G": "1", "Content-Type": "application/json"})
         assert json.loads(urllib.request.urlopen(req).read())["bikes"][0]["name"] == "TT"

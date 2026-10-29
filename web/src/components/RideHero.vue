@@ -3,13 +3,14 @@
 import { ref, computed, watch } from 'vue'
 import { store, artState, focusRows, focusRow, setFocus, rideStreams, toggleSelect, assignRide, toast } from '../store.js'
 import { bikeSvg, shoeSvg } from '../lib/bikeArt.js'
-import { SELECTABLE, SOURCE, fmtDur, fmtKm, fmtHr, fmtClock, fmtDate, fmtTime, sportName, isRun, lineType, estimateFor } from '../lib/format.js'
-import { rideBike, rideGear, rideKeys, rideIndoor, bikeAlerts } from '../lib/gear.js'
+import { SELECTABLE, SOURCE, fmtClock, fmtDate, fmtTime, sportName, isRun } from '../lib/format.js'
+import { rideBike, rideGear, rideKeys, bikeAlerts } from '../lib/gear.js'
+import { rideHeadline, rideSpec, stateTag, zoneShares, stripBars, bikeSource } from '../lib/ride.js'
 import BikeStage from './BikeStage.vue'
 import BikeCard from './BikeCard.vue'
 import BikeSwitch from './BikeSwitch.vue'
 
-const props = defineProps({ showUpload: { type: Boolean, default: true } })
+defineProps({ showUpload: { type: Boolean, default: true } })
 const stage = ref(null)
 const r = computed(focusRow)
 const rows = computed(focusRows)
@@ -31,50 +32,12 @@ const art = computed(() => {
   return run.value ? shoeSvg(r.value, { drawn: d }) : bikeSvg(r.value, st.value, { gear: store.gear, drawn: d })
 })
 const g = computed(() => r.value?.garmin)
-const big = computed(() => {
-  const est = estimateFor(store.body, r.value?.key)
-  if (g.value?.training_load) return [Math.round(g.value.training_load), 'trainingsbelasting in Garmin']
-  if (est) return ['±' + est, 'geschatte belasting, nog niet in Garmin']
-  return [fmtDur(r.value?.duration_s || g.value?.duration_s) || '–', 'duur']
-})
-const spec = computed(() => {
-  const x = r.value, gg = g.value || {}, out = []
-  const dk = [fmtDur(x.duration_s || gg.duration_s), fmtKm(x.distance_m || gg.distance_m)].filter(Boolean).join(' · ')
-  if (dk) out.push([dk, 'duur · afstand'])
-  const hr = fmtHr(x.avg_hr || gg.avg_hr); if (hr) out.push([hr, 'gem. hartslag'])
-  const w = rideGear(x, store.gear)?.weather
-  if (w && (w.temp_c != null || w.desc)) out.push([[w.temp_c != null ? `${Math.round(w.temp_c)} °C` : null, w.wet ? 'nat' : null].filter(Boolean).join(' · ') || '–', w.wet ? 'natte rit, telt zwaarder' : (w.desc || 'weer')])
-  return out
-})
-const tag = computed(() => {
-  const x = r.value, t = lineType(x), sel = store.selected.has(x.key)
-  return {
-    new: ['add', sel ? 'Wordt toegevoegd aan Garmin' : 'Nog niet in Garmin'],
-    failed: ['warn', 'Upload mislukt'], exported: ['warn', 'Klaargezet, nog importeren'],
-    unverified: ['warn', 'Geüpload, nog niet bevestigd'], overlap: ['', 'Waarschijnlijk al in Garmin'],
-    ctx: ['', 'Staat al in Garmin'], ignored: ['', 'Genegeerd'], garmin_only: ['', 'Alleen in Garmin'],
-    done: x.verify === 'no_load' ? ['warn', 'In Garmin, telt niet mee'] : ['add', 'Staat in Garmin'],
-  }[t] || ['', '']
-})
-const zones = computed(() => {
-  const z = store.body?.zones?.floors, s = st.value
-  let cnt = null
-  if (z && s?.hr_samples?.length) {
-    cnt = [0, 0, 0, 0, 0]
-    s.hr_samples.forEach(h => { let i = -1; z.forEach((f, k) => { if (h >= f) i = k }); if (i >= 0) cnt[i]++ })
-  } else if (g.value?.hr_zones_s) cnt = g.value.hr_zones_s.map(x => x || 0)
-  if (!cnt) return null
-  const tot = cnt.reduce((a, b) => a + b, 0) || 1
-  return cnt.map((c, i) => { const pct = c / tot; return { i, pct: Math.round(pct * 100), on: Math.round(pct * 28) } })
-})
-const strip = computed(() => {
-  const s = st.value, usePower = s?.power?.some(Boolean), p = usePower ? s.power : s?.hr
-  if (!p?.length) return null
-  const vals = p.map(v => v || 0), max = Math.max(...vals) || 1
-  const p95 = [...vals].sort((a, b) => a - b)[Math.floor(vals.length * 0.95)]
-  return { what: usePower ? 'vermogen' : 'hartslag', end: fmtClock(s.t.at(-1)),
-    bars: vals.map(v => ({ cls: v >= p95 && v > 0 ? 'peak' : v < max * 0.35 ? 'lo' : '', h: Math.max(8, v / max * 100).toFixed(1) })) }
-})
+const head = computed(() => rideHeadline(r.value, store.body))
+const big = computed(() => [head.value.value, head.value.label])
+const spec = computed(() => rideSpec(r.value, store.gear))
+const tag = computed(() => stateTag(r.value, store.selected.has(r.value.key)))
+const zones = computed(() => zoneShares(r.value, st.value, store.body?.zones?.floors))
+const strip = computed(() => stripBars(st.value))
 const live = ref('')
 function scrub (e) {
   const s = st.value, el = e.currentTarget, rect = el.getBoundingClientRect()
@@ -88,7 +51,7 @@ function scrub (e) {
 function unscrub () { live.value = ''; stage.value?.svg()?.querySelector('.cursor')?.remove() }
 
 const step = d => { const n = rows.value[idx.value + d]; if (n) setFocus(n.key) }
-const by = computed(() => { const gg = rideGear(r.value, store.gear); return gg?.by === 'garmin' ? 'uit Garmin' : gg?.by === 'zelf' ? 'zelf gekozen' : rideIndoor(r.value) ? 'binnenfiets' : 'buitenfiets' })
+const by = computed(() => bikeSource(r.value, store.gear))
 const manual = computed(() => rideGear(r.value, store.gear)?.by === 'zelf')
 const alerts = computed(() => rb.value ? bikeAlerts(rb.value, store.gear) : null)
 async function pickBike (e) { try { artState.drawn = true; await assignRide(rideKeys(r.value), e.target.value) } catch (err) { toast(err.message) } }
@@ -109,8 +72,8 @@ function viewBike (id) { artState.drawn = false; store.viewBike = id && id !== r
           <div class="hero-sub">{{ fmtDate(r.start) }}, {{ fmtTime(r.start) }}</div>
         </div>
         <div class="hero-nav">
-          <button type="button" aria-label="Vorige rit" :disabled="idx <= 0" @click.stop="step(-1)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L5 8l5 5"/></svg></button>
-          <button type="button" aria-label="Volgende rit" :disabled="idx >= rows.length - 1" @click.stop="step(1)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button type="button" aria-label="Vorige rit" :disabled="idx <= 0" @click.stop="step(-1)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L5 8l5 5" /></svg></button>
+          <button type="button" aria-label="Volgende rit" :disabled="idx >= rows.length - 1" @click.stop="step(1)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5" /></svg></button>
         </div>
       </div>
       <BikeSwitch v-if="!run" :active="rb?.id" :ride-bike="rb?.id" @select="viewBike" />
@@ -148,7 +111,7 @@ function viewBike (id) { artState.drawn = false; store.viewBike = id && id !== r
           <div class="zones-cap">Tijd per hartslagzone</div>
           <div class="zones">
             <div v-for="z in zones" :key="z.i" class="zone" :title="`Zone ${z.i + 1}: ${z.pct}%`">
-              <div class="dots"><b v-for="k in 28" :key="k" :class="k - 1 >= 28 - z.on ? (z.i >= 3 ? 'hot' : 'on') : ''"></b></div>
+              <div class="dots"><b v-for="k in 28" :key="k" :class="k - 1 >= 28 - z.dots ? (z.i >= 3 ? 'hot' : 'on') : ''"></b></div>
               <span>Z{{ z.i + 1 }} {{ z.pct }}%</span>
             </div>
           </div>

@@ -34,3 +34,17 @@ export function bikeAlerts (b, gear) {
   const live = b.components.filter(c => !c.retired), st = gear?.stats || {}
   return { live, due: live.filter(c => st[c.id]?.status === 'due'), soon: live.filter(c => st[c.id]?.status === 'soon') }
 }
+
+/** Kort vervangadvies voor de onderdelentabel als [toon, tekst]. */
+export function partState (c, s = {}) {
+  if (c.retired) return ['', `vervangen ${fmtDay(c.retired)}`]
+  if (s.status === 'due') return ['due', 'nu vervangen']
+  if (s.status === 'soon') return ['soon', `rond ${fmtDay(s.eta)}`]
+  return ['', s.pct == null ? 'geen grens' : s.eta ? `rond ${fmtDay(s.eta)}` : 'in orde']
+}
+
+/** Volgorde: te vervangen, bijna op, dan meest versleten; vervangen onderdelen achteraan. */
+export function wearRank (c, s = {}) {
+  if (c.retired) return -9
+  return s.status === 'due' ? 3 : s.status === 'soon' ? 2 : (s.pct ?? -1)
+}

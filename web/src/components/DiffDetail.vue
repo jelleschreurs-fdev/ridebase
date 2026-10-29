@@ -1,11 +1,11 @@
 <script setup>
 import { computed } from 'vue'
 import { store, mark } from '../store.js'
-import { SELECTABLE, SOURCE, fmtTime, fmtDur, fmtKm, fmtW, fmtHr, lineType, estimateFor } from '../lib/format.js'
+import { SOURCE, fmtTime, fmtDur, fmtKm, fmtW, fmtHr, estimateFor } from '../lib/format.js'
+import { detailWhy, detailActions } from '../lib/sync.js'
 
 const props = defineProps({ r: { type: Object, required: true } })
 const g = computed(() => props.r.garmin)
-const t = computed(() => lineType(props.r))
 const est = computed(() => estimateFor(store.body, props.r.key))
 const rows = computed(() => {
   const x = props.r, gg = g.value
@@ -17,31 +17,8 @@ const rows = computed(() => {
 })
 const extra = computed(() => [['Genorm. vermogen', fmtW(props.r.np)], ['Max. vermogen', fmtW(props.r.max_power)],
   ['Calorieën', props.r.calories ? `${props.r.calories} kcal` : null], ['Hoogtemeters', props.r.ascent_m != null ? `${Math.round(props.r.ascent_m)} m` : null]].filter(x => x[1]))
-const why = computed(() => {
-  const x = props.r, gg = g.value, det = x.ledger?.detail
-  return {
-    new: 'Geen activiteit in Garmin Connect met dezelfde starttijd of overlappende duur. Selecteer de rit om hem te uploaden.' + (est.value ? ' De geschatte belasting komt uit je eigen ritten in Garmin, per minuut gerekend.' : ''),
-    failed: `De vorige upload mislukte${det ? `: ${det}` : '.'} Selecteer om opnieuw te proberen.`,
-    exported: `Klaargezet als bestand${det ? `: ${det}` : '.'} Importeer het in Garmin Connect en markeer het daarna hier.`,
-    ctx: x.state === 'garmin_device' ? 'Dit bestand komt van een Garmin-toestel en staat dus al in Garmin Connect.' : 'Zelfde starttijd (binnen 2 minuten). Wordt niet opnieuw geüpload.',
-    overlap: 'De starttijd verschilt, maar de ritten overlappen minstens voor de helft in tijd. Waarschijnlijk dezelfde rit, opgenomen door een ander toestel. Wordt niet geüpload.',
-    done: `Geüpload${x.ledger?.updated ? ` op ${new Date(x.ledger.updated).toLocaleString('nl-BE', { dateStyle: 'medium', timeStyle: 'short' })}` : ''}. ` + ({
-      verified: 'Garmin bevestigt dat de rit er staat' + (gg?.training_load ? `, met een trainingsbelasting van ${Math.round(gg.training_load)}.` : '.'),
-      no_load: 'De rit staat in Garmin, maar Garmin berekende geen trainingsbelasting. Hij telt dus niet mee in je trainingsstatus. Garmin doet dat meestal alleen voor bestanden van een Garmin-toestel of een erkende partner.',
-    }[x.verify] || ''),
-    unverified: 'De upload slaagde, maar de rit staat nog niet in je Garmin-activiteiten. Garmin verwerkt imports soms met vertraging. Vergelijk straks opnieuw. Blijft hij weg, zet hem dan terug en probeer opnieuw.',
-    ignored: 'Je koos om deze rit niet te uploaden.',
-    garmin_only: 'Staat in Garmin Connect zonder lokaal bestand, bijvoorbeeld een loop- of zwemsessie van je horloge.',
-  }[t.value]
-})
-const acts = computed(() => {
-  const x = props.r, a = []
-  if (x.kind !== 'local') return a
-  if (SELECTABLE.includes(x.state)) a.push(['ignore', 'Negeren'])
-  if (x.state === 'exported') a.push(['uploaded', 'Ik heb hem geïmporteerd'])
-  if (['ignored', 'done', 'failed', 'exported', 'unverified'].includes(x.state) && x.ledger) a.push(['reset', 'Terugzetten'])
-  return a
-})
+const why = computed(() => detailWhy(props.r, store.body))
+const acts = computed(() => detailActions(props.r))
 </script>
 
 <template>

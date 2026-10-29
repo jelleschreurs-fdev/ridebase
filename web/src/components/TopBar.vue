@@ -21,7 +21,7 @@ const badge = name => name === 'sync' ? nNew.value : name === 'materiaal' ? nDue
 <template>
   <header class="top">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4"/><circle cx="18" cy="15" r="4"/><path d="M6 15l4-7h6l2 7M10 8l2 7"/></svg></span>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="15" r="4" /><circle cx="18" cy="15" r="4" /><path d="M6 15l4-7h6l2 7M10 8l2 7" /></svg></span>
       <span class="brand-name">Ridebase</span>
     </div>
     <nav class="nav" aria-label="Onderdelen">

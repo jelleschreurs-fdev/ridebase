@@ -5,7 +5,7 @@ Kilometers komen uit je ritten: fietsactiviteiten in Garmin plus lokale MyWhoosh
 buiten voor de fiets die je buiten gebruikt. Per onderdeel kies je of het buiten, binnen of
 allebei meetelt: banden slijten niet op een trainer, de cassette van de trainer wel.
 
-Alles staat in ~/.mywhoosh-sync/gear.json en bikes/<id>.png, nooit in de repo.
+Alles staat in ~/.mywhoosh-sync/gear.json, nooit in de repo. Fietsen worden getekend, er worden geen foto's bewaard.
 """
 import json
 import logging
@@ -47,7 +47,7 @@ PART_TYPES = [
     ("trainer_cassette", "Cassette van de trainer", [-480, 160], "indoor", 15000, None),
     ("trainer", "Rollen of trainer", [-399, -266], "indoor", None, None),
 ]
-TYPES = {t[0]: dict(zip(("id", "label", "at", "counts", "limit_km", "limit_months"), t)) for t in PART_TYPES}
+TYPES = {t[0]: dict(zip(("id", "label", "at", "counts", "limit_km", "limit_months"), t, strict=False)) for t in PART_TYPES}
 
 
 def _id():
@@ -132,7 +132,6 @@ def assign_ride(ride_keys, bike_id):
 
 
 def save(cfg):
-    old = {b["id"]: b for b in load()["bikes"]}
     keep_assign = "assign" not in cfg
     cfg = _clean(cfg)
     if keep_assign:
@@ -160,7 +159,8 @@ def import_bikes(data):
         b = by_name.get(name.lower())
         if not b:
             b = new_bike(name, indoor=bool(nb.get("indoor")), outdoor=bool(nb.get("outdoor")))
-            cfg["bikes"].append(b); by_name[name.lower()] = b
+            cfg["bikes"].append(b)
+            by_name[name.lower()] = b
         b["look"] = {**(b.get("look") or {}), **(nb.get("look") or {})}
         for k in ("indoor", "outdoor"):
             if k in nb:
@@ -335,6 +335,11 @@ def _add_months(d, m):
     return date(d.year + y, mo + 1, min(d.day, 28))
 
 
+def _counts_for(c, r, start, end):
+    """Telt deze rit voor dit onderdeel? Binnen de montageperiode en binnen/buiten volgens het onderdeel."""
+    return start <= r["day"] <= end and (c["counts"] == "all" or (c["counts"] == "indoor") == r["indoor"])
+
+
 def compute(cfg, ride_list, today=None):
     """Per onderdeel: km (binnen/buiten), leeftijd, slijtage en geschatte vervangdatum."""
     today = today or date.today()
@@ -345,8 +350,7 @@ def compute(cfg, ride_list, today=None):
         bike_rides = [r for r in ride_list if r["bike"] == b["id"]]
         for c in b["components"]:
             start, end = _d(c["installed"]), _d(c["retired"]) or today
-            ok = lambda r: start <= r["day"] <= end and (c["counts"] == "all" or (c["counts"] == "indoor") == r["indoor"])
-            mine = [r for r in bike_rides if ok(r)]
+            mine = [r for r in bike_rides if _counts_for(c, r, start, end)]
             km_in = sum(r["km"] for r in mine if r["indoor"])
             km_out = sum(r["km"] for r in mine if not r["indoor"])
             km = (c.get("start_km") or 0) + km_in + km_out

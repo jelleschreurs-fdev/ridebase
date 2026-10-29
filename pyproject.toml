@@ -10,10 +10,10 @@ readme = "README.md"
 license = { text = "GPL-3.0-or-later" }
 requires-python = ">=3.12"
 # mywhoosh-sync staat (nog) niet op PyPI: installeer het mee met pipx --preinstall, zie README.
-dependencies = ["mywhoosh-sync>=0.1"]
+dependencies = ["mywhoosh-sync>=0.2,<0.3"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff==0.7.4"]
 
 [project.scripts]
 ridebase = "ridebase.cli:main"
@@ -23,3 +23,13 @@ packages = ["ridebase"]
 
 [tool.setuptools.package-data]
 ridebase = ["static/app/*", "static/app/assets/*"]
+
+[tool.ruff]
+line-length = 160
+extend-exclude = ["build", "web"]
+
+[tool.ruff.lint]
+# fouten en waarschijnlijke bugs; opmaak bewaken we niet
+select = ["E4", "E7", "E9", "F", "B"]
+# korte lambda's als lokale helpers zijn een bewuste stijlkeuze
+ignore = ["E731"]

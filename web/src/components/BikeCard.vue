@@ -3,7 +3,7 @@
 import { ref, computed } from 'vue'
 import { store, artState } from '../store.js'
 import { bikeSvg } from '../lib/bikeArt.js'
-import { gearType, fmtDay, fmtNum } from '../lib/gear.js'
+import { gearType, fmtDay, fmtNum, wearRank } from '../lib/gear.js'
 import BikeStage from './BikeStage.vue'
 import BikeSwitch from './BikeSwitch.vue'
 
@@ -18,8 +18,7 @@ const emit = defineEmits(['select', 'back'])
 const stage = ref(null)
 const st = computed(() => store.gear?.stats || {})
 const bs = computed(() => store.gear?.bike_stats?.[props.bike.id] || {})
-const rank = c => st.value[c.id]?.status === 'due' ? 3 : st.value[c.id]?.status === 'soon' ? 2 : (st.value[c.id]?.pct ?? -1)
-const live = computed(() => props.bike.components.filter(c => !c.retired).sort((x, y) => rank(y) - rank(x)))
+const live = computed(() => props.bike.components.filter(c => !c.retired).sort((x, y) => wearRank(y, st.value[y.id]) - wearRank(x, st.value[x.id])))
 const shown = computed(() => live.value.slice(0, props.limit))
 const art = computed(() => {
   const d = artState.drawn; artState.drawn = true

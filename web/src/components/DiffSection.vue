@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { store, addFiles, fetchMyWhoosh } from '../store.js'
-import { SELECTABLE, lineType, weekStart, isoWeek } from '../lib/format.js'
+import { diffCounts, blockClass, filterRows, groupByWeek } from '../lib/sync.js'
 import DiffLine from './DiffLine.vue'
 
 const narrow = ref(false), drop = ref(false), fetching = ref(false)
@@ -11,20 +11,13 @@ onBeforeUnmount(() => mq.removeEventListener('change', sync))
 
 const unified = computed(() => store.view === 'unified' || narrow.value)
 const rows = computed(() => store.plan?.rows || [])
-const count = t => rows.value.filter(r => lineType(r) === t).length
-const nAdd = computed(() => count('new') + count('failed') + count('exported'))
-const nCtx = computed(() => count('ctx') + count('overlap') + count('done') + count('unverified'))
-const nOnly = computed(() => count('garmin_only'))
-const blocks = computed(() => rows.value.slice(0, 40).map(r => { const t = lineType(r); return t === 'new' ? 'a' : ['exported', 'overlap', 'unverified'].includes(t) || r.verify === 'no_load' ? 'w' : t === 'failed' ? 'b' : '' }))
-const shown = computed(() => rows.value.filter(r => store.filter === 'all' || ['new', 'failed', 'exported', 'overlap', 'unverified'].includes(lineType(r)) || r.verify === 'no_load'))
-const groups = computed(() => {
-  const m = new Map()
-  shown.value.forEach(r => { const k = weekStart(new Date(r.start)).getTime(); (m.get(k) || m.set(k, []).get(k)).push(r) })
-  return [...m].reverse().map(([k, list]) => {
-    const s = new Date(k), e = new Date(k + 6 * 864e5), mo = x => x.toLocaleDateString('nl-BE', { month: 'short' })
-    return { k, label: `@@ week ${isoWeek(s)}, ${s.getDate()} ${mo(s)} – ${e.getDate()} ${mo(e)} @@`, adds: list.filter(r => SELECTABLE.includes(r.state)).length, list: [...list].reverse() }
-  })
-})
+const counts = computed(() => diffCounts(rows.value))
+const nAdd = computed(() => counts.value.add)
+const nCtx = computed(() => counts.value.inGarmin)
+const nOnly = computed(() => counts.value.garminOnly)
+const blocks = computed(() => rows.value.slice(0, 40).map(blockClass))
+const shown = computed(() => filterRows(rows.value, store.filter))
+const groups = computed(() => groupByWeek(shown.value))
 function setView (v) { store.view = v; try { localStorage.setItem('m2g-view', v) } catch {} }
 async function mw () { fetching.value = true; try { await fetchMyWhoosh() } finally { fetching.value = false } }
 function onFiles (e) { addFiles(e.target.files); e.target.value = '' }

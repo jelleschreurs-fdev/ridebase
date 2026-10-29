@@ -1,0 +1,53 @@
+name: ci
+on: [push, pull_request]
+
+# Ridebase hangt af van mywhoosh-sync, dat (nog) niet op PyPI staat.
+# Standaard wordt <eigenaar>/mywhoosh-sync uitgecheckt; zet de variabele SYNC_REPO voor een andere plek.
+# Is die repo privé, voeg dan een secret SYNC_TOKEN toe met leesrechten.
+env:
+  SYNC_REPO: ${{ vars.SYNC_REPO || format('{0}/mywhoosh-sync', github.repository_owner) }}
+
+jobs:
+  python:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SYNC_REPO }}
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+          path: _sync
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install ./_sync
+      - run: pip install -e .[dev]
+      - run: ruff check .
+      - run: pytest -q -W ignore::DeprecationWarning
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm audit --audit-level=high
+      - run: npm run build
+      # de gebouwde app staat in git (installeren zonder Node); hij moet overeenkomen met de broncode
+      - name: Gebouwde app is up-to-date
+        run: |
+          git status --porcelain -- ../ridebase/static/app
+          test -z "$(git status --porcelain -- ../ridebase/static/app)" || { echo "Draai 'npm run build' in web/ en commit ridebase/static/app"; exit 1; }

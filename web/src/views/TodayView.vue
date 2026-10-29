@@ -1,0 +1,39 @@
+<script setup>
+// Vandaag: in één blik hoe je ervoor staat (vorm, herstel, materiaal, sync) en je laatste rit.
+import { computed } from 'vue'
+import { store } from '../store.js'
+import { plural } from '../lib/format.js'
+import { formSummary, recoverySummary, gearSummary, newRideCount, attentionItems } from '../lib/today.js'
+import RideHero from '../components/RideHero.vue'
+
+const today = new Date().toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' })
+const form = computed(() => formSummary(store.body))
+const rec = computed(() => recoverySummary(store.body))
+const gearSum = computed(() => gearSummary(store.gear))
+const nNew = computed(() => newRideCount(store.plan))
+const todo = computed(() => attentionItems(store.plan, store.body, store.gear))
+</script>
+
+<template>
+  <div class="page-head"><h1>Vandaag</h1><p>{{ today }}</p></div>
+  <div class="sum-grid">
+    <router-link to="/training" class="sum" :class="form.tone"><div class="k">Belasting 7 dagen</div><div class="v">{{ form.value }}</div><div class="s">{{ form.text }}</div></router-link>
+    <router-link to="/lichaam" class="sum" :class="rec.tone"><div class="k">Herstel</div><div class="v">{{ rec.value }}<small v-if="rec.unit">{{ rec.unit }}</small></div><div class="s">{{ rec.text }}</div></router-link>
+    <router-link to="/materiaal" class="sum" :class="gearSum.tone"><div class="k">Materiaal</div><div class="v">{{ gearSum.value }}</div><div class="s">{{ gearSum.text }}</div></router-link>
+    <router-link to="/sync" class="sum" :class="nNew ? 'add' : ''"><div class="k">Sync naar Garmin</div><div class="v">{{ nNew ? '+' + nNew : '✓' }}</div><div class="s">{{ nNew ? 'nieuwe ritten klaar om te uploaden' : 'alles staat in Garmin' }}</div></router-link>
+  </div>
+  <section class="stage">
+    <RideHero />
+    <div class="side-col">
+      <section class="card" aria-labelledby="todo-h">
+        <div class="card-head"><h2 id="todo-h">Aandacht</h2><span class="sub">{{ todo.length ? plural(todo.length, 'punt', 'punten') : '' }}</span></div>
+        <ul v-if="todo.length" class="todo">
+          <li v-for="(x, i) in todo" :key="i"><span class="dot" :class="x.dot"></span><span>{{ x.text }}</span>
+            <button v-if="x.dialog" type="button" @click="store.dialog = { kind: 'connect' }">{{ x.act }}</button>
+            <router-link v-else :to="x.bike ? { path: x.to, query: { fiets: x.bike } } : x.to">{{ x.act }}</router-link></li>
+        </ul>
+        <div v-else class="body-empty">Niets dringends. Goede rit!</div>
+      </section>
+    </div>
+  </section>
+</template>

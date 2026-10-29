@@ -1,20 +1,20 @@
 # Ridebase
 
-Training, body and gear in one place, on your own computer.
+Training, lichaam en materiaal op één plek, op je eigen computer.
 
-Ridebase builds on [mywhoosh-sync](../mywhoosh-sync): the sync keeps doing what it does (MyWhoosh rides next to Garmin Connect, no duplicates), and Ridebase adds an interface with:
+Ridebase bouwt verder op mywhoosh-sync. De sync blijft doen wat hij doet: MyWhoosh-ritten naast Garmin Connect zetten, zonder dubbels. Ridebase voegt een interface toe met:
 
-- **Vandaag**: load, recovery, gear and sync at a glance, plus what needs attention.
-- **Training**: the ride card with power, cadence, heart rate zones and weather, your weekly load, and every activity in the period with the bike it was ridden on.
-- **Lichaam**: HRV, resting heart rate, sleep and Body Battery from the Garmin Personal API, next to your load.
-- **Materiaal**: one bike at a time, drawn from its look settings (never a photo or a logo). Hover a part for its status, click to zoom in for km, wear, history and tips (chain measuring, tyre pressure, which tyre to buy next based on what you had).
-- **Sync**: the mywhoosh-sync view, unchanged in behaviour.
+- **Vandaag**: belasting, herstel, materiaal en sync in één blik, plus wat aandacht vraagt.
+- **Training**: de ritkaart met vermogen, cadans, hartslagzones en weer, je belasting, en alle activiteiten van de periode met de fiets waarop je reed.
+- **Lichaam**: HRV, rusthartslag, slaap en Body Battery uit de Garmin Personal API, naast je belasting.
+- **Materiaal**: één fiets tegelijk, getekend op basis van zijn instellingen, nooit een foto of logo. Beweeg over een onderdeel voor de status, klik om in te zoomen op km, slijtage, historiek en tips (ketting meten, bandenspanning, welke band je best koopt op basis van wat je had).
+- **Sync**: het scherm van mywhoosh-sync, met hetzelfde gedrag.
 
-Gear wear comes from your rides. Each ride is linked to a bike: chosen by you in the ride card, else the bike Garmin has on the activity, else your indoor or outdoor bike. Indoor km count for the chain and the trainer cassette, not for tyres. Wet outdoor rides count heavier for chain, cassette and brake pads.
+Slijtage komt uit je ritten. Elke rit hoort bij één fiets: zelf gekozen in de ritkaart, anders de fiets die Garmin aan de activiteit hangt, anders je binnen- of buitenfiets. Km binnen tellen voor de ketting en de cassette van de trainer, niet voor de banden. Natte buitenritten tellen zwaarder voor ketting, cassette en remblokken.
 
-## Install
+## Installeren
 
-Python 3.12+. mywhoosh-sync is not on PyPI, so install it alongside:
+Python 3.12 of nieuwer. mywhoosh-sync staat niet op PyPI; installeer het mee:
 
 ```
 pipx install ./ridebase --preinstall ./mywhoosh-sync
@@ -23,34 +23,40 @@ ridebase
 
 Windows: `py -m pipx install .\ridebase --preinstall .\mywhoosh-sync`.
 
-This opens http://127.0.0.1:8787, the same address as the sync tool. Ridebase uses the same data folder (`~/.mywhoosh-sync`), `.env` and Garmin/MyWhoosh logins, so an existing setup carries over. Bikes you already set up keep their km and history.
+De app opent op http://127.0.0.1:8787, hetzelfde adres als de sync. Ridebase gebruikt dezelfde datamap (`~/.mywhoosh-sync`), dezelfde `.env` en dezelfde logins, dus een bestaande installatie werkt meteen. Fietsen die je al had, behouden hun km en historiek.
 
-## Command line
-
-```
-ridebase                          # app (default)
-ridebase gear-import bikes.json   # add or update bikes and parts from a file
-ridebase daemon                   # app plus hourly fetch and upload (server, NAS)
-ridebase <sync command>           # anything mywhoosh-sync understands: login, key, sync, status, schedule
-```
-
-## Developing
-
-The interface is Vue 3 + Vite in `web/`. The build goes into `ridebase/static/app` and is committed, so installing needs no Node.
+## Opdrachten
 
 ```
+ridebase                          # app (standaard)
+ridebase gear-import fietsen.json # fietsen en onderdelen toevoegen of bijwerken uit een bestand
+ridebase daemon                   # app plus elk uur ophalen en uploaden (server, NAS)
+ridebase <sync-opdracht>          # alles wat mywhoosh-sync kent: login, key, sync, status, schedule
+```
+
+## Ontwikkelen
+
+```
+pip install -e .[dev]        # met mywhoosh-sync al geïnstalleerd
+pytest
+ruff check .
+
 cd web
-npm install
-npm run dev        # http://localhost:5173, API proxied to 127.0.0.1:8787
-npm run build
+npm ci
+npm run dev                  # http://localhost:5173, API naar 127.0.0.1:8787
+npm test
+npm run lint
+npm run build                # naar ridebase/static/app; commit die uitvoer
 ```
 
-A demo with synthetic rides, a fake Garmin and three bikes: `PYTHONPATH=. python tests/demo_server.py` (port 8787, or `PORT=...`). Tests: `pytest`.
+Een demo met verzonnen ritten, een nep-Garmin en drie fietsen: `PYTHONPATH=. python tests/demo_server.py` (poort 8787, of `PORT=...`).
+
+Documentatie: [architectuur](docs/architectuur.md), [functionele beschrijving](docs/functioneel.md), [beslissingen](docs/adr/README.md), [wijzigingen](CHANGELOG.md).
 
 ## Privacy
 
-Everything stays on your computer. Logins live only in `.env` or the token folder, never in this repo. Bikes are drawn from settings, no photos are stored.
+Alles blijft op je computer. Logins staan alleen in `.env` of de tokenmap, nooit in deze repo. Fietsen worden getekend uit instellingen; er worden geen foto's bewaard.
 
-## License
+## Licentie
 
 GPL-3.0-or-later.

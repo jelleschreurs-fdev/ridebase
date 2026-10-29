@@ -3,7 +3,7 @@
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { store, artState } from '../store.js'
-import { gearType, fmtDay, fmtAge, fmtNum, COUNT_LABEL } from '../lib/gear.js'
+import { gearType, fmtDay, fmtAge, fmtNum, COUNT_LABEL, partState, wearRank } from '../lib/gear.js'
 import BikeCard from '../components/BikeCard.vue'
 
 const route = useRoute(), router = useRouter()
@@ -15,15 +15,8 @@ function select (id) { router.replace({ query: { fiets: id } }) }
 
 const st = computed(() => store.gear?.stats || {})
 const bs = computed(() => bike.value ? store.gear.bike_stats?.[bike.value.id] || {} : {})
-const rank = c => c.retired ? -9 : st.value[c.id]?.status === 'due' ? 3 : st.value[c.id]?.status === 'soon' ? 2 : (st.value[c.id]?.pct ?? -1)
-const comps = computed(() => (bike.value?.components || []).filter(c => showRetired.value || !c.retired).sort((x, y) => rank(y) - rank(x)))
-const state = c => {
-  const s = st.value[c.id] || {}
-  if (c.retired) return ['', `vervangen ${fmtDay(c.retired)}`]
-  if (s.status === 'due') return ['due', 'nu vervangen']
-  if (s.status === 'soon') return ['soon', `rond ${fmtDay(s.eta)}`]
-  return ['', s.pct == null ? 'geen grens' : s.eta ? `rond ${fmtDay(s.eta)}` : 'in orde']
-}
+const comps = computed(() => (bike.value?.components || []).filter(c => showRetired.value || !c.retired).sort((x, y) => wearRank(y, st.value[y.id]) - wearRank(x, st.value[x.id])))
+const state = c => partState(c, st.value[c.id])
 function zoom (c) { if (c.retired) return; window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => card.value?.zoomTo(c.id), 350) }
 </script>
 
