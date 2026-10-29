@@ -28,9 +28,12 @@ const todo = computed(() => attentionItems(store.plan, store.body, store.gear))
       <section class="card" aria-labelledby="todo-h">
         <div class="card-head"><h2 id="todo-h">Aandacht</h2><span class="sub">{{ todo.length ? plural(todo.length, 'punt', 'punten') : '' }}</span></div>
         <ul v-if="todo.length" class="todo">
-          <li v-for="(x, i) in todo" :key="i"><span class="dot" :class="x.dot"></span><span>{{ x.text }}</span>
-            <button v-if="x.dialog" type="button" @click="store.dialog = { kind: 'connect' }">{{ x.act }}</button>
-            <router-link v-else :to="x.bike ? { path: x.to, query: { fiets: x.bike } } : x.to">{{ x.act }}</router-link></li>
+          <li v-for="(x, i) in todo" :key="i">
+            <button v-if="x.dialog" type="button" class="todo-row" @click="store.dialog = { kind: 'connect' }">
+              <span class="dot" :class="x.dot"></span><span class="todo-t">{{ x.text }}</span><span class="todo-a">{{ x.act }}</span></button>
+            <router-link v-else class="todo-row" :to="x.bike ? { path: x.to, query: { fiets: x.bike } } : x.to">
+              <span class="dot" :class="x.dot"></span><span class="todo-t">{{ x.text }}</span><span class="todo-a">{{ x.act }}</span></router-link>
+          </li>
         </ul>
         <div v-else class="body-empty">Niets dringends. Goede rit!</div>
       </section>

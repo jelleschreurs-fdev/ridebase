@@ -1,0 +1,169 @@
+/* Ridebase op gsm (≤ 760 px). Eigen indeling, geen verkleinde desktop:
+   navigatie onderaan voor de duim, één kolom, lijsten in plaats van tabellen, tikdoelen van minstens 44 px. */
+@media (max-width: 760px) {
+  .d-only { display: none !important; }
+  body { font-size: 15px; }
+  .wrap { padding: 0 14px; }
+  main { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+
+  /* ---------- kop: alleen merk en twee pictogramknoppen ---------- */
+  .top { display: flex; flex-wrap: nowrap; padding: calc(10px + env(safe-area-inset-top)) 0 6px; gap: 10px; }
+  .top .nav { display: none; }
+  .brand { gap: 10px; }
+  .brand-mark { width: 32px; height: 32px; border-radius: 10px; }
+  .brand-mark svg { width: 20px; height: 20px; }
+  .brand-name { font-size: 17px; }
+  .top .controls { width: auto; margin-left: auto; flex-wrap: nowrap; gap: 6px; }
+  .period-btn { height: 40px; }
+  .btn.refresh, .btn.conn { width: 40px; height: 40px; }
+  .top .pill-input.open { top: calc(56px + env(safe-area-inset-top)); left: 0; right: 0; }
+
+  /* ---------- navigatie onderaan ---------- */
+  .bottom-nav { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--glass-strong);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-top: 1px solid var(--line-strong); }
+  .bn-i { display: grid; justify-items: center; gap: 2px; min-height: 52px; padding: 6px 2px 4px; border-radius: 14px;
+    color: var(--muted); text-decoration: none; font-size: 11.5px; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+  .bn-i.router-link-exact-active { color: var(--cobalt); background: color-mix(in srgb, var(--cobalt) 10%, transparent); }
+  .bn-ic { position: relative; width: 26px; height: 26px; }
+  .bn-ic svg { width: 26px; height: 26px; }
+  .bn-n { position: absolute; top: -4px; right: -10px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px;
+    background: var(--add); color: #fff; font: 700 10.5px/17px var(--mono); text-align: center; box-shadow: 0 0 0 2px var(--glass-strong); }
+  .bn-n.due { background: var(--bad); }
+
+  /* ---------- paginakop ---------- */
+  .page-head { display: grid; gap: 2px; margin: 8px 0 14px; }
+  .page-head h1 { font-size: 28px; line-height: 1.1; }
+  .page-head p { font-size: 13px; }
+
+  /* ---------- Vandaag: compacte tegels ---------- */
+  .sum-grid { gap: 10px; margin-bottom: 14px; }
+  .sum { padding: 12px 14px; border-radius: 18px; gap: 2px; }
+  .sum .k { font-size: 12.5px; }
+  .sum .v { font-size: 28px; }
+  .sum .v small { font-size: 12px; }
+  .sum .s { font-size: 12.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* ---------- ritkaart: de fiets bovenaan, dan het getal, dan de cijfers ---------- */
+  .hero { padding: 16px 14px 16px; border-radius: 22px; }
+  .hero-top { align-items: center; }
+  .hero-kicker { font-size: 14px; }
+  .hero-sub { font-size: 12.5px; }
+  .hero-nav button { width: 40px; height: 40px; }
+  .bike-switch { margin: 12px -14px 0; padding: 0 14px; scroll-snap-type: x proximity;
+    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent); }
+  .bike-switch button { height: 36px; scroll-snap-align: start; }
+  .hero-figure { display: flex; flex-direction: column; margin: 0; min-height: 0; }
+  .hero-figure svg.art { order: 1; width: calc(100% + 40px); margin: -6px -20px -10px -24px; }
+  .hero-figure .art text, .hero-figure .art .call { display: none; }       /* te klein op gsm; staan in de cijfers */
+  .hero-num { order: 2; position: static; display: block; text-align: left; margin-top: 2px; }
+  .hero-num .n { font-size: 52px; line-height: 1; }
+  .hero-meta { order: 3; position: static; text-align: left; justify-items: stretch; gap: 10px; margin: 2px 0 0; }
+  .hero-meta .l { max-width: none; font-size: 13px; }
+  .hero-meta .spec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; justify-items: stretch; }
+  .hero-meta .spec-i { justify-items: start; padding: 8px 10px; }
+  .hero-meta .spec-i b { font-size: 14px; }
+  .bike-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+  .bike-row .ride-bike { justify-items: start; margin: 0; }
+  .bike-row .ride-bike span { display: none; }
+  .bike-row .ride-bike select { height: 40px; width: 100%; font-size: 14px; }
+  .bike-row .ride-bike em { font-size: 11.5px; }
+  .bike-row .spec-edit, .hero-meta > .spec-edit { min-height: 40px; }
+  .hero-meta .parts { width: 100%; }
+  .hero-strip { margin-top: 14px; }
+  .hero-bottom { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+  .zones { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .hero-state { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+  .hero-state .btn { min-height: 44px; text-decoration: none; justify-content: center; }
+  .hero-state .tag { font-size: 13px; }
+
+  /* ---------- kaarten en lijsten ---------- */
+  .card-head { padding: 14px 16px 0; }
+  .card-head .sub { font-size: 12px; }
+  .section { margin-top: 20px; }
+  .todo { padding: 6px 6px 10px; }
+  .todo-row { grid-template-columns: auto minmax(0, 1fr); row-gap: 2px; padding: 10px; }
+  .todo-a { grid-column: 2; font-size: 12.5px; }
+
+  .mlist { list-style: none; margin: 0; padding: 0; }
+  .mlist li + li { border-top: 1px solid var(--line); }
+  .mrow { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 60px;
+    padding: 12px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .mrow.focus { background: color-mix(in srgb, var(--cobalt) 9%, transparent); box-shadow: inset 3px 0 0 var(--cobalt); }
+  .mrow:disabled { cursor: default; opacity: .55; }
+  .mr-main { display: grid; gap: 3px; min-width: 0; }
+  .mr-main b { font-size: 15px; font-weight: 600; }
+  .mr-main > span { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mr-sub { display: flex; align-items: center; gap: 6px; }
+  .bk-dot { width: 9px; height: 9px; border-radius: 3px; border: 1px solid var(--line-strong); display: inline-block; }
+  .mr-main .pbar { width: 100%; max-width: 220px; margin-top: 4px; }
+  .mr-side { display: grid; justify-items: end; gap: 2px; text-align: right; }
+  .mr-side b { font: 500 15px var(--mono); }
+  .mr-side span { font-size: 12px; color: var(--muted); }
+  .mr-side .pstate { white-space: normal; max-width: 110px; }
+
+  .tiles { gap: 10px; padding: 12px 14px 14px; }
+  .load-body { padding: 10px 16px 16px; }
+
+  /* ---------- Materiaal ---------- */
+  .gear-grid { gap: 14px; }
+  .card-foot { padding: 12px 16px 16px; }
+  .card-foot .btn { min-height: 44px; }
+
+  /* ---------- Sync ---------- */
+  .diff-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .diff-bar > * { min-width: 0; }
+  .diff-bar h2 { font-size: 18px; }
+  .diff-bar .stat { font-size: 13px; }
+  .diff-bar .stat .blocks, .diff-bar .spacer { display: none; }
+  .diff-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .diff-actions .btn { min-width: 0; min-height: 44px; height: auto; white-space: normal; line-height: 1.2; justify-content: center; text-align: center; font-size: 13.5px; padding: 6px 10px; }
+  .diff-bar .seg:not(.view) { display: flex; width: 100%; }
+  .diff-bar .seg button { flex: 1; height: 36px; }
+  .diff-head { display: none; }
+  .hunk { font-family: var(--sans); font-size: 12.5px; font-weight: 600; padding: 8px 14px; }
+  .uline { grid-template-columns: 34px 44px minmax(0, 1fr) 40px; min-height: 64px; }
+  .uline .gut { padding-top: 14px; }
+  .uline .pick { padding-top: 0; align-items: center; }
+  .uline .pick input { width: 22px; height: 22px; }
+  .uline .mark { padding-top: 14px; }
+  .uline .tail { align-items: center; }
+  .uline .expand { width: 40px; height: 44px; }
+  .detail { padding: 4px 14px 14px; overflow-x: auto; }
+
+  .merge { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); grid-template-columns: 1fr; gap: 8px; padding: 10px 12px; border-radius: 18px; margin-top: 12px; }
+  .checks { font-size: 13px; gap: 2px; }
+  .checks li.ok, .checks li.wn, .checks li.no { display: flex; }      /* base.css verborg hier willekeurig meldingen */
+  .checks li.wn ~ li.wn:not(.more) { display: flex; }
+  .checks li span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .merge-act { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+  .merge-act .sel-n { align-self: center; }
+  .merge-act .btn.go { min-height: 44px; justify-content: center; }
+
+  /* ---------- meldingen boven de navigatie ---------- */
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); width: calc(100vw - 28px); max-width: none; border-radius: 16px; justify-content: space-between; }
+  .toasts .toast + .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
+
+  /* ---------- dialogen schermvullend, knoppen altijd in beeld ---------- */
+  dialog, #gear-dlg { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  dialog > form.dlg { display: flex; flex-direction: column; min-height: 100%; padding: calc(18px + env(safe-area-inset-top)) 16px 0; gap: 14px; }
+  dialog .row-btns { margin-top: auto !important; }
+  dialog .steps .mono { word-break: break-all; }
+  dialog .tabs { flex-wrap: nowrap; mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+  dialog .tab { white-space: nowrap; flex: none; }
+  dialog .dlg > * { min-width: 0; }
+  dialog .row-btns { position: sticky; bottom: 0; margin: 0 -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--solid); border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; }
+  dialog .row-btns .btn { min-height: 46px; justify-content: center; }
+  .gear-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  .gtab { flex: none; min-height: 40px; }
+  .gbike { grid-template-columns: 1fr 1fr; }
+  .gbike .field, .gbike .btn { grid-column: 1 / -1; }
+  fieldset.look { grid-template-columns: 1fr 1fr; padding: 10px 12px 12px; }
+  fieldset.look .field:last-child .chips { gap: 4px 12px; }
+  .gtable { max-height: none; overflow: visible; gap: 10px; }
+  .grow:not(.head) { grid-template-columns: 1fr 1fr; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--glass-strong); }
+  .grow input, .grow select { height: 42px; font-size: 15px; }
+  .gfoot .btn { min-height: 44px; }
+  .tabs { overflow-x: auto; scrollbar-width: none; }
+}

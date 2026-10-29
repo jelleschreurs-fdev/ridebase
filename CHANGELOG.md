@@ -2,6 +2,19 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.0 (2026-10-29)
+
+Gsm opnieuw ontworpen in plaats van verkleind ([ADR 0008](docs/adr/0008-mensgericht-en-toegankelijk.md), punt 8).
+
+### Gewijzigd
+- Navigatie onderaan met pictogrammen en tellers; de kop bovenaan is alleen nog merk, periode of vernieuwen, en koppeling.
+- Ritkaart: eerst de fiets, dan het getal, dan de cijfers in een raster van twee; vermogen en cadans als gewone cijfers in plaats van onleesbaar kleine labels in de tekening; fietskeuze en onderdelen op één rij.
+- Training en Materiaal: lijsten met één tik per rij in plaats van afgesneden tabellen.
+- Sync: knoppen naast elkaar op gelijke breedte, kortere weektitels, geen dubbele kolomkop, grotere aanvinkvakjes; de uploadbalk toont één melding en blijft boven de navigatie.
+- Aandacht: elke regel is in zijn geheel aan te tikken.
+- Dialogen schermvullend met Sluiten en Opslaan altijd onderaan in beeld.
+- Meldingen verschijnen boven de navigatie.
+
 ## 0.1.3 (2026-10-29)
 
 Kritische doorloop: fouten, toegankelijkheid en gebruiksgemak ([ADR 0008](docs/adr/0008-mensgericht-en-toegankelijk.md)).

@@ -33,7 +33,7 @@ const art = computed(() => {
 const g = computed(() => r.value?.garmin)
 const head = computed(() => rideHeadline(r.value, store.body))
 const big = computed(() => [head.value.value, head.value.label])
-const spec = computed(() => rideSpec(r.value, store.gear))
+const spec = computed(() => rideSpec(r.value, store.gear, st.value))
 const tag = computed(() => stateTag(r.value, store.selected.has(r.value.key)))
 const zones = computed(() => zoneShares(r.value, st.value, store.body?.zones?.floors))
 const strip = computed(() => stripBars(st.value))
@@ -80,10 +80,10 @@ function viewBike (id) { artState.drawn = false; store.viewBike = id && id !== r
 
     <template #meta>
       <div class="l"><span class="sr">{{ big[0] }} </span>{{ big[1] }}</div>
-      <div class="spec"><div v-for="[v, l] in spec" :key="l" class="spec-i"><b>{{ v }}</b><span>{{ l }}</span></div></div>
+      <div class="spec"><div v-for="[v, l, gsm] in spec" :key="l" class="spec-i" :class="{ 'm-only': gsm }"><b>{{ v }}</b><span>{{ l }}</span></div></div>
       <template v-if="!run">
         <button v-if="store.gear && !rb" type="button" class="spec-edit" @click.stop="store.dialog = { kind: 'gear' }">Fiets en onderdelen toevoegen</button>
-        <template v-else-if="rb">
+        <div v-else-if="rb" class="bike-row">
           <label v-if="store.gear.bikes.length > 1" class="ride-bike" @click.stop><span>Fiets van deze rit</span>
             <select :value="rb.id" @change="pickBike">
               <option v-for="b in store.gear.bikes" :key="b.id" :value="b.id">{{ b.name }}</option>
@@ -94,7 +94,7 @@ function viewBike (id) { artState.drawn = false; store.viewBike = id && id !== r
             <span v-if="alerts.due.length" class="gear-warn due">{{ alerts.due.length }} te vervangen</span>
             <span v-else-if="alerts.soon.length" class="gear-warn">{{ alerts.soon.length }} bijna op</span>
           </button>
-        </template>
+        </div>
       </template>
     </template>
 

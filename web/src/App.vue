@@ -4,6 +4,7 @@ import { store, load, pollEvents, dismissToast } from './store.js'
 import TopBar from './components/TopBar.vue'
 import ConnectDialog from './components/ConnectDialog.vue'
 import GearDialog from './components/GearDialog.vue'
+import BottomNav from './components/BottomNav.vue'
 
 let timer = 0
 onMounted(async () => {
@@ -22,6 +23,7 @@ onBeforeUnmount(() => clearInterval(timer))
       </router-view>
     </main>
   </div>
+  <BottomNav />
   <ConnectDialog />
   <GearDialog />
   <div class="toasts" aria-live="polite">

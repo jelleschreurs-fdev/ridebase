@@ -38,7 +38,8 @@ export function groupByWeek (rows) {
   const mo = x => x.toLocaleDateString('nl-BE', { month: 'short' })
   return [...m].sort((a, b) => b[0] - a[0]).map(([k, list]) => {
     const s = new Date(k), e = new Date(k + 6 * 864e5)
-    return { k, week: isoWeek(s), label: `@@ week ${isoWeek(s)}, ${s.getDate()} ${mo(s)} – ${e.getDate()} ${mo(e)} @@`,
+    const span = `${s.getDate()} ${mo(s)} – ${e.getDate()} ${mo(e)}`
+    return { k, week: isoWeek(s), label: `@@ week ${isoWeek(s)}, ${span} @@`, short: `Week ${isoWeek(s)} · ${span}`,
       adds: list.filter(r => SELECTABLE.includes(r.state)).length, list: [...list].reverse() }
   })
 }

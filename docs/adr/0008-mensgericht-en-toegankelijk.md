@@ -18,6 +18,7 @@ Deze principes gelden voor elk nieuw scherm:
 5. **Traag vertraagt niet de rest.** Materiaal (dat Garmin per fiets en per rit bevraagt) laadt apart van ritten en lichaam.
 6. **Toegankelijk volgens WCAG 2.2 AA.** Tekstcontrast minstens 4,5:1, alles bereikbaar met het toetsenbord en met een zichtbare focus, focus gaat mee naar het detailpaneel en terug, rollen en labels kloppen voor schermlezers, minder beweging als het systeem dat vraagt.
 7. **Geen informatie alleen in kleur.** Slijtage en status staan altijd ook als tekst.
+8. **Gsm is een eigen indeling, geen verkleinde desktop.** Navigatie onderaan binnen bereik van de duim, één kolom, lijsten in plaats van tabellen, tikdoelen van minstens 44 px, dialogen schermvullend met de knoppen altijd in beeld, en geen tekst in de tekening die te klein wordt om te lezen. Alle regels voor gsm staan samen in `styles/mobile.css`.
 
 ## Gevolgen
 

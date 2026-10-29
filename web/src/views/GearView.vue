@@ -31,7 +31,16 @@ function zoom (c) { if (c.retired) return; window.scrollTo({ top: 0, behavior: '
     <div class="side-col one">
       <section class="card" aria-labelledby="parts-h">
         <div class="card-head"><h2 id="parts-h">Onderdelen</h2><span class="sub">{{ fmtNum(bs.km) }} km · {{ bs.rides || 0 }} ritten</span></div>
-        <div class="tscroll">
+        <ul class="mlist m-only" aria-label="Onderdelen">
+          <li v-for="c in comps" :key="c.id">
+            <button type="button" class="mrow" :class="{ retired: c.retired }" :disabled="!!c.retired" @click="zoom(c)">
+              <span class="mr-main"><b>{{ gearType(store.gear, c.part)?.label || c.part }}</b><span>{{ c.name || 'Zonder naam' }} · {{ fmtAge(st[c.id]?.age_days || 0) }}</span>
+                <span v-if="st[c.id]?.pct != null" class="pbar" :class="st[c.id].status"><i :style="{ width: Math.min(100, st[c.id].pct * 100).toFixed(0) + '%' }"></i></span></span>
+              <span class="mr-side"><b>{{ fmtNum(st[c.id]?.km) }} km</b><span class="pstate" :class="state(c)[0]">{{ state(c)[1] }}</span></span>
+            </button>
+          </li>
+        </ul>
+        <div class="tscroll d-only">
           <table class="ptable">
             <thead><tr><th>Onderdeel</th><th class="num">Km</th><th>Slijtage</th><th>Vervangen</th></tr></thead>
             <tbody>

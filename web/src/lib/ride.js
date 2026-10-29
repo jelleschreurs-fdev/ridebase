@@ -1,5 +1,5 @@
 // Ritkaart: wat er over één rit getoond wordt. Puur, zonder Vue of store.
-import { fmtDur, fmtKm, fmtHr, fmtClock, lineType, estimateFor } from './format.js'
+import { fmtDur, fmtKm, fmtHr, fmtW, fmtClock, lineType, estimateFor } from './format.js'
 import { rideGear, rideIndoor } from './gear.js'
 
 /** Groot getal op de kaart: Garmin-belasting, anders de schatting, anders de duur. */
@@ -10,8 +10,11 @@ export function rideHeadline (r, body) {
   return { value: fmtDur(r?.duration_s || g?.duration_s) || '–', label: 'duur' }
 }
 
-/** Kerncijfers naast de fiets: [waarde, label]. Weer alleen als Garmin het kent. */
-export function rideSpec (r, gear) {
+/**
+ * Kerncijfers naast de fiets: [waarde, label, alleenGsm]. Weer alleen als Garmin het kent.
+ * Vermogen en cadans staan op een computer als callout in de tekening; op gsm is die te klein, dus komen ze hier.
+ */
+export function rideSpec (r, gear, streams = null) {
   const g = r.garmin || {}, out = []
   const dk = [fmtDur(r.duration_s || g.duration_s), fmtKm(r.distance_m || g.distance_m)].filter(Boolean).join(' · ')
   if (dk) out.push([dk, 'duur · afstand'])
@@ -22,6 +25,10 @@ export function rideSpec (r, gear) {
     const v = [w.temp_c != null ? `${Math.round(w.temp_c)} °C` : null, w.wet ? 'nat' : null].filter(Boolean).join(' · ') || '–'
     out.push([v, w.wet ? 'natte rit, telt zwaarder' : (w.desc || 'weer')])
   }
+  const pw = fmtW(r.avg_power || g.avg_power)
+  if (pw) out.push([[pw, r.np ? `NP ${Math.round(r.np)}` : null].filter(Boolean).join(' · '), 'gem. vermogen', true])
+  const cad = streams?.cadence?.filter(Boolean)
+  if (cad?.length) out.push([`${Math.round(cad.reduce((a, b) => a + b, 0) / cad.length)} rpm`, 'cadans', true])
   return out
 }
 

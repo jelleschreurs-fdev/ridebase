@@ -23,7 +23,17 @@ function open (key) { setFocus(key); window.scrollTo({ top: 0, behavior: 'smooth
   <section class="section">
     <h2>Ritten in deze periode</h2>
     <div class="card tscroll">
-      <table v-if="rows.length" class="rtable">
+      <!-- gsm: een lijst; elke rij één tik -->
+      <ul v-if="rows.length" class="mlist m-only" aria-label="Ritten">
+        <li v-for="l in lines" :key="l.key">
+          <button type="button" class="mrow" :class="{ focus: l.key === store.focusKey }" @click="open(l.key)">
+            <span class="mr-main"><b>{{ l.name }}</b><span>{{ l.date }} · {{ l.dur }}<template v-if="l.km !== '–'"> · {{ l.km }}</template><template v-if="l.w !== '–'"> · {{ l.w }}</template></span>
+              <span v-if="l.bike || l.wx" class="mr-sub"><i v-if="l.bike" class="bk-dot" :style="{ background: l.color }"></i>{{ l.bike?.name }}<template v-if="l.bike && l.wx"> · </template>{{ l.wx }}</span></span>
+            <span class="mr-side"><b>{{ l.load }}</b><span>load</span></span>
+          </button>
+        </li>
+      </ul>
+      <table v-if="rows.length" class="rtable d-only">
         <thead><tr><th>Datum</th><th>Activiteit</th><th class="num">Duur</th><th class="num hide-s">Afstand</th><th class="num">Vermogen</th><th class="num hide-s">Hartslag</th><th class="num">Load</th><th class="hide-s">Fiets</th><th class="hide-s">Weer</th></tr></thead>
         <tbody>
           <tr v-for="l in lines" :key="l.key" :class="{ focus: l.key === store.focusKey }" tabindex="0" @click="open(l.key)" @keydown.enter="open(l.key)">

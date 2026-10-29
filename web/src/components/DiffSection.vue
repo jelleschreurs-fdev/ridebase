@@ -31,11 +31,13 @@ const nextCheck = computed(() => store.nextCheck ? `Volgende automatische contro
       <h2 id="diff-h">Ritten naast Garmin</h2>
       <div v-if="rows.length" class="stat">
         <span class="blocks" aria-hidden="true"><i v-for="(b, i) in blocks" :key="i" :class="b"></i></span>
-        <span class="n-add">+{{ nAdd }}</span><span>toe te voegen, {{ nCtx }} al in Garmin<template v-if="nOnly">, {{ nOnly }} alleen in Garmin</template></span>
+        <span class="n-add">+{{ nAdd }}</span><span>toe te voegen<span class="d-only">, {{ nCtx }} al in Garmin<template v-if="nOnly">, {{ nOnly }} alleen in Garmin</template></span><span class="m-only"> · {{ nCtx }} al in Garmin</span></span>
       </div>
       <span class="spacer"></span>
+      <div class="diff-actions">
       <button class="btn" type="button" :disabled="fetching" :title="nextCheck" @click="mw">{{ fetching ? 'Ophalen…' : 'Ophalen uit MyWhoosh' }}</button>
       <label class="btn">FIT-bestanden toevoegen<input type="file" accept=".fit,.gz" multiple hidden @change="onFiles"></label>
+      </div>
       <div class="seg" role="group" aria-label="Filter">
         <button type="button" :aria-pressed="store.filter === 'all'" @click="store.filter = 'all'">Alles</button>
         <button type="button" :aria-pressed="store.filter === 'changes'" @click="store.filter = 'changes'">Wijzigingen</button>
@@ -54,7 +56,7 @@ const nextCheck = computed(() => store.nextCheck ? `Volgende automatische contro
       <div v-else-if="!rows.length" class="empty-state"><h3>Geen ritten in deze periode</h3><p>Rijd een rit in MyWhoosh, of sleep oudere FIT-bestanden hierheen (bijvoorbeeld uit je Strava-archief).</p></div>
       <div v-else-if="!shown.length" class="empty-state"><h3>Geen wijzigingen</h3><p>Alles in deze periode staat al in Garmin Connect.</p></div>
       <template v-else v-for="gp in groups" :key="gp.k">
-        <div class="hunk"><span>{{ gp.label }}</span><span v-if="gp.adds" class="h-add">+{{ gp.adds }}</span></div>
+        <div class="hunk"><span class="d-only">{{ gp.label }}</span><span class="m-only">{{ gp.short }}</span><span v-if="gp.adds" class="h-add">+{{ gp.adds }}</span></div>
         <DiffLine v-for="r in gp.list" :key="r.key" :r="r" :unified="unified" />
       </template>
     </div>

@@ -56,7 +56,8 @@ src/
     tips.js        tips per onderdeel
     bikeArt.js     getekende fiets en schoen (SVG)
     zoom.js        vergroting, 3D-draaiing en verschuiving bij inzoomen
-  components/      tonen alleen; BikeStage doet hotspots en inzoomen
+  components/      tonen alleen; BikeStage doet hotspots en inzoomen; BottomNav is de gsm-navigatie
+  styles/          base.css (oorspronkelijk), app.css (schermen), mobile.css (alles voor gsm)
   views/           één bestand per scherm
 tests/             Vitest, met een vaste set fietsen in fixtures/
 ```
