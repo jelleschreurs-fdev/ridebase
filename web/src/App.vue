@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, onBeforeUnmount } from 'vue'
-import { store, load, pollEvents } from './store.js'
+import { store, load, pollEvents, dismissToast } from './store.js'
 import TopBar from './components/TopBar.vue'
 import ConnectDialog from './components/ConnectDialog.vue'
 import GearDialog from './components/GearDialog.vue'
@@ -25,6 +25,8 @@ onBeforeUnmount(() => clearInterval(timer))
   <ConnectDialog />
   <GearDialog />
   <div class="toasts" aria-live="polite">
-    <div v-for="t in store.toasts" :key="t.id" class="toast" role="status">{{ t.msg }}</div>
+    <div v-for="t in store.toasts" :key="t.id" class="toast" role="status">
+      {{ t.msg }}<button v-if="t.action" type="button" class="toast-act" @click="dismissToast(t.id); t.action.run()">{{ t.action.label }}</button>
+    </div>
   </div>
 </template>

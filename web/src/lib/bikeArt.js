@@ -197,7 +197,7 @@ export function bikeSvg(r, st, { gear: gearData = null, bike: forceBike = null, 
   const SX = 142;
   const pedal = [X(crank[0] + 24), Y(crank[1])], bbP = [X(-80), Y(-80)];
   const label = { tt: "Tijdritfiets", aero: "Aero racefiets", road: "Racefiets" }[L.type] || "Fiets";
-  return `<svg class="art${drawn ? "" : " draw"}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}${bk ? ` ${esc(bk.name)}` : ""} met de kerncijfers van de rit">
+  return `<svg class="art${drawn ? "" : " draw"}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${label}${bk ? ` ${esc(bk.name)}` : ""} met de kerncijfers van de rit">
     <defs>
       <radialGradient id="${id}d" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#3A3D45"/><stop offset=".7" stop-color="#1E2026"/><stop offset="1" stop-color="#111215"/></radialGradient>
       <linearGradient id="${id}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E3036"/><stop offset="1" stop-color="#111215"/></linearGradient>

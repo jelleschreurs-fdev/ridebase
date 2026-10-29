@@ -16,5 +16,6 @@ Elk verslag heeft een status en een herkomst:
 | [0005](0005-getekende-fietsen.md) | Fietsen worden getekend, nooit gefotografeerd | Aanvaard | Eigen beslissing |
 | [0006](0006-logica-in-pure-functies.md) | Rekenwerk in pure functies, componenten tonen alleen | Aanvaard | Voorstel |
 | [0007](0007-taal.md) | Taal van interface en documentatie | Aanvaard | Voorstel |
+| [0008](0008-mensgericht-en-toegankelijk.md) | Mensgericht en toegankelijk ontwerp | Aanvaard | Voorstel |
 
 Nieuw verslag: neem de vorm van een bestaand verslag over, gebruik het volgende nummer en voeg het toe aan deze tabel. Pas een aanvaard verslag niet inhoudelijk aan; schrijf een nieuw verslag dat het vervangt.

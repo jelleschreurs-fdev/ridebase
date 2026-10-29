@@ -1,7 +1,7 @@
 <script setup>
 // De ritkaart: een rit met zijn fiets (of schoen), kerncijfers, verloop, zones en uploadstatus.
 import { ref, computed, watch } from 'vue'
-import { store, artState, focusRows, focusRow, setFocus, rideStreams, toggleSelect, assignRide, toast } from '../store.js'
+import { store, artState, focusRows, focusRow, setFocus, rideStreams, assignRide, toast } from '../store.js'
 import { bikeSvg, shoeSvg } from '../lib/bikeArt.js'
 import { SELECTABLE, SOURCE, fmtClock, fmtDate, fmtTime, sportName, isRun } from '../lib/format.js'
 import { rideBike, rideGear, rideKeys, bikeAlerts } from '../lib/gear.js'
@@ -10,7 +10,6 @@ import BikeStage from './BikeStage.vue'
 import BikeCard from './BikeCard.vue'
 import BikeSwitch from './BikeSwitch.vue'
 
-defineProps({ showUpload: { type: Boolean, default: true } })
 const stage = ref(null)
 const r = computed(focusRow)
 const rows = computed(focusRows)
@@ -83,8 +82,8 @@ function viewBike (id) { artState.drawn = false; store.viewBike = id && id !== r
       <div class="l"><span class="sr">{{ big[0] }} </span>{{ big[1] }}</div>
       <div class="spec"><div v-for="[v, l] in spec" :key="l" class="spec-i"><b>{{ v }}</b><span>{{ l }}</span></div></div>
       <template v-if="!run">
-        <button v-if="!rb" type="button" class="spec-edit" @click.stop="store.dialog = { kind: 'gear' }">Fiets en onderdelen toevoegen</button>
-        <template v-else>
+        <button v-if="store.gear && !rb" type="button" class="spec-edit" @click.stop="store.dialog = { kind: 'gear' }">Fiets en onderdelen toevoegen</button>
+        <template v-else-if="rb">
           <label v-if="store.gear.bikes.length > 1" class="ride-bike" @click.stop><span>Fiets van deze rit</span>
             <select :value="rb.id" @change="pickBike">
               <option v-for="b in store.gear.bikes" :key="b.id" :value="b.id">{{ b.name }}</option>
@@ -101,7 +100,7 @@ function viewBike (id) { artState.drawn = false; store.viewBike = id && id !== r
 
     <template #bottom>
       <div v-if="strip" class="hero-strip">
-        <div class="strip" :aria-label="`Verloop van ${strip.what} over de rit`" @pointermove="scrub" @pointerdown="scrub" @pointerleave="unscrub">
+        <div class="strip" role="img" :aria-label="`Verloop van ${strip.what} over de rit`" @pointermove="scrub" @pointerdown="scrub" @pointerleave="unscrub">
           <i v-for="(b, i) in strip.bars" :key="i" :class="b.cls" :style="{ height: b.h + '%' }"></i>
         </div>
         <div class="strip-axis"><span>0:00</span><span :class="{ live }">{{ live || `${strip.what}, oranje is de zwaarste 5%` }}</span><span>{{ strip.end }}</span></div>
@@ -117,10 +116,10 @@ function viewBike (id) { artState.drawn = false; store.viewBike = id && id !== r
           </div>
         </div>
         <div v-else></div>
-        <div v-if="showUpload" class="hero-state">
+        <div class="hero-state">
           <span class="tag" :class="tag[0]"><span class="dot"></span>{{ tag[1] }}</span>
-          <button v-if="SELECTABLE.includes(r.state)" class="btn on-cobalt" :class="{ sel: store.selected.has(r.key) }" @click.stop="toggleSelect(r.key)">
-            {{ store.selected.has(r.key) ? 'Niet uploaden' : 'Selecteren voor upload' }}</button>
+          <!-- uploaden gebeurt op één plek, bij Sync, waar je ook de controles ziet -->
+          <router-link v-if="SELECTABLE.includes(r.state)" class="btn on-cobalt" :to="{ path: '/sync' }" @click="store.focusKey = r.key">Naar Garmin sturen</router-link>
         </div>
       </div>
     </template>

@@ -45,9 +45,9 @@ async function ok () {
 </script>
 
 <template>
-  <dialog ref="dlg" @close="closed">
+  <dialog ref="dlg" aria-labelledby="conn-h" @close="closed">
     <form method="dialog" class="dlg" @submit.prevent="ok">
-      <h2>Garmin Connect koppelen</h2>
+      <h2 id="conn-h">Garmin Connect koppelen</h2>
       <p>Ridebase leest en uploadt apart. Lezen kan officieel, uploaden niet.</p>
       <div class="tabs" role="tablist">
         <button v-for="[k, l] in TABS" :key="k" type="button" class="tab" role="tab" :aria-selected="tab === k" @click="tab = k">{{ l }}</button>

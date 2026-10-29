@@ -17,7 +17,7 @@ function open (key) { setFocus(key); window.scrollTo({ top: 0, behavior: 'smooth
   <div class="page-head"><h1>Training</h1>
     <p>{{ totals.n }} activiteiten · {{ fmtDur(totals.dur) || '0 min' }} · {{ fmtKm(totals.km) || '0 km' }}<template v-if="totals.load"> · load {{ totals.load }}</template></p></div>
   <section class="stage">
-    <RideHero :show-upload="false" />
+    <RideHero />
     <div class="side-col"><LoadCard /></div>
   </section>
   <section class="section">
@@ -34,7 +34,8 @@ function open (key) { setFocus(key); window.scrollTo({ top: 0, behavior: 'smooth
           </tr>
         </tbody>
       </table>
-      <div v-else class="empty-card"><h3>Geen activiteiten</h3><p>Kies een andere periode bovenaan.</p></div>
+      <div v-else-if="!store.plan" class="empty-card"><h3>Ritten worden gelezen…</h3></div>
+      <div v-else class="empty-card"><h3>Geen activiteiten in deze periode</h3><p>Kies bovenaan een langere periode.</p></div>
     </div>
   </section>
 </template>

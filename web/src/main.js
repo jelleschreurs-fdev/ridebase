@@ -11,11 +11,12 @@ import SyncView from './views/SyncView.vue'
 
 const routes = [
   { path: '/', name: 'vandaag', component: TodayView, meta: { label: 'Vandaag' } },
-  { path: '/training', name: 'training', component: TrainingView, meta: { label: 'Training' } },
+  { path: '/training', name: 'training', component: TrainingView, meta: { label: 'Training', period: true } },
   { path: '/lichaam', name: 'lichaam', component: BodyView, meta: { label: 'Lichaam' } },
   { path: '/materiaal', name: 'materiaal', component: GearView, meta: { label: 'Materiaal' } },
-  { path: '/sync', name: 'sync', component: SyncView, meta: { label: 'Sync' } },
+  { path: '/sync', name: 'sync', component: SyncView, meta: { label: 'Sync', period: true } },
   { path: '/:rest(.*)', redirect: '/' },
 ]
 const router = createRouter({ history: createWebHistory(), routes, scrollBehavior: () => ({ top: 0 }) })
+router.afterEach(to => { document.title = to.meta?.label ? `${to.meta.label} · Ridebase` : 'Ridebase' })
 createApp(App).use(router).mount('#app')

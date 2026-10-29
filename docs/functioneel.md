@@ -8,6 +8,8 @@ Training, lichaam en materiaal op één plek opvolgen en bijsturen, op je eigen 
 
 ## Schermen
 
+De periode (standaard de laatste 4 weken) staat alleen op Training en Sync; Vandaag, Lichaam en Materiaal gaan altijd over nu. Uploaden gebeurt alleen bij Sync ([ADR 0008](adr/0008-mensgericht-en-toegankelijk.md)).
+
 ### Vandaag
 - Vier tegels: belasting van 7 dagen, herstel, materiaal, sync. Elke tegel leidt naar zijn scherm.
 - De laatste rit (ritkaart).
@@ -23,9 +25,9 @@ Training, lichaam en materiaal op één plek opvolgen en bijsturen, op je eigen 
 
 ### Materiaal
 - Eén fiets tegelijk, getekend ([ADR 0005](adr/0005-getekende-fietsen.md)). Wisselen met de knoppen boven de fiets of via een link (`/materiaal?fiets=<id>`).
-- Over een onderdeel bewegen toont km, leeftijd en slijtage. Klikken zoomt matig in en draait de fiets licht: de kant met het onderdeel komt naar voren en steekt uit de kaart, de andere kant verdwijnt erin. Het detailpaneel staat aan de andere kant dan het onderdeel. Het toont km, slijtage, tips, eerdere onderdelen van hetzelfde type, en de knoppen **Vervangen door nieuw** (twee keer klikken) en **Bewerken**.
+- Over een onderdeel bewegen toont km, leeftijd en slijtage. Klikken zoomt matig in en draait de fiets licht: de kant met het onderdeel komt naar voren en steekt uit de kaart, de andere kant verdwijnt erin. Het detailpaneel staat aan de andere kant dan het onderdeel. Het toont km, slijtage, tips, eerdere onderdelen van hetzelfde type, en de knoppen **Vervangen door nieuw** (twee keer klikken, daarna 10 seconden ongedaan te maken) en **Bewerken**.
 - Tabel met alle onderdelen, dringendste eerst; vervangen onderdelen kun je tonen.
-- **Onderdelen beheren**: fietsen toevoegen of verwijderen, koppelen aan een fiets in Garmin, binnen/buiten, uitzicht, en per onderdeel naam, datum, waar het meetelt, grens en km bij montage.
+- **Onderdelen beheren**: fietsen toevoegen of verwijderen (met bevestiging), sluiten zonder bewaren vraagt eerst of je je wijzigingen kwijt wilt, koppelen aan een fiets in Garmin, binnen/buiten, uitzicht, en per onderdeel naam, datum, waar het meetelt, grens en km bij montage.
 
 ### Sync
 Het scherm van mywhoosh-sync, met dezelfde regels (zie de functionele beschrijving van de sync).
@@ -35,6 +37,7 @@ Het scherm van mywhoosh-sync, met dezelfde regels (zie de functionele beschrijvi
 - Duur en afstand, hartslag, en het weer als Garmin het kent.
 - Vermogen en cadans bij de fiets, het verloop van vermogen (of hartslag) met de zwaarste 5% gemarkeerd, en tijd per hartslagzone.
 - De fiets van de rit, met waar die keuze vandaan komt (zelf, Garmin, regel) en een keuzelijst om ze te wijzigen.
+- De uploadstatus, en bij een rit die nog niet in Garmin staat een knop **Naar Garmin sturen** die naar Sync gaat.
 
 ## Regels
 

@@ -9,7 +9,7 @@ import RideHero from '../components/RideHero.vue'
 const today = new Date().toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' })
 const form = computed(() => formSummary(store.body))
 const rec = computed(() => recoverySummary(store.body))
-const gearSum = computed(() => gearSummary(store.gear))
+const gearSum = computed(() => !store.gear && store.gearLoading ? { value: '…', text: 'Fietsen worden geladen', tone: '' } : gearSummary(store.gear))
 const nNew = computed(() => newRideCount(store.plan))
 const todo = computed(() => attentionItems(store.plan, store.body, store.gear))
 </script>

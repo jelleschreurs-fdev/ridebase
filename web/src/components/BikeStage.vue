@@ -8,7 +8,8 @@ import { zoomTransform } from '../lib/zoom.js'
 import WearBar from './WearBar.vue'
 
 const props = defineProps({ art: { type: String, required: true }, num: { type: [String, Number], default: '' } })
-const root = ref(null), fig = ref(null)
+const root = ref(null), fig = ref(null), panel = ref(null)
+let returnFocus = null   // waar de focus terug naartoe gaat na uitzoomen
 const tip = ref(null)          // { id, left, top }
 const zoomId = ref(null)
 const zoomSide = ref('rear')   // waar het onderdeel zit; het paneel komt aan de andere kant
@@ -43,6 +44,7 @@ function hideTip (delay = 250) {
 async function zoomTo (id) {
   if (!svg()?.querySelector(`.hs[data-comp="${id}"]`) || !compInfo(store.gear, id)) return
   hideTip(0)
+  if (!zoomId.value) returnFocus = document.activeElement
   // eerst de kaart in zoomstand (op gsm wordt ze hoger), dan pas meten
   zoomId.value = id; confirmId.value = null
   await nextTick()
@@ -63,12 +65,15 @@ async function zoomTo (id) {
   el.style.transition = ''
   requestAnimationFrame(() => { el.style.transform = `translate(${tx}px, ${ty}px) perspective(${perspective}px) rotateY(${angle}deg) scale(${z})` })
   markOn(id)
+  panel.value?.focus({ preventScroll: true })   // toetsenbord en schermlezer gaan mee naar het detail
 }
 function unzoom () {
   if (!zoomId.value) return
   zoomId.value = null; tip.value = null
   const el = svg(); if (el) el.style.transform = ''
   markOn(null)
+  if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true })
+  returnFocus = null
   // pas na de terugbeweging (0,7 s) weer vrij laten, anders flitst de grote fiets buiten de kaart
   clearTimeout(clipTimer)
   clipTimer = setTimeout(() => { if (!zoomId.value && fig.value) fig.value.style.clipPath = '' }, 750)
@@ -142,7 +147,7 @@ defineExpose({ svg, zoomTo, unzoom })
     </div>
     <slot name="bottom" />
 
-    <div v-if="zoomInfo" class="zoom-panel" :class="{ left: zoomSide === 'front' }" @click.stop>
+    <div v-if="zoomInfo" ref="panel" class="zoom-panel" :class="{ left: zoomSide === 'front' }" tabindex="-1" role="region" :aria-label="`${zoomInfo.t.label}: details`" @click.stop>
       <button type="button" class="zp-close" aria-label="Uitzoomen" @click="unzoom">×</button>
       <div class="k">{{ zoomInfo.t.label }} · {{ zoomInfo.b.name }}</div>
       <div class="zp-name">{{ zoomInfo.c.name || 'Zonder naam' }}</div>

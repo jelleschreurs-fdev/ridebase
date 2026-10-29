@@ -40,3 +40,11 @@ describe('getekende schoen', () => {
     expect(s).toContain('30 min')
   })
 })
+
+describe('toegankelijkheid van de tekening', () => {
+  it('de fiets met aanklikbare onderdelen is een groep, geen afbeelding', () => {
+    const svg = bikeSvg(ride, null, { gear, bike: gear.bikes[2] })
+    expect(svg).toMatch(/^<svg[^>]*role="group"/)
+    expect(svg).toMatch(/role="button"[^>]*aria-label="Ketting: 12-speed/)
+  })
+})

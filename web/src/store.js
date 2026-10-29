@@ -14,10 +14,10 @@ const today = new Date()
 const saved = k => { try { return localStorage.getItem(k) } catch { return null } }
 
 export const store = reactive({
-  from: iso(new Date(today.getFullYear(), today.getMonth(), 1, 12)),
+  from: iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 27, 12)),   // laatste 4 weken, zoals de belasting
   to: iso(today),
   plan: null, body: null, gear: null,
-  loading: false,
+  loading: false, gearLoading: false,
   selected: new Set(), open: new Set(), fresh: new Set(),
   filter: 'all', view: saved('m2g-view') || 'split',
   focusKey: null, viewBike: null,
@@ -32,26 +32,37 @@ export const store = reactive({
 export const artState = { drawn: false }
 
 let seq = 0
-export function toast (msg) {
+export function toast (msg, action = null) {
   const id = Math.random()
-  store.toasts.push({ id, msg })
-  setTimeout(() => { store.toasts = store.toasts.filter(t => t.id !== id) }, 5000)
+  store.toasts.push({ id, msg, action })
+  setTimeout(() => dismissToast(id), action ? 10000 : 5000)
 }
+export function dismissToast (id) { store.toasts = store.toasts.filter(t => t.id !== id) }
 
 export async function load () {
   const my = ++seq
   store.loading = true
   try {
-    const [p, b, g] = await Promise.all([
+    loadGear()
+    const [p, b] = await Promise.all([
       api(`/api/plan?from=${store.from}&to=${store.to}`),
-      api(`/api/body?to=${store.to}`).catch(() => null),
-      api('/api/gear').catch(() => null),
+      api(`/api/body?to=${iso(new Date())}`).catch(() => null),   // belasting en herstel gaan altijd over nu
     ])
     if (my !== seq) return
-    store.plan = p; store.body = b; store.gear = g
+    store.plan = p; store.body = b
     const valid = new Set(p.rows.filter(r => SELECTABLE.includes(r.state)).map(r => r.key))
     for (const k of [...store.selected]) if (!valid.has(k)) store.selected.delete(k)
   } catch (e) { toast(e.message) } finally { if (my === seq) store.loading = false }
+}
+
+let gearSeq = 0
+async function loadGear () {
+  const my = ++gearSeq
+  store.gearLoading = true
+  try {
+    const g = await api('/api/gear')
+    if (my === gearSeq) store.gear = g
+  } catch { /* materiaal is optioneel; de rest werkt zonder */ } finally { if (my === gearSeq) store.gearLoading = false }
 }
 
 export const focusRows = () => (store.plan?.rows || []).filter(r => r.kind === 'local' || r.garmin)
@@ -135,8 +146,12 @@ export async function assignRide (keys, bike) {
   toast(bike ? 'Rit gekoppeld. Kilometers zijn herrekend.' : 'Rit volgt weer Garmin of de regel.')
 }
 export async function replacePart (bike, component) {
+  const before = JSON.parse(JSON.stringify(store.gear.bikes))
   const g = await post('/api/gear/replace', { bike, component })
-  store.gear = g; toast('Vervangen. Het nieuwe onderdeel telt vanaf vandaag.')
+  store.gear = g
+  toast('Vervangen. Het nieuwe onderdeel telt vanaf vandaag.', { label: 'Ongedaan maken', run: async () => {
+    store.gear = await post('/api/gear', { bikes: before }); toast('Vervangen ongedaan gemaakt.')
+  } })
   return g.new_id
 }
 export { post }

@@ -2,6 +2,33 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.1.3 (2026-10-29)
+
+Kritische doorloop: fouten, toegankelijkheid en gebruiksgemak ([ADR 0008](docs/adr/0008-mensgericht-en-toegankelijk.md)).
+
+### Opgelost
+- Materiaal en Lichaam liepen op gsm breder dan het scherm.
+- Training toonde "Geen activiteiten" terwijl de ritten nog laadden.
+- Op gsm viel de tab Sync buiten beeld; de vijf tabs passen nu naast elkaar.
+- Een andere periode veranderde ongemerkt Vandaag en Lichaam; die gaan nu altijd over vandaag.
+- Sluiten van "Onderdelen beheren" gooide wijzigingen stil weg.
+- Zolang materiaal laadde, stond er "Nog geen fietsen" en "Fiets en onderdelen toevoegen".
+
+### Gewijzigd
+- Standaardperiode: de laatste 4 weken in plaats van de lopende maand.
+- De periode staat alleen nog op Training en Sync; elders een knop Vernieuwen.
+- Uploaden gebeurt op één plek: de ritkaart verwijst met "Naar Garmin sturen" naar Sync.
+- Vervangen kan 10 seconden ongedaan gemaakt worden; een fiets verwijderen vraagt bevestiging.
+- Materiaal laadt apart, zodat een trage Garmin de rest niet ophoudt.
+- Paginatitel per scherm.
+
+### Toegankelijkheid
+- Contrast van "na uploaden" en van de oranje rijen in Sync naar minstens 4,5:1.
+- Getekende fiets als groep met knoppen in plaats van een afbeelding met verborgen knoppen; zichtbare focusring op onderdelen.
+- Focus gaat naar het detailpaneel bij inzoomen en terug bij uitzoomen.
+- Juiste rollen in de fietsdialoog, labels voor beide dialogen, tellers in de navigatie voorgelezen als tekst.
+- Geen zoomanimatie bij "minder beweging".
+
 ## 0.1.2 (2026-10-29)
 
 ### Gewijzigd

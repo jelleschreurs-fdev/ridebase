@@ -12,7 +12,7 @@ const rec = computed(() => store.body?.recovery)
 <template>
   <div class="page-head"><h1>Lichaam</h1><p>Herstel en belasting uit Garmin</p></div>
   <section class="stage">
-    <div class="side-col" style="grid-template-columns:1fr">
+    <div class="side-col one">
       <RecoveryCard />
       <section v-if="rec" class="card" aria-labelledby="ref-h">
         <div class="card-head"><h2 id="ref-h">Jouw bereik</h2><span class="sub">waar de tegels mee vergelijken</span></div>

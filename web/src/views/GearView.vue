@@ -28,7 +28,7 @@ function zoom (c) { if (c.retired) return; window.scrollTo({ top: 0, behavior: '
     <button class="btn cobalt" @click="store.dialog = { kind: 'gear' }">Fiets toevoegen</button></div>
   <section v-else class="gear-grid">
     <BikeCard ref="card" :bike="bike" :limit="0" @select="select" />
-    <div class="side-col" style="grid-template-columns:1fr">
+    <div class="side-col one">
       <section class="card" aria-labelledby="parts-h">
         <div class="card-head"><h2 id="parts-h">Onderdelen</h2><span class="sub">{{ fmtNum(bs.km) }} km · {{ bs.rides || 0 }} ritten</span></div>
         <div class="tscroll">
