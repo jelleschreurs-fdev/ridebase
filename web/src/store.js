@@ -19,7 +19,7 @@ export const store = reactive({
   plan: null, body: null, gear: null,
   loading: false, gearLoading: false,
   selected: new Set(), open: new Set(), fresh: new Set(),
-  filter: 'all', view: saved('m2g-view') || 'split',
+  filter: 'all', filterChosen: false, view: saved('m2g-view') || 'split',
   focusKey: null, viewBike: null,
   rideCache: new Map(),
   toasts: [],

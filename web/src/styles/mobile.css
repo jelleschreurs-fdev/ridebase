@@ -167,3 +167,22 @@
   .gfoot .btn { min-height: 44px; }
   .tabs { overflow-x: auto; scrollbar-width: none; }
 }
+
+/* ---------- minder tegelijk (zie ADR 0008, punt 9) ---------- */
+@media (max-width: 760px) {
+  /* Vandaag: eerst wat je moet doen, dan je laatste rit */
+  .today-stage { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .today-stage .side-col { order: -1; }
+  .sum .s { -webkit-line-clamp: 1; }
+  .sum .v { font-size: 26px; }
+  .card-more { padding: 0 10px 8px; }
+  .hero-more { margin-top: 6px; }
+  .hero-bottom:empty { display: none; }
+}
+@media (max-width: 760px) {
+  .page-head .desc { display: none; }
+  .diff-bar h2 { display: none; }                 /* de paginatitel zegt het al */
+  .merge .checks li.more .btn.ghost { color: var(--warn); font-weight: 600; padding: 0; }
+  .merge .checks li.more .ic { display: none; }
+  .bike-card-manage { display: none; }
+}

@@ -139,3 +139,12 @@
   .btn.refresh .conn-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 .hero-state .btn { text-decoration: none; }
+
+/* ---------- meer tonen op vraag ---------- */
+.more-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--cobalt);
+  font: 600 14px var(--sans); text-decoration: none; cursor: pointer; }
+.more-toggle svg { transition: transform .2s; }
+.hero .more-toggle { color: #fff; opacity: .92; }
+.hero-more { margin-top: 10px; }
+.card-more { padding: 0 16px 8px; }
+.load-body .more-toggle { margin-top: 2px; }

@@ -19,6 +19,7 @@ Deze principes gelden voor elk nieuw scherm:
 6. **Toegankelijk volgens WCAG 2.2 AA.** Tekstcontrast minstens 4,5:1, alles bereikbaar met het toetsenbord en met een zichtbare focus, focus gaat mee naar het detailpaneel en terug, rollen en labels kloppen voor schermlezers, minder beweging als het systeem dat vraagt.
 7. **Geen informatie alleen in kleur.** Slijtage en status staan altijd ook als tekst.
 8. **Gsm is een eigen indeling, geen verkleinde desktop.** Navigatie onderaan binnen bereik van de duim, één kolom, lijsten in plaats van tabellen, tikdoelen van minstens 44 px, dialogen schermvullend met de knoppen altijd in beeld, en geen tekst in de tekening die te klein wordt om te lezen. Alle regels voor gsm staan samen in `styles/mobile.css`.
+9. **Op gsm eerst de kernvraag, de rest op vraag.** Elk scherm toont eerst één ding: Vandaag wat je moet doen, Training welke rit, Lichaam hoe je herstelt, Materiaal welke onderdelen aandacht vragen, Sync wat nog moet. Details (verloop, zones, fietskeuze, alle onderdelen, achtergrondwaarden, meldingen voor het uploaden) zitten achter een knop die zegt wat je krijgt. Wat een tegel al zegt, herhaalt de rest van het scherm niet. Eigen beslissing ("minder tonen, maar op de juiste momenten").
 
 ## Gevolgen
 

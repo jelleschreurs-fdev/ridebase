@@ -5,6 +5,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { store, artState } from '../store.js'
 import { gearType, fmtDay, fmtAge, fmtNum, COUNT_LABEL, partState, wearRank } from '../lib/gear.js'
 import BikeCard from '../components/BikeCard.vue'
+import MoreToggle from '../components/MoreToggle.vue'
+import { narrow } from '../composables/narrow.js'
 
 const route = useRoute(), router = useRouter()
 const card = ref(null), showRetired = ref(false)
@@ -17,11 +19,19 @@ const st = computed(() => store.gear?.stats || {})
 const bs = computed(() => bike.value ? store.gear.bike_stats?.[bike.value.id] || {} : {})
 const comps = computed(() => (bike.value?.components || []).filter(c => showRetired.value || !c.retired).sort((x, y) => wearRank(y, st.value[y.id]) - wearRank(x, st.value[x.id])))
 const state = c => partState(c, st.value[c.id])
+// gsm: eerst wat aandacht vraagt (minstens de vier meest versleten), de rest op vraag
+const allParts = ref(false), useOpen = ref(false)
+const PEEK = 4
+const mobileComps = computed(() => {
+  if (allParts.value) return comps.value
+  const urgent = comps.value.filter(c => ['due', 'soon'].includes(st.value[c.id]?.status))
+  return comps.value.slice(0, Math.max(PEEK, urgent.length))
+})
 function zoom (c) { if (c.retired) return; window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => card.value?.zoomTo(c.id), 350) }
 </script>
 
 <template>
-  <div class="page-head"><h1>Materiaal</h1><p>Slijtage per onderdeel, uit je ritten binnen en buiten</p></div>
+  <div class="page-head"><h1>Materiaal</h1><p class="desc">Slijtage per onderdeel, uit je ritten binnen en buiten</p></div>
   <div v-if="!store.gear" class="card empty-card"><h3>Materiaal wordt geladen…</h3></div>
   <div v-else-if="!bike" class="card empty-card"><h3>Nog geen fietsen</h3>
     <p>Voeg je fietsen en onderdelen toe. Kilometers komen dan vanzelf uit je ritten.</p>
@@ -32,7 +42,7 @@ function zoom (c) { if (c.retired) return; window.scrollTo({ top: 0, behavior: '
       <section class="card" aria-labelledby="parts-h">
         <div class="card-head"><h2 id="parts-h">Onderdelen</h2><span class="sub">{{ fmtNum(bs.km) }} km · {{ bs.rides || 0 }} ritten</span></div>
         <ul class="mlist m-only" aria-label="Onderdelen">
-          <li v-for="c in comps" :key="c.id">
+          <li v-for="c in mobileComps" :key="c.id">
             <button type="button" class="mrow" :class="{ retired: c.retired }" :disabled="!!c.retired" @click="zoom(c)">
               <span class="mr-main"><b>{{ gearType(store.gear, c.part)?.label || c.part }}</b><span>{{ c.name || 'Zonder naam' }} · {{ fmtAge(st[c.id]?.age_days || 0) }}</span>
                 <span v-if="st[c.id]?.pct != null" class="pbar" :class="st[c.id].status"><i :style="{ width: Math.min(100, st[c.id].pct * 100).toFixed(0) + '%' }"></i></span></span>
@@ -40,6 +50,8 @@ function zoom (c) { if (c.retired) return; window.scrollTo({ top: 0, behavior: '
             </button>
           </li>
         </ul>
+        <div v-if="narrow && comps.length > mobileComps.length || allParts" class="card-more m-only">
+          <MoreToggle :open="allParts" :more="`Alle ${comps.length} onderdelen`" less="Alleen de belangrijkste" @toggle="allParts = !allParts" /></div>
         <div class="tscroll d-only">
           <table class="ptable">
             <thead><tr><th>Onderdeel</th><th class="num">Km</th><th>Slijtage</th><th>Vervangen</th></tr></thead>
@@ -59,8 +71,9 @@ function zoom (c) { if (c.retired) return; window.scrollTo({ top: 0, behavior: '
         </div>
       </section>
       <section class="card" aria-labelledby="use-h">
-        <div class="card-head"><h2 id="use-h">Gebruik</h2></div>
-        <dl class="kv">
+        <div class="card-head"><h2 id="use-h">Gebruik</h2><span class="sub">{{ fmtNum(bs.km_indoor) }} binnen · {{ fmtNum(bs.km_outdoor) }} buiten</span></div>
+        <div v-if="narrow" class="card-more"><MoreToggle :open="useOpen" more="Details" less="Verbergen" @toggle="useOpen = !useOpen" /></div>
+        <dl v-if="!narrow || useOpen" class="kv">
           <dt>Sinds</dt><dd>{{ fmtDay(bs.since) }}</dd>
           <dt>Binnen</dt><dd>{{ fmtNum(bs.km_indoor) }} km</dd>
           <dt>Buiten</dt><dd>{{ fmtNum(bs.km_outdoor) }} km</dd>

@@ -7,19 +7,21 @@ export const RATIO = { low: 0.8, high: 1.3, danger: 1.5 }
 
 export function formSummary (body) {
   const r = body?.ratio
-  if (r == null) return { value: body?.acute ?? '–', text: 'Koppel de Personal API voor je belasting', tone: '' }
+  if (r == null) return { value: body?.acute ?? '–', text: 'Koppel de Personal API voor je belasting', short: 'niet gekoppeld', tone: '' }
   const txt = r < RATIO.low ? 'lager dan je gewoonte' : r > RATIO.high ? 'hoger dan je gewoonte' : 'in balans met je gewoonte'
   return { value: body.acute, text: `Verhouding ${r.toFixed(2).replace('.', ',')}: ${txt}`,
+    short: r < RATIO.low ? 'lager dan gewoonlijk' : r > RATIO.high ? 'hoger dan gewoonlijk' : 'in balans',
     tone: r > RATIO.danger ? 'bad' : r > RATIO.high || r < RATIO.low ? 'warn' : '' }
 }
 
 export function recoverySummary (body) {
   const r = body?.recovery
-  if (!r) return { value: '–', unit: '', text: 'Geen herstelgegevens', tone: '' }
+  if (!r) return { value: '–', unit: '', text: 'Geen herstelgegevens', short: 'geen gegevens', tone: '' }
   const low = r.hrv != null && r.hrv_low && r.hrv < r.hrv_low
   const high = r.rhr != null && r.rhr_avg != null && r.rhr >= r.rhr_avg + 3
   return {
     value: r.hrv ?? '–', unit: r.hrv != null ? 'ms HRV' : '', tone: low || high ? 'warn' : '',
+    short: low ? 'HRV onder bereik' : high ? 'rusthartslag hoger' : 'in je bereik',
     text: [low ? 'HRV onder je bereik' : r.hrv != null ? 'HRV in je bereik' : null, high ? 'rusthartslag hoger' : null,
       r.sleep_score != null ? `slaap ${r.sleep_score}` : null].filter(Boolean).join(' · '),
   }
@@ -35,12 +37,13 @@ export function partsNeedingAttention (gear) {
 }
 
 export function gearSummary (gear) {
-  if (!gear?.bikes.length) return { value: '–', text: 'Nog geen fietsen ingesteld', tone: '' }
+  if (!gear?.bikes.length) return { value: '–', text: 'Nog geen fietsen ingesteld', short: 'geen fietsen', tone: '' }
   const parts = partsNeedingAttention(gear)
   const due = parts.filter(p => p.st.status === 'due').length, soon = parts.length - due
   return {
     value: due || soon || '✓', tone: due ? 'bad' : soon ? 'warn' : 'add',
     text: due ? `${plural(due, 'onderdeel', 'onderdelen')} te vervangen` : soon ? `${plural(soon, 'onderdeel', 'onderdelen')} bijna op` : `${plural(gear.bikes.length, 'fiets', 'fietsen')} in orde`,
+    short: due ? 'te vervangen' : soon ? 'bijna op' : 'in orde',
   }
 }
 

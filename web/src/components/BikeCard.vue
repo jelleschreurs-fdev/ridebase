@@ -50,7 +50,7 @@ const pct = c => { const s = st.value[c.id]; return s?.pct == null ? null : Math
         </button>
         <p v-if="!shown.length" class="hint">Nog geen onderdelen.</p>
       </div>
-      <button type="button" class="spec-edit" @click.stop="store.dialog = { kind: 'gear', bike: bike.id }">{{ !limit ? `${live.length} onderdelen · beheren` : live.length > shown.length ? `Nog ${live.length - shown.length} onderdelen · beheren` : 'Onderdelen beheren' }}</button>
+      <button type="button" class="spec-edit" :class="{ 'bike-card-manage': !limit }" @click.stop="store.dialog = { kind: 'gear', bike: bike.id }">{{ !limit ? `${live.length} onderdelen · beheren` : live.length > shown.length ? `Nog ${live.length - shown.length} onderdelen · beheren` : 'Onderdelen beheren' }}</button>
     </template>
   </BikeStage>
 </template>

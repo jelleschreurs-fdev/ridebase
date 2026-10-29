@@ -2,6 +2,18 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.1 (2026-10-29)
+
+Gsm: minder tegelijk, details op vraag ([ADR 0008](docs/adr/0008-mensgericht-en-toegankelijk.md), punt 9).
+
+### Gewijzigd
+- Vandaag: tegels met één kort woord in plaats van een zin, eerst "Aandacht" (drie punten, de rest op vraag, zonder herhaling van de tegels), dan een compacte laatste rit met "Bekijk de rit".
+- Training: de ritkaart toont duur, afstand en vermogen; verloop, hartslagzones en fietskeuze achter "Verloop, zones en fiets". De belasting toont het getal, de verhouding en de belangrijkste opmerking; het verloop van 4 weken op vraag.
+- Lichaam: bereik en hartslagzones samen ingeklapt.
+- Materiaal: eerst wat aandacht vraagt (minstens vier onderdelen), alle onderdelen en de gebruiksdetails op vraag; geen dubbele knop om te beheren.
+- Sync: standaard "Te doen" in plaats van alles; de uploadbalk toont alleen de knop en het aantal meldingen.
+- Beschrijvende ondertitels verdwijnen op gsm; datum en totalen blijven.
+
 ## 0.2.0 (2026-10-29)
 
 Gsm opnieuw ontworpen in plaats van verkleind ([ADR 0008](docs/adr/0008-mensgericht-en-toegankelijk.md), punt 8).

@@ -6,7 +6,9 @@ import DiffLine from './DiffLine.vue'
 
 const narrow = ref(false), drop = ref(false), fetching = ref(false)
 const mq = matchMedia('(max-width: 760px)'), sync = () => { narrow.value = mq.matches }
-onMounted(() => { sync(); mq.addEventListener('change', sync) })
+// gsm: standaard alleen wat aandacht vraagt; wie zelf kiest, houdt zijn keuze
+onMounted(() => { sync(); mq.addEventListener('change', sync); if (narrow.value && !store.filterChosen) store.filter = 'changes' })
+const setFilter = f => { store.filter = f; store.filterChosen = true }
 onBeforeUnmount(() => mq.removeEventListener('change', sync))
 
 const unified = computed(() => store.view === 'unified' || narrow.value)
@@ -39,8 +41,8 @@ const nextCheck = computed(() => store.nextCheck ? `Volgende automatische contro
       <label class="btn">FIT-bestanden toevoegen<input type="file" accept=".fit,.gz" multiple hidden @change="onFiles"></label>
       </div>
       <div class="seg" role="group" aria-label="Filter">
-        <button type="button" :aria-pressed="store.filter === 'all'" @click="store.filter = 'all'">Alles</button>
-        <button type="button" :aria-pressed="store.filter === 'changes'" @click="store.filter = 'changes'">Wijzigingen</button>
+        <button type="button" :aria-pressed="store.filter === 'changes'" @click="setFilter('changes')">Te doen</button>
+        <button type="button" :aria-pressed="store.filter === 'all'" @click="setFilter('all')">Alles</button>
       </div>
       <div class="seg view" role="group" aria-label="Weergave">
         <button type="button" :aria-pressed="store.view === 'split'" @click="setView('split')">Naast elkaar</button>
