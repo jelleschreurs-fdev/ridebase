@@ -11,6 +11,7 @@ const props = defineProps({ art: { type: String, required: true }, num: { type: 
 const root = ref(null), fig = ref(null)
 const tip = ref(null)          // { id, left, top }
 const zoomId = ref(null)
+const zoomSide = ref('rear')   // waar het onderdeel zit; het paneel komt aan de andere kant
 const confirmId = ref(null)
 let tipTimer = 0, clipTimer = 0
 
@@ -49,14 +50,18 @@ async function zoomTo (id) {
   if (!hs || zoomId.value !== id) return
   el.style.transition = 'none'; el.style.transform = 'none'; void el.getBoundingClientRect()
   const H = root.value.getBoundingClientRect(), sr = el.getBoundingClientRect(), hr = hs.getBoundingClientRect()
-  // matig inzoomen: de fiets blijft herkenbaar en mag links en boven uit de kaart steken (ZOOM in lib/zoom.js)
-  const mobile = H.width < 600, { z, dx, dy, area } = zoomTransform({ svg: sr, spot: hr, card: H, mobile })
-  // knippen op het zichtbare gebied: de kaart plus de uitbraak links en boven
+  // de kant met het onderdeel draait naar voren en steekt uit de kaart; de andere kant verdwijnt erin (lib/zoom.js)
+  const mobile = H.width < 600, view = { left: 0, right: document.documentElement.clientWidth, top: 0 }
+  const { z, angle, perspective, origin, tx, ty, area, side } = zoomTransform({ svg: sr, spot: hr, card: H, mobile, view })
+  zoomSide.value = side
+  // knippen op het zichtbare gebied: de kaart plus de uitbraak aan de kant die naar voren komt
   clearTimeout(clipTimer)
   const fr = fig.value.getBoundingClientRect(), r = getComputedStyle(root.value).borderTopRightRadius
-  fig.value.style.clipPath = `inset(${area.top - fr.top}px ${fr.right - area.right}px ${fr.bottom - area.bottom}px ${area.left - fr.left}px round 0 ${r} ${r} 0)`
-  el.style.transition = ''; el.style.transformOrigin = '0 0'
-  requestAnimationFrame(() => { el.style.transform = `translate(${dx}px, ${dy}px) scale(${z})` })
+  fig.value.style.clipPath = `inset(${area.top - fr.top}px ${fr.right - area.right}px ${fr.bottom - area.bottom}px ${area.left - fr.left}px round ${side === 'front' ? `${r} 0 0 ${r}` : `0 ${r} ${r} 0`})`
+  el.style.transformOrigin = `${origin[0]}px ${origin[1]}px`
+  void el.getBoundingClientRect()
+  el.style.transition = ''
+  requestAnimationFrame(() => { el.style.transform = `translate(${tx}px, ${ty}px) perspective(${perspective}px) rotateY(${angle}deg) scale(${z})` })
   markOn(id)
 }
 function unzoom () {
@@ -137,7 +142,7 @@ defineExpose({ svg, zoomTo, unzoom })
     </div>
     <slot name="bottom" />
 
-    <div v-if="zoomInfo" class="zoom-panel" @click.stop>
+    <div v-if="zoomInfo" class="zoom-panel" :class="{ left: zoomSide === 'front' }" @click.stop>
       <button type="button" class="zp-close" aria-label="Uitzoomen" @click="unzoom">×</button>
       <div class="k">{{ zoomInfo.t.label }} · {{ zoomInfo.b.name }}</div>
       <div class="zp-name">{{ zoomInfo.c.name || 'Zonder naam' }}</div>

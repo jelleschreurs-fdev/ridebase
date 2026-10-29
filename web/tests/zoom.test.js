@@ -1,45 +1,70 @@
 import { describe, it, expect } from 'vitest'
-import { zoomTransform, ZOOM } from '../src/lib/zoom.js'
+import { zoomTransform, project, ZOOM } from '../src/lib/zoom.js'
 
 const card = { left: 88, top: 153, width: 702, height: 634 }
 const svg = { left: -30, top: 120, width: 830, height: 509 }
+const view = { left: 0, right: 1400, top: 0 }
 const at = (x, y) => ({ left: x - 7, top: y - 7, width: 14, height: 14 })
-const after = r => ({ left: svg.left + r.dx, top: svg.top + r.dy, right: svg.left + r.dx + svg.width * r.z, bottom: svg.top + r.dy + svg.height * r.z })
-const spotAfter = (r, x, y) => [svg.left + r.dx + (x - svg.left) * r.z, svg.top + r.dy + (y - svg.top) * r.z]
+const zoom = (x, y, extra = {}) => zoomTransform({ svg, spot: at(x, y), card, view, ...extra })
+
+// randen van de fiets na de transform, zoals de browser ze tekent
+function edges (r) {
+  const [ox, oy] = r.origin, ax = svg.left + ox + r.tx, ay = svg.top + oy + r.ty
+  const L = -ox * r.z, R = (svg.width - ox) * r.z, T = -oy * r.z, B = (svg.height - oy) * r.z
+  const near = r.side === 'front' ? R : L
+  return { left: ax + project(L, 0, r.angle, r.perspective)[0], right: ax + project(R, 0, r.angle, r.perspective)[0],
+    top: ay + project(near, T, r.angle, r.perspective)[1], bottom: ay + project(near, B, r.angle, r.perspective)[1] }
+}
+
+describe('projectie', () => {
+  it('zonder draaiing verandert niets', () => {
+    expect(project(100, 50, 0, 1600)).toEqual([100, 50])
+  })
+  it('wat naar voren draait, wordt groter; wat wegdraait, kleiner', () => {
+    expect(project(300, 100, -14, 1600)[1]).toBeGreaterThan(100)
+    expect(project(300, 100, 14, 1600)[1]).toBeLessThan(100)
+  })
+})
 
 describe('inzoomen op een onderdeel', () => {
-  it('matige vergroting, zodat de fiets herkenbaar blijft', () => {
-    expect(ZOOM.desktop.scale).toBeLessThanOrEqual(1.8)
-    expect(zoomTransform({ svg, spot: at(400, 400), card }).z).toBe(ZOOM.desktop.scale)
+  it('achteraan: de achterkant komt naar voren, het paneel blijft rechts', () => {
+    const r = zoom(150, 400)
+    expect(r.side).toBe('rear')
+    expect(r.angle).toBeGreaterThan(0)                      // rechterkant (voorkant) draait weg
+    expect(r.area.left).toBeLessThan(card.left)             // links mag uit de kaart
+    expect(r.area.right).toBe(card.left + card.width)       // rechts knipt de kaart
   })
-  it('een onderdeel in het midden komt op het doelpunt', () => {
-    const r = zoomTransform({ svg, spot: at(400, 400), card })
-    const [x, y] = spotAfter(r, 400, 400)
-    expect(Math.abs(x - (card.left + card.width * ZOOM.desktop.target[0]))).toBeLessThan(2)
-    expect(Math.abs(y - (card.top + card.height * ZOOM.desktop.target[1]))).toBeLessThan(2)
+  it('vooraan: de voorkant komt naar voren en steekt rechts uit de kaart', () => {
+    const r = zoom(650, 400)
+    expect(r.side).toBe('front')
+    expect(r.angle).toBeLessThan(0)
+    expect(r.area.left).toBe(card.left)
+    expect(r.area.right).toBe(card.left + card.width + ZOOM.desktop.breakout.front)
   })
-  it('de fiets laat nooit een leeg stuk kaart rechts of onder', () => {
-    for (const [x, y] of [[20, 200], [400, 400], [780, 600], [0, 620]]) {
-      const b = after(zoomTransform({ svg, spot: at(x, y), card }))
-      expect(b.right).toBeGreaterThanOrEqual(card.left + card.width - 1)
-      expect(b.bottom).toBeGreaterThanOrEqual(card.top + card.height - 1)
+  it('vooraan steekt minder uit dan achteraan, want rechts ligt meestal andere inhoud', () => {
+    expect(ZOOM.desktop.breakout.front).toBeLessThan(ZOOM.desktop.breakout.rear)
+  })
+  it('het onderdeel komt op het doelpunt als er plaats is', () => {
+    const r = zoom(400, 380)
+    const want = ZOOM.desktop.target[r.side]
+    expect(Math.abs(r.spotAt[0] - (card.left + card.width * want[0]))).toBeLessThan(2)
+    expect(Math.abs(r.spotAt[1] - (card.top + card.height * want[1]))).toBeLessThan(2)
+  })
+  it('de fiets vult altijd het zichtbare gebied, zonder leeg stuk kaart', () => {
+    for (const [x, y] of [[10, 200], [150, 400], [400, 380], [650, 400], [800, 600]]) {
+      const r = zoom(x, y), e = edges(r)
+      expect(e.left).toBeLessThanOrEqual(r.area.left + 1)
+      expect(e.right).toBeGreaterThanOrEqual(r.area.right - 1)
+      expect(e.bottom).toBeGreaterThanOrEqual(r.area.bottom - 1)
     }
   })
-  it('de fiets steekt links en boven hooguit tot de uitbraak uit, niet voorbij de schermrand', () => {
-    const r = zoomTransform({ svg, spot: at(790, 600), card })
-    expect(r.area.left).toBe(Math.max(card.left - ZOOM.desktop.breakout.left, 0))
-    expect(r.area.top).toBe(card.top - ZOOM.desktop.breakout.top)
-    const b = after(r)
-    expect(b.left).toBeLessThanOrEqual(r.area.left + 1)   // het gebied blijft gevuld
+  it('nooit voorbij de schermrand', () => {
+    expect(zoom(150, 400, { view: { left: 0, right: 800, top: 0 } }).area.left).toBeGreaterThanOrEqual(0)
+    expect(zoom(650, 400, { view: { left: 0, right: 800, top: 0 } }).area.right).toBeLessThanOrEqual(800)
   })
-  it('een onderdeel aan de rand kan niet op het doelpunt, maar blijft in beeld', () => {
-    const r = zoomTransform({ svg, spot: at(0, 620), card })
-    const [x, y] = spotAfter(r, 0, 620)
-    expect(x).toBeGreaterThanOrEqual(r.area.left)
-    expect(y).toBeLessThanOrEqual(card.top + card.height)
-  })
-  it('op gsm een eigen vergroting en doelpunt', () => {
-    const m = zoomTransform({ svg, spot: at(400, 400), card: { left: 14, top: 214, width: 362, height: 640 }, mobile: true })
+  it('op gsm minder vergroting en een kleinere draaiing', () => {
+    const m = zoomTransform({ svg, spot: at(400, 400), card: { left: 14, top: 214, width: 362, height: 640 }, mobile: true, view: { left: 0, right: 390, top: 0 } })
     expect(m.z).toBe(ZOOM.mobile.scale)
+    expect(Math.abs(m.angle)).toBe(ZOOM.mobile.angle)
   })
 })

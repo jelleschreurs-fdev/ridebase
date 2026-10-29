@@ -103,3 +103,5 @@
   .hero.zoomed { min-height: 640px; }
   .hero.zoomed .zoom-panel { max-height: 48%; }
 }
+/* onderdeel vooraan: de voorkant komt rechts uit de kaart, het paneel staat links */
+@media (min-width: 761px) { .zoom-panel.left { right: auto; left: 20px; } }

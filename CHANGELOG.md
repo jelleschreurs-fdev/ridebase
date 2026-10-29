@@ -2,6 +2,11 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.1.2 (2026-10-29)
+
+### Gewijzigd
+- Inzoomen draait de fiets licht in 3D: de kant met het onderdeel komt naar voren en steekt uit de kaart (achteraan links, vooraan rechts), de andere kant verdwijnt achter de kaartrand. Bij een onderdeel vooraan staat het detailpaneel links.
+
 ## 0.1.1 (2026-10-29)
 
 ### Gewijzigd
