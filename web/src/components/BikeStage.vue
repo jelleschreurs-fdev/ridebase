@@ -4,6 +4,7 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { store, replacePart, toast } from '../store.js'
 import { compInfo, wearInfo, fmtDay, fmtAge, fmtNum, COUNT_LABEL } from '../lib/gear.js'
 import { tipsFor } from '../lib/tips.js'
+import { zoomTransform } from '../lib/zoom.js'
 import WearBar from './WearBar.vue'
 
 const props = defineProps({ art: { type: String, required: true }, num: { type: [String, Number], default: '' } })
@@ -11,7 +12,7 @@ const root = ref(null), fig = ref(null)
 const tip = ref(null)          // { id, left, top }
 const zoomId = ref(null)
 const confirmId = ref(null)
-let tipTimer = 0
+let tipTimer = 0, clipTimer = 0
 
 const svg = () => fig.value?.querySelector('svg.art')
 const tipInfo = computed(() => tip.value && compInfo(store.gear, tip.value.id))
@@ -38,18 +39,24 @@ function hideTip (delay = 250) {
   tipTimer = setTimeout(() => { tip.value = null; if (!zoomId.value) markOn(null) }, delay)
 }
 
-function zoomTo (id) {
-  const el = svg(), hs = el?.querySelector(`.hs[data-comp="${id}"]`), H = root.value?.getBoundingClientRect()
-  if (!hs || !compInfo(store.gear, id)) return
+async function zoomTo (id) {
+  if (!svg()?.querySelector(`.hs[data-comp="${id}"]`) || !compInfo(store.gear, id)) return
   hideTip(0)
-  el.style.transition = 'none'; el.style.transform = 'none'; void el.getBoundingClientRect()
-  const sr = el.getBoundingClientRect(), hr = hs.getBoundingClientRect()
-  const mobile = H.width < 600, z = mobile ? 2 : 2.6
-  const px = hr.left + hr.width / 2 - sr.left, py = hr.top + hr.height / 2 - sr.top
-  const tx = H.left + H.width * (mobile ? 0.5 : 0.32) - sr.left, ty = H.top + H.height * (mobile ? 0.3 : 0.42) - sr.top
-  el.style.transition = ''; el.style.transformOrigin = '0 0'
-  requestAnimationFrame(() => { el.style.transform = `translate(${tx - px * z}px, ${ty - py * z}px) scale(${z})` })
+  // eerst de kaart in zoomstand (op gsm wordt ze hoger), dan pas meten
   zoomId.value = id; confirmId.value = null
+  await nextTick()
+  const el = svg(), hs = el?.querySelector(`.hs[data-comp="${id}"]`)
+  if (!hs || zoomId.value !== id) return
+  el.style.transition = 'none'; el.style.transform = 'none'; void el.getBoundingClientRect()
+  const H = root.value.getBoundingClientRect(), sr = el.getBoundingClientRect(), hr = hs.getBoundingClientRect()
+  // matig inzoomen: de fiets blijft herkenbaar en mag links en boven uit de kaart steken (ZOOM in lib/zoom.js)
+  const mobile = H.width < 600, { z, dx, dy, area } = zoomTransform({ svg: sr, spot: hr, card: H, mobile })
+  // knippen op het zichtbare gebied: de kaart plus de uitbraak links en boven
+  clearTimeout(clipTimer)
+  const fr = fig.value.getBoundingClientRect(), r = getComputedStyle(root.value).borderTopRightRadius
+  fig.value.style.clipPath = `inset(${area.top - fr.top}px ${fr.right - area.right}px ${fr.bottom - area.bottom}px ${area.left - fr.left}px round 0 ${r} ${r} 0)`
+  el.style.transition = ''; el.style.transformOrigin = '0 0'
+  requestAnimationFrame(() => { el.style.transform = `translate(${dx}px, ${dy}px) scale(${z})` })
   markOn(id)
 }
 function unzoom () {
@@ -57,6 +64,9 @@ function unzoom () {
   zoomId.value = null; tip.value = null
   const el = svg(); if (el) el.style.transform = ''
   markOn(null)
+  // pas na de terugbeweging (0,7 s) weer vrij laten, anders flitst de grote fiets buiten de kaart
+  clearTimeout(clipTimer)
+  clipTimer = setTimeout(() => { if (!zoomId.value && fig.value) fig.value.style.clipPath = '' }, 750)
 }
 async function replace () {
   const { b, c } = zoomInfo.value

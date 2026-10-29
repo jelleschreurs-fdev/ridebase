@@ -15,4 +15,5 @@ Elke fiets wordt getekend uit een handvol instellingen (`look`: type, frame-opbo
 
 - Delen of een schermafbeelding maken toont geen merk of eigen fiets.
 - `bikeArt.js` is groot en bouwt SVG als tekst. De tests bewaken dat er nooit een `<image>` in komt, dat er per actief onderdeel één hotspot is en dat twee tekeningen op één pagina niet botsen.
-- Inzoomen herberekent de belichtingsfilters op groot formaat. Zonder grafische kaart duurde dat in een test ongeveer 4 seconden. Op gewone hardware nog te controleren.
+- Inzoomen vergroot de hele fiets matig (×1,5 op een computer, ×1,45 op gsm) in plaats van één onderdeel sterk uit te vergroten. Zo blijft de fiets herkenbaar. Hij mag links en boven uit de kaart steken, net als in de gewone weergave; rechts en onder knipt de kaart, waar het detailpaneel staat. De berekening staat in `lib/zoom.js` en is getest.
+- Inzoomen herberekent de belichtingsfilters op groter formaat. Zonder grafische kaart duurde dat in een test enkele seconden. Op gewone hardware nog te controleren.

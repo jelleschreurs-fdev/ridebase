@@ -55,6 +55,7 @@ src/
     training.js    totalen en ritregels
     tips.js        tips per onderdeel
     bikeArt.js     getekende fiets en schoen (SVG)
+    zoom.js        hoeveel en waarheen de fiets beweegt bij inzoomen
   components/      tonen alleen; BikeStage doet hotspots en inzoomen
   views/           één bestand per scherm
 tests/             Vitest, met een vaste set fietsen in fixtures/

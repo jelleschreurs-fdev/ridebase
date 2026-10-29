@@ -23,7 +23,7 @@ Training, lichaam en materiaal op één plek opvolgen en bijsturen, op je eigen 
 
 ### Materiaal
 - Eén fiets tegelijk, getekend ([ADR 0005](adr/0005-getekende-fietsen.md)). Wisselen met de knoppen boven de fiets of via een link (`/materiaal?fiets=<id>`).
-- Over een onderdeel bewegen toont km, leeftijd en slijtage. Klikken zoomt in met de details, tips, eerdere onderdelen van hetzelfde type, en de knoppen **Vervangen door nieuw** (twee keer klikken) en **Bewerken**.
+- Over een onderdeel bewegen toont km, leeftijd en slijtage. Klikken zoomt matig in op de fiets, met het onderdeel links in beeld en de details rechts: tips, eerdere onderdelen van hetzelfde type, en de knoppen **Vervangen door nieuw** (twee keer klikken) en **Bewerken**.
 - Tabel met alle onderdelen, dringendste eerst; vervangen onderdelen kun je tonen.
 - **Onderdelen beheren**: fietsen toevoegen of verwijderen, koppelen aan een fiets in Garmin, binnen/buiten, uitzicht, en per onderdeel naam, datum, waar het meetelt, grens en km bij montage.
 

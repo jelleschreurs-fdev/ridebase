@@ -9,3 +9,4 @@ web/node_modules/
 .env.local
 *.fit
 _sync/
+web/shots/

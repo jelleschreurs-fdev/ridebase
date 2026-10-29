@@ -94,3 +94,12 @@
   .rtable .hide-s { display: none; }
 }
 .diff-bar .spacer { flex: 1; }
+
+/* inzoomen: de fiets mag links en boven uit de kaart blijven steken; het knippen gebeurt op .hero-figure */
+.hero.zoomed { overflow: visible; z-index: 3; }
+.zoom-panel .zp-close { z-index: 2; }
+@media (max-width: 760px) {
+  /* op gsm: kaart groter tijdens inzoomen, zodat fiets en detail allebei passen */
+  .hero.zoomed { min-height: 640px; }
+  .hero.zoomed .zoom-panel { max-height: 48%; }
+}
