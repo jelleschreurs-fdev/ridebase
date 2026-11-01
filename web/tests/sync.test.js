@@ -75,7 +75,7 @@ describe('meldingen voor de upload', () => {
     const c = syncChecks({ ...base, mywhoosh: { configured: true, busy: '2026-11-01T13:20:00' } }, { mwStuck: true })
     const close = c.find(x => /Sluit de app/.test(x.text)), web = c.find(x => x.action?.kind === 'link')
     expect(close.action.kind).toBe('fetch')
-    expect(web.action.href).toMatch(/^https:\/\/www\.mywhoosh\.com/)
+    expect(web.action.href).toMatch(/^https:\/\/service20\.mywhoosh\.com\/user\/activities/)
     expect(c.some(x => x.level === 'no')).toBe(false)              // nog altijd geen fout
   })
   it('zonder plan geen meldingen', () => {

@@ -2,7 +2,7 @@
 import { SELECTABLE, lineType, shiftText, weekStart, isoWeek, estimateFor } from './format.js'
 
 export const ADD_TYPES = ['new', 'failed', 'exported']
-export const MYWHOOSH_WEB = 'https://www.mywhoosh.com/'
+export const MYWHOOSH_WEB = 'https://service20.mywhoosh.com/user/activities#activities'
 const CHANGE_TYPES = ['new', 'failed', 'exported', 'overlap', 'unverified']
 
 /** Telling voor de statusbalk. */
@@ -119,8 +119,8 @@ export function syncChecks (plan, { canAskNotify = false, mwStuck = false } = {}
     push('wn', '!', 'MyWhoosh is nog open op een ander toestel. Sluit de app daar (of log uit) en kom terug: dan wordt meteen opnieuw geprobeerd.',
       { label: 'Opnieuw proberen', kind: 'fetch' })
     // stap 3: wat altijd werkt, ook als de app open moet blijven
-    push('wn', '!', 'Of download de rit als FIT-bestand op mywhoosh.com en voeg hem hier toe.',
-      { label: 'Naar mywhoosh.com', kind: 'link', href: MYWHOOSH_WEB })
+    push('wn', '!', 'Of open je activiteiten op mywhoosh.com, download de rit als FIT-bestand en sleep hem hierheen.',
+      { label: 'Mijn MyWhoosh-activiteiten', kind: 'link', href: MYWHOOSH_WEB })
   } else if (plan.mywhoosh?.busy) push('ok', '·', 'MyWhoosh is in gebruik op een ander toestel, waarschijnlijk omdat je rijdt. Je rit wordt opgehaald zodra je klaar bent; tot dan wordt het elke 20 minuten opnieuw geprobeerd.',
     { label: 'Klaar met rijden? Nu ophalen', kind: 'fetch' })
   const noLoad = plan.rows.filter(r => r.verify === 'no_load').length
