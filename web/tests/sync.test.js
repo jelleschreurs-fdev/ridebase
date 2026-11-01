@@ -68,6 +68,7 @@ describe('meldingen voor de upload', () => {
     const c = syncChecks({ ...base, mywhoosh: { configured: true, busy: '2026-11-01T13:20:00' } })
     const m = c.find(x => /in gebruik/.test(x.text))
     expect(m.level).toBe('ok')
+    expect(m.action).toMatchObject({ kind: 'fetch' })
     expect(c.some(x => x.level === 'no')).toBe(false)
   })
   it('zonder plan geen meldingen', () => {

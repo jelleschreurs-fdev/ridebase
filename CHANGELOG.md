@@ -2,6 +2,11 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.3 (2026-11-01)
+
+### Toegevoegd
+- Bij "MyWhoosh in gebruik" een knop "Klaar met rijden? Nu ophalen", ook op gsm, zodat je niet op de volgende poging moet wachten.
+
 ## 0.2.2 (2026-11-01)
 
 ### Opgelost
