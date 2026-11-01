@@ -64,6 +64,12 @@ describe('meldingen voor de upload', () => {
     expect(syncChecks({ ...base, mywhoosh: { configured: true } }, { canAskNotify: true }).some(c => c.action?.kind === 'notify')).toBe(true)
     expect(syncChecks(base, { canAskNotify: true }).some(c => c.action?.kind === 'notify')).toBe(false)
   })
+  it('MyWhoosh in gebruik (je rijdt) is geen fout maar een geruststelling', () => {
+    const c = syncChecks({ ...base, mywhoosh: { configured: true, busy: '2026-11-01T13:20:00' } })
+    const m = c.find(x => /in gebruik/.test(x.text))
+    expect(m.level).toBe('ok')
+    expect(c.some(x => x.level === 'no')).toBe(false)
+  })
   it('zonder plan geen meldingen', () => {
     expect(syncChecks(null)).toEqual([])
   })

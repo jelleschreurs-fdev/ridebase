@@ -2,6 +2,11 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.2 (2026-11-01)
+
+### Opgelost
+- Tijdens een rit op een ander toestel toont Sync niet langer een rode fout "already logged in from another device", maar een rustige melding dat de rit na afloop wordt opgehaald. Vereist mywhoosh-sync 0.2.1.
+
 ## 0.2.1 (2026-10-29)
 
 Gsm: minder tegelijk, details op vraag ([ADR 0008](docs/adr/0008-mensgericht-en-toegankelijk.md), punt 9).

@@ -113,6 +113,7 @@ export function syncChecks (plan, { canAskNotify = false } = {}) {
   else push('wn', '!', 'Vergeleken via de Garmin-login (onofficieel). Met een Personal API-key werkt de controle stabieler.', connect('Key instellen', 'key'))
   if (canAskNotify && plan.mywhoosh?.configured) push('ok', '·', 'Elk uur wordt stil gekeken naar nieuwe ritten.', { label: 'Melding op dit toestel bij een nieuwe rit', kind: 'notify' })
   if (plan.mywhoosh?.last_failure) push('no', '×', `${plan.mywhoosh.last_failure.message} Je kan FIT-bestanden nog altijd zelf toevoegen. Een nieuwe versie van de endpoints lost dit meestal op.`)
+  else if (plan.mywhoosh?.busy) push('ok', '·', 'MyWhoosh is in gebruik op een ander toestel, waarschijnlijk omdat je rijdt. Je rit wordt opgehaald zodra je klaar bent; tot dan wordt het elke 20 minuten opnieuw geprobeerd.')
   const noLoad = plan.rows.filter(r => r.verify === 'no_load').length
   if (noLoad) push('wn', '!', `${noLoad} geüploade ${noLoad === 1 ? 'rit telt' : 'ritten tellen'} niet mee voor je trainingsbelasting in Garmin`)
   const unver = plan.rows.filter(r => r.state === 'unverified').length
