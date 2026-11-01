@@ -5,7 +5,7 @@ import { SELECTABLE, iso, plural } from './lib/format.js'
 export async function api (path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { 'X-M2G': '1', ...(opts.headers || {}) } })
   const j = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(j.error || `Fout ${r.status}`)
+  if (!r.ok) { const e = new Error(j.error || `Fout ${r.status}`); e.status = r.status; e.data = j; throw e }
   return j
 }
 const post = (path, body) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -19,6 +19,7 @@ export const store = reactive({
   plan: null, body: null, gear: null,
   loading: false, gearLoading: false,
   selected: new Set(), open: new Set(), fresh: new Set(),
+  mwStuck: false,   // MyWhoosh bleef in gebruik ook toen je zelf op ophalen tikte
   filter: 'all', filterChosen: false, view: saved('m2g-view') || 'split',
   focusKey: null, viewBike: null,
   rideCache: new Map(),
@@ -133,10 +134,22 @@ export async function fetchMyWhoosh () {
   if (!store.plan?.mywhoosh?.configured) { store.dialog = { kind: 'connect', tab: 'mw' }; return }
   try {
     const r = await post('/api/mywhoosh/fetch', { from: store.from })
+    store.mwStuck = false
     toast(r.new ? `${plural(r.new, 'nieuwe rit', 'nieuwe ritten')} opgehaald uit MyWhoosh` : 'Geen nieuwe ritten in MyWhoosh.')
     await load()
     store.plan.rows.filter(x => x.state === 'new' && x.source === 'cloud').forEach(x => store.selected.add(x.key))
-  } catch (e) { toast(e.message); await load() }
+  } catch (e) {
+    // MyWhoosh nog open op een ander toestel: geen fout, wel de volgende stap tonen (zie lib/sync.js)
+    if (e.data?.busy) { store.mwStuck = true; store.checksOpen = true; toast('MyWhoosh is nog open op een ander toestel. Sluit de app daar en probeer opnieuw.') } else toast(e.message)
+    await load()
+  }
+}
+// Terug in Ridebase na het sluiten van MyWhoosh of een bezoek aan mywhoosh.com: dan meteen opnieuw proberen.
+let lastAutoRetry = 0
+export function retryWhenBack () {
+  if (!store.mwStuck || Date.now() - lastAutoRetry < 30_000) return
+  lastAutoRetry = Date.now()
+  fetchMyWhoosh()
 }
 
 /* materiaal-acties */
@@ -188,4 +201,4 @@ export async function pollEvents () {
     if (first) store.focusKey = first
   }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { unseen = 0; document.title = BASE_TITLE; pollEvents() } })
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { unseen = 0; document.title = BASE_TITLE; pollEvents(); retryWhenBack() } })

@@ -32,6 +32,11 @@ De periode (standaard de laatste 4 weken) staat alleen op Training en Sync; Vand
 ### Sync
 Het scherm van mywhoosh-sync, met dezelfde regels (zie de functionele beschrijving van de sync).
 
+**MyWhoosh in gebruik.** MyWhoosh laat één sessie tegelijk toe. Ridebase logt een ander toestel nooit uit, want dat kan een lopende rit onderbreken. In drie stappen:
+1. Automatisch: een rustige melding, en om de 20 minuten opnieuw proberen. Meestal volstaat dat: na je rit lukt het vanzelf.
+2. Zelf: "Klaar met rijden? Nu ophalen". Blijft het bezet, dan vraagt Ridebase om de app op het andere toestel te sluiten; zodra je terugkomt naar Ridebase wordt meteen opnieuw geprobeerd.
+3. Altijd mogelijk: de rit als FIT-bestand downloaden op mywhoosh.com en toevoegen bij Sync.
+
 ### Ritkaart (op Vandaag en Training)
 - Groot getal: de trainingsbelasting uit Garmin, anders een schatting, anders de duur.
 - Duur en afstand, hartslag, en het weer als Garmin het kent.

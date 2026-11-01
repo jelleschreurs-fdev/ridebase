@@ -71,6 +71,13 @@ describe('meldingen voor de upload', () => {
     expect(m.action).toMatchObject({ kind: 'fetch' })
     expect(c.some(x => x.level === 'no')).toBe(false)
   })
+  it('zelf opnieuw geprobeerd en nog bezet: app sluiten, of de rit zelf downloaden', () => {
+    const c = syncChecks({ ...base, mywhoosh: { configured: true, busy: '2026-11-01T13:20:00' } }, { mwStuck: true })
+    const close = c.find(x => /Sluit de app/.test(x.text)), web = c.find(x => x.action?.kind === 'link')
+    expect(close.action.kind).toBe('fetch')
+    expect(web.action.href).toMatch(/^https:\/\/www\.mywhoosh\.com/)
+    expect(c.some(x => x.level === 'no')).toBe(false)              // nog altijd geen fout
+  })
   it('zonder plan geen meldingen', () => {
     expect(syncChecks(null)).toEqual([])
   })

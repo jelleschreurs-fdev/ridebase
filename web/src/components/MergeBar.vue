@@ -8,11 +8,12 @@ const p = computed(() => store.plan)
 const nAdd = computed(() => diffCounts(p.value?.rows || []).add)
 const n = computed(() => store.selected.size)
 
-const checks = computed(() => syncChecks(p.value, { canAskNotify: notifyAsk.value }))
+const checks = computed(() => syncChecks(p.value, { canAskNotify: notifyAsk.value, mwStuck: store.mwStuck }))
 async function run (a) {
   if (a.kind === 'connect') store.dialog = { kind: 'connect', tab: a.tab }
   else if (a.kind === 'device') await setDevice(a.device)
   else if (a.kind === 'fetch') await fetchMyWhoosh()
+  else if (a.kind === 'link') window.open(a.href, '_blank', 'noopener')
   else if (a.kind === 'notify') { try { await Notification.requestPermission() } catch {} notifyAsk.value = false }
 }
 // op gsm één melding (de belangrijkste), op een computer twee; de rest achter "Nog …"

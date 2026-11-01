@@ -2,6 +2,7 @@
 import { SELECTABLE, lineType, shiftText, weekStart, isoWeek, estimateFor } from './format.js'
 
 export const ADD_TYPES = ['new', 'failed', 'exported']
+export const MYWHOOSH_WEB = 'https://www.mywhoosh.com/'
 const CHANGE_TYPES = ['new', 'failed', 'exported', 'overlap', 'unverified']
 
 /** Telling voor de statusbalk. */
@@ -99,9 +100,9 @@ export function detailActions (r) {
 /**
  * Meldingen boven de uploadknop, belangrijkste eerst.
  * Elke melding: { level: 'no'|'wn'|'ok', icon, text, action? }.
- * action: { label, kind: 'connect'|'device'|'notify'|'fetch', tab?, device? }.
+ * action: { label, kind: 'connect'|'device'|'notify'|'fetch'|'link', tab?, device?, href? }.
  */
-export function syncChecks (plan, { canAskNotify = false } = {}) {
+export function syncChecks (plan, { canAskNotify = false, mwStuck = false } = {}) {
   if (!plan) return []
   const c = [], st = plan.status || { read: {}, upload: {} }
   const push = (level, icon, text, action) => c.push({ level, icon, text, action: action || null })
@@ -113,7 +114,14 @@ export function syncChecks (plan, { canAskNotify = false } = {}) {
   else push('wn', '!', 'Vergeleken via de Garmin-login (onofficieel). Met een Personal API-key werkt de controle stabieler.', connect('Key instellen', 'key'))
   if (canAskNotify && plan.mywhoosh?.configured) push('ok', '·', 'Elk uur wordt stil gekeken naar nieuwe ritten.', { label: 'Melding op dit toestel bij een nieuwe rit', kind: 'notify' })
   if (plan.mywhoosh?.last_failure) push('no', '×', `${plan.mywhoosh.last_failure.message} Je kan FIT-bestanden nog altijd zelf toevoegen. Een nieuwe versie van de endpoints lost dit meestal op.`)
-  else if (plan.mywhoosh?.busy) push('ok', '·', 'MyWhoosh is in gebruik op een ander toestel, waarschijnlijk omdat je rijdt. Je rit wordt opgehaald zodra je klaar bent; tot dan wordt het elke 20 minuten opnieuw geprobeerd.',
+  else if (plan.mywhoosh?.busy && mwStuck) {
+    // stap 2: zelf geprobeerd en nog steeds bezet. Ridebase kan je andere toestel niet uitloggen; jij wel.
+    push('wn', '!', 'MyWhoosh is nog open op een ander toestel. Sluit de app daar (of log uit) en kom terug: dan wordt meteen opnieuw geprobeerd.',
+      { label: 'Opnieuw proberen', kind: 'fetch' })
+    // stap 3: wat altijd werkt, ook als de app open moet blijven
+    push('wn', '!', 'Of download de rit als FIT-bestand op mywhoosh.com en voeg hem hier toe.',
+      { label: 'Naar mywhoosh.com', kind: 'link', href: MYWHOOSH_WEB })
+  } else if (plan.mywhoosh?.busy) push('ok', '·', 'MyWhoosh is in gebruik op een ander toestel, waarschijnlijk omdat je rijdt. Je rit wordt opgehaald zodra je klaar bent; tot dan wordt het elke 20 minuten opnieuw geprobeerd.',
     { label: 'Klaar met rijden? Nu ophalen', kind: 'fetch' })
   const noLoad = plan.rows.filter(r => r.verify === 'no_load').length
   if (noLoad) push('wn', '!', `${noLoad} geüploade ${noLoad === 1 ? 'rit telt' : 'ritten tellen'} niet mee voor je trainingsbelasting in Garmin`)

@@ -2,6 +2,11 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.4 (2026-11-01)
+
+### Toegevoegd
+- Blijft MyWhoosh bezet nadat je zelf op ophalen tikte, dan krijg je twee uitwegen: de app op het andere toestel sluiten (bij terugkeren naar Ridebase wordt meteen opnieuw geprobeerd), of de rit als FIT-bestand downloaden op mywhoosh.com en toevoegen. Ridebase logt een ander toestel nooit zelf uit.
+
 ## 0.2.3 (2026-11-01)
 
 ### Toegevoegd
