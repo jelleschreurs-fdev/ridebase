@@ -23,7 +23,7 @@ ridebase
 
 Windows: `py -m pipx install .\ridebase --preinstall .\mywhoosh-sync`.
 
-De app opent op http://127.0.0.1:8787, hetzelfde adres als de sync. Ridebase gebruikt dezelfde datamap (`~/.mywhoosh-sync`), dezelfde `.env` en dezelfde logins, dus een bestaande installatie werkt meteen. Fietsen die je al had, behouden hun km en historiek.
+De app opent op http://ridebase.localhost:8787 (of http://127.0.0.1:8787), op dezelfde poort als de sync. Ridebase gebruikt dezelfde datamap (`~/.mywhoosh-sync`), dezelfde `.env` en dezelfde logins, dus een bestaande installatie werkt meteen. Fietsen die je al had, behouden hun km en historiek.
 
 ## Opdrachten
 
