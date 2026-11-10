@@ -83,6 +83,13 @@ def merge_bests(sources, today: date, days=90):
             t = int(t)
             if w and (t not in out or w > out[t][0]):
                 out[t] = (w, d)
+    # Wie 20 min 232 W reed, reed ook 3 min minstens 232 W. Bronnen meten niet allemaal dezelfde duren
+    # (Garmin 5 en 10 min, eigen bestanden 3, 7 en 12 min), dus de curve wordt dalend gemaakt.
+    best_after = None
+    for t in sorted(out, reverse=True):
+        if best_after and best_after[0] > out[t][0]:
+            out[t] = best_after
+        best_after = out[t]
     return out
 
 

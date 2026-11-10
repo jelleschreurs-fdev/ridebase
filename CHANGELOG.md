@@ -6,6 +6,7 @@ Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoo
 
 ### Opgelost
 - `ridebase coach` liep op Windows vast bij uitvoer naar een bestand (tekenset cp1252).
+- Drempel: beste vermogens uit verschillende bronnen (Garmin meet 2/5/10/20 min, eigen bestanden 3/7/12 min) gaven een curve die soms steeg met de duur. De curve wordt nu dalend gemaakt voor de schatting.
 
 ## 0.2.6 (2026-11-10)
 

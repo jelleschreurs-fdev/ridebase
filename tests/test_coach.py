@@ -91,3 +91,14 @@ def test_ramp_limit_rules():
     assert r["limit"] == coach.RAMP_CAP
     r = coach.ramp_limit([{"rides": 3, "feel_n": 3, "out_of_band_days": 3}])
     assert r["limit"] == coach.RAMP_START
+
+
+def test_mixed_sources_give_a_falling_curve():
+    # echte situatie: Garmin meet 2/5/10/20 min, eigen bestanden 3/7/12 min
+    src = [{"date": T - timedelta(days=20), "best": {"120": 316, "300": 247, "600": 241, "1200": 232}},
+           {"date": T - timedelta(days=2), "best": {"180": 217, "420": 211, "720": 205}}]
+    b = coach.merge_bests(src, T)
+    assert [b[t][0] for t in sorted(b)] == [316, 247, 247, 241, 241, 232, 232]
+    assert b[180][1] == T - timedelta(days=20)          # datum van de rit die de waarde echt haalde
+    est = coach.estimate_cp(b, T)
+    assert 215 <= est["cp"] <= 235
