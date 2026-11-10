@@ -2,6 +2,11 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.7 (2026-11-10)
+
+### Opgelost
+- `ridebase coach` liep op Windows vast bij uitvoer naar een bestand (tekenset cp1252).
+
 ## 0.2.6 (2026-11-10)
 
 ### Toegevoegd

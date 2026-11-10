@@ -32,6 +32,10 @@ def main(argv=None):
         envfile.load()
         s = coach_data.snapshot(garmin.make_backend(), Ledger())
         (coach_data.paths.HOME / "coach.json").write_text(json.dumps(s, indent=2, ensure_ascii=False, default=str))
+        try:  # Windows-console of omleiding naar een bestand: geen cp1252-fout op tekens als W′
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
         print(coach_data.text(s))
         return
     # app en daemon: zelfde server als de sync, met de routes en frontend van Ridebase erbij
