@@ -2,6 +2,13 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.5 (2026-11-10)
+
+### Gewijzigd
+- Training is herwerkt: de lange tabel is vervangen door weken. Bovenaan staat de week van de gekozen rit met de belasting per dag, daaronder de rit over de volle breedte, onderaan alle weken dichtgeklapt behalve de huidige. Op gsm hetzelfde, met grotere tikvlakken.
+- De kaart Belasting (4 weken en verhouding) staat alleen nog op Lichaam.
+- Leesbaar adres `http://ridebase.localhost:8787/` (vraagt mywhoosh-sync 0.2.3 of nieuwer).
+
 ## 0.2.4 (2026-11-01)
 
 ### Toegevoegd

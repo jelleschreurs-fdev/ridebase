@@ -16,8 +16,10 @@ De periode (standaard de laatste 4 weken) staat alleen op Training en Sync; Vand
 - **Aandacht**, in deze volgorde: nieuwe ritten die nog niet in Garmin staan, onderdelen die te vervangen zijn of bijna op (maximaal 4), opmerkingen over je belasting, ontbrekende Garmin-koppeling.
 
 ### Training
-- Ritkaart met vorige en volgende rit, en de belasting van de laatste 4 weken.
-- Tabel van alle activiteiten in de gekozen periode, met fiets en weer. Klikken opent de rit in de ritkaart.
+- Bovenaan de week van de gekozen rit: zeven dagen met hun belasting (Garmin, en gestreept wat geschat is voor ritten die nog niet in Garmin staan), het weektotaal en pijlen naar de vorige of volgende week met ritten. Een dag met een rit openen toont die rit.
+- Daaronder de ritkaart over de volle breedte, met vorige en volgende rit.
+- Onderaan alle weken van de periode, nieuwste eerst, elk met totaal en een minigrafiek per dag. Alleen de week van de gekozen rit staat open; de rest klap je open op vraag. Klikken op een rit opent ze in de ritkaart.
+- De belasting van 4 weken en de verhouding staan op Lichaam.
 
 ### Lichaam
 - HRV, rusthartslag, slaap en Body Battery van de laatste 14 dagen, je HRV-bereik en je hartslagzones. Alleen met de Garmin Personal API.

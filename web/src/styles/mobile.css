@@ -186,3 +186,23 @@
   .merge .checks li.more .ic { display: none; }
   .bike-card-manage { display: none; }
 }
+
+/* ---------- Training op gsm: week, rit, weken ---------- */
+@media (max-width: 760px) {
+  .week { padding: 14px 12px 12px; }
+  .week-head { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .wk-load { grid-column: 1 / -1; grid-row: 2; justify-items: start; padding: 6px 0 0 48px; display: flex; align-items: baseline; gap: 8px; }
+  .wk-load b { font-size: 24px; }
+  .wk-title h2 span { display: block; margin: 0; }
+  .wk-days { gap: 2px; margin-top: 10px; }
+  .wk-day { padding: 6px 0 4px; min-height: 44px; }
+  .wk-bar { height: 44px; width: 70%; }
+  .wk-n { font-size: 11px; }
+  .wk-row { grid-template-columns: minmax(0, 1fr) 56px 56px 14px; gap: 10px; padding: 10px 14px; }
+  .wk-row-s { display: none; }
+  .wk-row-t span { font-size: 12px; }
+  .wk-ride { grid-template-columns: 64px minmax(0, 1fr) 52px 44px; gap: 8px; padding: 6px 6px; }
+  .wk-ride .hide-s { display: none; }
+  .wr-name { flex-direction: column; align-items: flex-start; gap: 0; }
+  .wr-name .bk-dot { display: none; }
+}

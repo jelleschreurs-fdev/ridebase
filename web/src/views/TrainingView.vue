@@ -1,51 +1,72 @@
 <script setup>
-// Training: de gekozen rit, je belasting en alle ritten van de periode met hun fiets.
-import { computed } from 'vue'
-import { store, focusRows, setFocus } from '../store.js'
+// Training: eerst de week van de gekozen rit, dan die rit over de volle breedte,
+// dan alle weken van de periode, dichtgeklapt tot je er een openklapt.
+import { ref, computed, watch } from 'vue'
+import { store, focusRows, focusRow, setFocus } from '../store.js'
 import { fmtDur, fmtKm } from '../lib/format.js'
-import { periodTotals, activityRow } from '../lib/training.js'
+import { periodTotals, weekGroups, weekSummary } from '../lib/training.js'
 import RideHero from '../components/RideHero.vue'
-import LoadCard from '../components/LoadCard.vue'
+import WeekStrip from '../components/WeekStrip.vue'
 
 const rows = computed(() => [...focusRows()].reverse())
 const totals = computed(() => periodTotals(rows.value, store.body))
-const lines = computed(() => rows.value.map(r => activityRow(r, store.body, store.gear)))
-function open (key) { setFocus(key); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+const weeks = computed(() => weekGroups(rows.value, store.body, store.gear, { from: store.from, to: store.to }))
+const withRides = computed(() => weeks.value.filter(w => w.n))
+const max = computed(() => Math.max(1, ...weeks.value.flatMap(w => w.days.map(d => d.load + d.est))))
+
+// de getoonde week volgt de gekozen rit
+const current = computed(() => {
+  const k = focusRow()?.key
+  return weeks.value.find(w => w.lines.some(l => l.key === k)) || withRides.value[0] || null
+})
+const at = computed(() => withRides.value.findIndex(w => w.key === current.value?.key))
+const prev = computed(() => withRides.value[at.value + 1]?.key || null)
+const next = computed(() => at.value > 0 ? withRides.value[at.value - 1].key : null)
+function goWeek (key) { const w = weeks.value.find(x => x.key === key); if (w?.lines.length) setFocus(w.lines[0].key) }
+
+// lijst: de huidige week open, de rest dicht; wat je zelf openklapt blijft open
+const open = ref(new Set())
+watch(() => current.value?.key, k => { if (k) open.value = new Set([k]) }, { immediate: true })
+function toggle (k) { const s = new Set(open.value); s.has(k) ? s.delete(k) : s.add(k); open.value = s }
+function pick (key) { setFocus(key); document.getElementById('ride')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+const mini = v => `${Math.max((v / max.value) * 100, v ? 8 : 0).toFixed(0)}%`
 </script>
 
 <template>
   <div class="page-head"><h1>Training</h1>
-    <p>{{ totals.n }} activiteiten · {{ fmtDur(totals.dur) || '0 min' }} · {{ fmtKm(totals.km) || '0 km' }}<template v-if="totals.load"> · load {{ totals.load }}</template></p></div>
-  <section class="stage">
-    <RideHero />
-    <div class="side-col"><LoadCard /></div>
-  </section>
-  <section class="section">
-    <h2>Ritten in deze periode</h2>
-    <div class="card tscroll">
-      <!-- gsm: een lijst; elke rij één tik -->
-      <ul v-if="rows.length" class="mlist m-only" aria-label="Ritten">
-        <li v-for="l in lines" :key="l.key">
-          <button type="button" class="mrow" :class="{ focus: l.key === store.focusKey }" @click="open(l.key)">
-            <span class="mr-main"><b>{{ l.name }}</b><span>{{ l.date }} · {{ l.dur }}<template v-if="l.km !== '–'"> · {{ l.km }}</template><template v-if="l.w !== '–'"> · {{ l.w }}</template></span>
-              <span v-if="l.bike || l.wx" class="mr-sub"><i v-if="l.bike" class="bk-dot" :style="{ background: l.color }"></i>{{ l.bike?.name }}<template v-if="l.bike && l.wx"> · </template>{{ l.wx }}</span></span>
-            <span class="mr-side"><b>{{ l.load }}</b><span>load</span></span>
-          </button>
-        </li>
-      </ul>
-      <table v-if="rows.length" class="rtable d-only">
-        <thead><tr><th>Datum</th><th>Activiteit</th><th class="num">Duur</th><th class="num hide-s">Afstand</th><th class="num">Vermogen</th><th class="num hide-s">Hartslag</th><th class="num">Load</th><th class="hide-s">Fiets</th><th class="hide-s">Weer</th></tr></thead>
-        <tbody>
-          <tr v-for="l in lines" :key="l.key" :class="{ focus: l.key === store.focusKey }" tabindex="0" @click="open(l.key)" @keydown.enter="open(l.key)">
-            <td class="sub">{{ l.date }}</td><td>{{ l.name }}</td><td class="num">{{ l.dur }}</td><td class="num hide-s">{{ l.km }}</td>
-            <td class="num">{{ l.w }}</td><td class="num hide-s">{{ l.hr }}</td><td class="num">{{ l.load }}</td>
-            <td class="hide-s"><span v-if="l.bike" class="bk"><i :style="{ background: l.color }"></i>{{ l.bike.name }}</span></td>
-            <td class="hide-s sub">{{ l.wx }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <div v-else-if="!store.plan" class="empty-card"><h3>Ritten worden gelezen…</h3></div>
-      <div v-else class="empty-card"><h3>Geen activiteiten in deze periode</h3><p>Kies bovenaan een langere periode.</p></div>
-    </div>
+    <p>{{ totals.n }} activiteiten · {{ fmtDur(totals.dur) || '0 min' }} · {{ fmtKm(totals.km) || '0 km' }}</p></div>
+
+  <template v-if="current">
+    <WeekStrip :week="current" :max="max" :prev="prev" :next="next" @go="goWeek" />
+    <section id="ride" class="stage wide" aria-label="Gekozen rit"><RideHero /></section>
+  </template>
+
+  <section class="section" aria-labelledby="weeks-h">
+    <h2 id="weeks-h">Alle weken</h2>
+    <div v-if="!store.plan" class="card empty-card"><h3>Ritten worden gelezen…</h3></div>
+    <div v-else-if="!rows.length" class="card empty-card"><h3>Geen activiteiten in deze periode</h3><p>Kies bovenaan een langere periode.</p></div>
+    <ul v-else class="weeks">
+      <li v-for="w in weeks" :key="w.key" class="card wk-item" :class="{ cur: w.key === current?.key, none: !w.n }">
+        <button type="button" class="wk-row" :disabled="!w.n" :aria-expanded="w.n ? open.has(w.key) : undefined" @click="toggle(w.key)">
+          <span class="wk-row-t"><b>Week {{ w.week }}</b><span>{{ w.range }}</span></span>
+          <span class="wk-row-s">{{ weekSummary(w) }}</span>
+          <span class="wk-mini" aria-hidden="true"><i v-for="d in w.days" :key="d.date" :style="{ height: mini(d.load + d.est) }" :class="{ est: d.est && !d.load }"></i></span>
+          <span class="wk-row-l"><b>{{ w.n ? w.load + w.est : '–' }}</b><span v-if="w.n">belasting</span></span>
+          <svg v-if="w.n" class="chev" :class="{ up: open.has(w.key) }" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+        <ul v-if="w.n && open.has(w.key)" class="wk-rides">
+          <li v-for="l in w.lines" :key="l.key">
+            <button type="button" class="wk-ride" :class="{ focus: l.key === store.focusKey }" :aria-current="l.key === store.focusKey ? 'true' : undefined" @click="pick(l.key)">
+              <span class="wr-when">{{ l.day }} <small>{{ l.time }}</small></span>
+              <span class="wr-name"><i v-if="l.bike" class="bk-dot" :style="{ background: l.color }"></i>{{ l.name }}<small v-if="l.bike">{{ l.bike.name }}</small></span>
+              <span class="wr-num">{{ l.dur }}</span>
+              <span class="wr-num hide-s">{{ l.km }}</span>
+              <span class="wr-num hide-s">{{ l.w }}</span>
+              <span class="wr-load">{{ l.load }}</span>
+            </button>
+          </li>
+        </ul>
+      </li>
+    </ul>
   </section>
 </template>
