@@ -2,6 +2,11 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.6 (2026-11-10)
+
+### Toegevoegd
+- Coach, stap 3 (nog zonder scherm): `ridebase coach` toont fitheid, vermoeidheid en vorm (42/7 dagen, met geschatte belasting van ritten die niet in Garmin staan), je drempel (CP) uit je beste vermogens van 2 tot 20 minuten met een betrouwbaarheid en de reden, vermogenszones, en een herstelsignaal uit HRV-trend en rusthartslag. Ook de opbouwgrens met vangrails zit in het model. Vraagt mywhoosh-sync 0.2.6 (vermogenscurve per Garmin-activiteit).
+
 ## 0.2.5 (2026-11-10)
 
 ### Gewijzigd

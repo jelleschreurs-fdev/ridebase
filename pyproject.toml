@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ridebase"
-version = "0.2.5"
+version = "0.2.6"
 description = "Training, lichaam en materiaal op één plek, bovenop mywhoosh-sync."
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }
 requires-python = ">=3.12"
 # mywhoosh-sync staat (nog) niet op PyPI: installeer het mee met pipx --preinstall, zie README.
-dependencies = ["mywhoosh-sync>=0.2.3,<0.3"]
+dependencies = ["mywhoosh-sync>=0.2.6,<0.3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff==0.7.4"]

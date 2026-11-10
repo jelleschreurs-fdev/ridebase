@@ -2,6 +2,7 @@
 
   ridebase                      app starten (standaard)
   ridebase gear-import f.json   fietsen en onderdelen overnemen
+  ridebase coach                wat de coach vandaag weet: belasting, vorm, drempel, herstel
   ridebase daemon               app + automatisch ophalen en uploaden (Docker, server)
   ridebase <sync-opdracht>      bv. login, key, mywhoosh-login, sync, schedule, status
 """
@@ -23,6 +24,15 @@ def main(argv=None):
             sys.exit("Gebruik: ridebase gear-import fietsen.json")
         cfg = gear.import_bikes(json.loads(open(argv[1], encoding="utf-8").read()))
         print("Fietsen:", ", ".join(b["name"] for b in cfg["bikes"]), "- herlaad de app.")
+        return
+    if argv[:1] == ["coach"]:
+        from m2g import envfile, garmin
+        from m2g.ledger import Ledger
+        from . import coach_data
+        envfile.load()
+        s = coach_data.snapshot(garmin.make_backend(), Ledger())
+        (coach_data.paths.HOME / "coach.json").write_text(json.dumps(s, indent=2, ensure_ascii=False, default=str))
+        print(coach_data.text(s))
         return
     # app en daemon: zelfde server als de sync, met de routes en frontend van Ridebase erbij
     app.register()
