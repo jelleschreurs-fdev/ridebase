@@ -29,9 +29,10 @@ const shownTodo = computed(() => narrow.value && !allTodo.value ? listTodo.value
     <router-link to="/materiaal" class="sum" :class="gearSum.tone"><div class="k">Materiaal</div><div class="v">{{ gearSum.value }}</div><div class="s d-only">{{ gearSum.text }}</div><div class="s m-only">{{ gearSum.short || gearSum.text }}</div></router-link>
     <router-link to="/sync" class="sum" :class="nNew ? 'add' : ''"><div class="k">Sync naar Garmin</div><div class="v">{{ nNew ? '+' + nNew : '✓' }}</div><div class="s d-only">{{ nNew ? 'nieuwe ritten klaar om te uploaden' : 'alles staat in Garmin' }}</div><div class="s m-only">{{ nNew ? 'nog uploaden' : 'alles in Garmin' }}</div></router-link>
   </div>
-  <section class="stage today-stage">
-    <RideHero :compact="narrow" />
-    <div class="side-col">
+  <section class="stage wide today-stage" aria-label="Laatste rit">
+    <RideHero :compact="narrow" wide />
+  </section>
+  <section class="section today-todo">
       <section class="card" aria-labelledby="todo-h">
         <div class="card-head"><h2 id="todo-h">Aandacht</h2><span class="sub">{{ listTodo.length ? plural(listTodo.length, 'punt', 'punten') : '' }}</span></div>
         <ul v-if="listTodo.length" class="todo">
@@ -45,6 +46,5 @@ const shownTodo = computed(() => narrow.value && !allTodo.value ? listTodo.value
         <div v-if="narrow && listTodo.length > 3" class="card-more"><MoreToggle :open="allTodo" :more="`Nog ${plural(listTodo.length - 3, 'punt', 'punten')}`" @toggle="allTodo = !allTodo" /></div>
         <div v-if="!listTodo.length" class="body-empty">Niets dringends. Goede rit!</div>
       </section>
-    </div>
   </section>
 </template>

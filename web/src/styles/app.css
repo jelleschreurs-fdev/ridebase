@@ -17,6 +17,10 @@
 .page-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 6px 0 16px; flex-wrap: wrap; }
 .page-head h1 { margin: 0; font-size: 30px; font-weight: 300; letter-spacing: -.02em; }
 .page-head p { margin: 0; color: var(--muted); font-size: 14px; }
+/* periode in de paginakop (Training, Sync): de menubalk blijft op elke pagina gelijk */
+.page-head { position: relative; align-items: center; }
+.ph-side { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: flex-end; }
+.period { display: flex; }
 .section { margin-top: 28px; }
 .section > h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
 
@@ -79,14 +83,15 @@
 @media (max-width: 1020px) {
   .sum-grid { grid-template-columns: 1fr 1fr; }
   .gear-grid { grid-template-columns: minmax(0, 1fr); }
-  .nav { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
 }
+/* menu pas op een eigen rij als merk, menu en knoppen niet meer naast elkaar passen; op elke pagina gelijk */
+@media (max-width: 920px) { .nav { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; } }
 @media (max-width: 760px) {
   .top { position: relative; display: grid; grid-template-columns: 1fr auto; padding: 14px 0 12px; }
   .top .controls { width: auto; justify-content: end; flex-wrap: nowrap; }
   .period-btn { display: inline-flex; height: 38px; padding: 0 12px; }
-  .top .pill-input { display: none; }
-  .top .pill-input.open { display: flex; position: absolute; left: 14px; right: 14px; top: 64px; z-index: 30; width: auto; box-shadow: var(--shadow); background: var(--glass-strong); backdrop-filter: blur(12px); }
+  .period .pill-input { display: none; }
+  .period .pill-input.open { display: flex; position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; width: auto; box-shadow: var(--shadow); background: var(--glass-strong); backdrop-filter: blur(12px); }
   .conn { width: 38px; height: 38px; padding: 0; justify-content: center; }
   .conn .conn-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .nav { grid-column: 1 / -1; }
@@ -130,6 +135,13 @@
 .toast { display: flex; align-items: center; gap: 14px; }
 .toast-act { border: 0; background: none; color: inherit; font: 700 14px var(--sans); text-decoration: underline; cursor: pointer; padding: 0; white-space: nowrap; }
 .btn.refresh { gap: 8px; }
+/* menubalk: vernieuwen als pictogram (de tekst blijft voor schermlezers), koppeling kort; zelfde hoogte als het menu */
+.top .btn.refresh { width: 38px; padding: 0; justify-content: center; }
+.top .btn.refresh .conn-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.top .btn.conn { padding: 0 14px 0 12px; gap: 8px; font-size: 13.5px; }
+.btn.refresh.busy svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .btn.refresh.busy svg { animation: none; } }
 @media (max-width: 760px) {
   /* vijf tabs passen naast elkaar, zonder verborgen Sync rechts */
   .nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); overflow: visible; }
@@ -151,27 +163,27 @@
 
 /* ---------- Training: week van de rit, rit breed, alle weken ---------- */
 .stage.wide { grid-template-columns: minmax(0, 1fr); margin-top: 16px; scroll-margin-top: 16px; }
-.week { padding: 16px 20px 14px; }
+.week { padding: 12px 18px 10px; }
 .week-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 4px 12px; align-items: center; }
-.wk-title h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.wk-title h2 { margin: 0; font-size: 16px; font-weight: 600; }
 .wk-title h2 span { font-weight: 400; color: var(--muted); font-size: 14px; margin-left: 6px; }
 .wk-title p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
 .week-head .wk-nav:first-child { order: 0; }
-.wk-nav { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-strong); background: none; color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
+.wk-nav { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-strong); background: none; color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
 .wk-nav:disabled { opacity: .3; cursor: default; }
 .wk-nav:not(:disabled):hover { background: var(--line); }
 .wk-load { display: grid; justify-items: end; padding-left: 12px; }
-.wk-load b { font-size: 30px; font-weight: 200; letter-spacing: -.02em; line-height: 1; }
+.wk-load b { font-size: 24px; font-weight: 200; letter-spacing: -.02em; line-height: 1; }
 .wk-load span { font-size: 12.5px; color: var(--muted); }
 .wk-load em { font-style: normal; font-size: 12px; color: var(--add); }
-.wk-days { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
-.wk-day { width: 100%; display: grid; justify-items: center; gap: 4px; padding: 8px 4px 6px; border: 1px solid transparent; border-radius: 12px;
+.wk-days { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.wk-day { width: 100%; display: grid; justify-items: center; gap: 2px; padding: 4px 4px 4px; border: 1px solid transparent; border-radius: 12px;
   background: none; color: inherit; font: inherit; cursor: pointer; }
 .wk-day:not(:disabled):hover { background: var(--line); }
 .wk-day:disabled { cursor: default; }
 .wk-day.on { border-color: var(--cobalt); background: color-mix(in srgb, var(--cobalt) 8%, transparent); }
 .wk-day:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
-.wk-bar { position: relative; width: 60%; max-width: 44px; height: 48px; display: flex; flex-direction: column; justify-content: flex-end;
+.wk-bar { position: relative; width: 60%; max-width: 36px; height: 30px; display: flex; flex-direction: column; justify-content: flex-end;
   border-bottom: 1px solid var(--line-strong); }
 .wk-bar i { display: block; width: 100%; background: var(--cobalt); border-radius: 4px 4px 0 0; }
 .wk-bar i + i { border-radius: 0; }
@@ -183,13 +195,12 @@
 .wk-day.today .wk-l { text-decoration: underline; text-underline-offset: 3px; }
 .wk-dots { display: flex; gap: 3px; min-height: 6px; }
 .wk-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); opacity: .7; }
-.wk-note { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+.wk-note { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
 .wk-note i { width: 12px; height: 12px; border-radius: 3px; background: repeating-linear-gradient(-45deg, var(--add) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1px var(--add); }
 
 .weeks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .wk-item { padding: 0; overflow: hidden; }
 .wk-item.none { background: transparent; box-shadow: none; }
-.wk-item.cur { box-shadow: inset 3px 0 0 var(--cobalt), var(--shadow); }
 .wk-row { width: 100%; display: grid; grid-template-columns: minmax(150px, 1.2fr) minmax(0, 2fr) 84px 90px 18px; gap: 16px; align-items: center;
   min-height: 56px; padding: 10px 18px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .wk-row:disabled { cursor: default; min-height: 40px; color: var(--muted); }
@@ -205,7 +216,10 @@
 .wk-ride { width: 100%; display: grid; grid-template-columns: 90px minmax(0, 1fr) 64px 72px 64px 56px; gap: 12px; align-items: center;
   min-height: 48px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .wk-ride:hover { background: var(--line); }
-.wk-ride.focus { background: color-mix(in srgb, var(--cobalt) 10%, transparent); }
+.wk-ride.focus { background: color-mix(in srgb, var(--cobalt) 9%, transparent); box-shadow: inset 3px 0 0 var(--cobalt); font-weight: 600; }
+.wk-ride.focus .wr-name small { font-weight: 400; }
+.wk-ride:focus-visible { outline-offset: -2px; }
+.wk-now { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--line); color: var(--muted); font-size: 11.5px; font-weight: 600; vertical-align: 1px; }
 .wr-when { text-transform: capitalize; font-weight: 600; } .wr-when small { font-weight: 400; color: var(--muted); margin-left: 4px; }
 .wr-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wr-name small { color: var(--muted); font-size: 12.5px; }
@@ -213,10 +227,249 @@
 .wr-num, .wr-load { text-align: right; font: 13px var(--mono); }
 .wr-load { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
-/* brede rit: de fiets blijft op zijn gewone maat links, de cijfers krijgen rechts ruimte, het verloop de volle breedte */
+
+/* ================= ritkaart ================= */
+/* Garmin-status: één teken, wit op kobalt, geen rood of groen naast elkaar */
+.gstate { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.gstate .btn { text-decoration: none; }
+.gmark { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 5px; border-radius: 999px; background: rgba(255, 255, 255, .1); font-size: 13.5px; font-weight: 600; }
+.gmark b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255, 255, 255, .2); font-size: 13px; line-height: 1; }
+.gmark.ok b, .gmark.add b { background: #fff; color: var(--cobalt); }
+.gmark.no b { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .8); }
+.gmark.warn b { background: var(--warn); color: #fff; }
+.gtext { font-size: 13px; opacity: .8; }
+.hero-bottom .gstate { justify-content: flex-end; }
+.top-g { margin-right: 6px; gap: 8px; }
+.top-g .gmark, .top-g .btn { height: 34px; }
+.hero-nav { align-items: center; }
+.hero-top .btn, .hero-top .gmark { text-shadow: none; }
+.ride-bike span, .ride-bike em { opacity: .85; font: 500 12px var(--sans); }
+.today-todo { margin-top: 16px; }
+
+/* brede kaart, tablet (761 tot 959 px): fiets op gewone maat links, getal en cijfers rechts, verloop over de volle breedte */
 @media (min-width: 761px) {
-  .stage.wide .hero { min-height: 0; }
-  .stage.wide .hero-figure { min-height: 0; }
-  .stage.wide .hero-figure svg.art { width: min(calc(100% + 40px), 900px); }
-  .stage.wide .hero-meta { top: 150px; }
+  .stage.wide .hero, .stage.wide .hero-figure { min-height: 0; }
+  .stage.wide .hero-figure svg.art { width: min(calc(100% + 40px), 640px); margin-top: -20px; }
+  .stage.wide .hero-meta { top: 112px; }
+  .stage.wide .hero-num .n { font-size: 104px; }
+  .stage.wide .hero-num .n.long { font-size: 72px; }
 }
+
+/* brede kaart, breed scherm (vanaf 960 px): twee gelijke helften, alles naast de fiets
+   rechts van boven naar onder: getal, label, cijfertegels, verloop, zones en fietskeuze */
+@media (min-width: 960px) {
+  .stage.wide .hero-figure { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; column-gap: 48px; align-items: center; margin-top: -6px; }
+  .stage.wide .hero-figure svg.art { grid-column: 1; grid-row: 1; align-self: center; width: calc(100% + 120px); max-width: 680px; margin: -10px 0 -10px -140px; }
+  /* een paar schoenen wordt niet afgesneden zoals het achterwiel van de fiets */
+  .stage.wide .hero-figure svg.art.pair { width: calc(100% + 40px); max-width: 640px; margin: -10px 0 -10px -36px; }
+  /* loopsessie: de schoenen krijgen minder dan de helft, de cijfers en het verloop de rest */
+  /* fiets en schoenen: exact dezelfde kaarthoogte. De rij heeft een vaste hoogte; de tekening krijgt de hoogte
+     die past in een halve kaart (+ de uitloop links), voor fiets en schoenen dezelfde. */
+  .stage.wide .hero-figure { --art-h: min(400px, calc(((min(1224px, 100vw - 56px) - 80px) / 2 + 36px) / 1.633)); grid-template-rows: 412px; }
+  .stage.wide .hero-figure svg.art, .stage.wide .hero-figure svg.art.pair { width: auto; height: var(--art-h); max-width: none; margin: 0 0 0 -140px; }
+  .stage.wide .hero-figure svg.art.pair { margin-left: -36px; }
+  /* kop altijd even hoog, met of zonder rij fietsknoppen */
+  .stage.wide .hero-head { min-height: 92px; }
+  .stage.wide .hero-num { display: none; }
+  .stage.wide .hero-meta { position: static; grid-column: 2; grid-row: 1; align-self: center; margin: 0; text-align: left;
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n n" "l l" "spec spec" "strip strip" "zones bike";
+    gap: 12px 32px; justify-items: stretch; align-items: end; align-content: start; }
+  .stage.wide .side-n { grid-area: n; font-weight: 200; font-size: 68px; line-height: .85; letter-spacing: -.04em; }
+  .stage.wide .hero-meta .l { grid-area: l; max-width: none; margin-top: -8px; padding: 0; font-size: 14px; opacity: .75; }
+  .stage.wide .hero-meta .spec { grid-area: spec; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; justify-items: stretch; }
+  .stage.wide .hero-meta .spec-i { justify-items: start; padding: 10px 14px; }
+  .stage.wide .hero-meta .spec-i b { font-size: 13.6px; }
+  .stage.wide .hero-meta .spec-i.m-only { display: none; }
+  .stage.wide .hero-meta .hero-strip { grid-area: strip; margin: 0; }
+  .stage.wide .hero-meta .strip-head { margin-bottom: 4px; }
+  .stage.wide .hero-meta .strip-axis { margin-top: 3px; }
+  .stage.wide .chart { height: 56px; }
+  .stage.wide .hero-meta .ride-zones { grid-area: zones; }
+  .stage.wide .hero-meta .zones-cap { margin-bottom: 6px; }
+  .stage.wide .hero-meta .zones { display: flex; justify-content: space-between; gap: 8px; }
+  /* zones liggend: 7 x 4 bolletjes in plaats van 4 x 7 */
+  .stage.wide .hero-meta .zone .dots { grid-template-columns: repeat(7, 6px); gap: 3px; }
+  .stage.wide .hero-meta .zone .dots b { width: 6px; height: 6px; }
+  .stage.wide .hero-meta .bike-row, .stage.wide .hero-meta > .spec-edit { grid-area: bike; justify-self: end; display: flex; flex-direction: column; align-items: flex-end; flex-wrap: nowrap; gap: 8px; }
+  .stage.wide .hero-meta .ride-bike { justify-items: end; margin: 0; }
+  .stage.wide .hero-bottom { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); column-gap: 80px; align-items: end; }
+  .stage.wide .hero-state { flex-direction: row; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 12px; }
+  /* geen zones (rit zonder hartslag of buitenrit uit Garmin): fietskeuze links onder de cijfers */
+  .stage.wide .hero-meta:not(:has(.ride-zones)) { grid-template-areas: "n n" "l l" "spec spec" "strip strip" "bike bike"; }
+  .stage.wide .hero-meta:not(:has(.ride-zones)) .bike-row { justify-self: start; flex-direction: row; align-items: flex-end; }
+  .stage.wide .hero-meta:not(:has(.ride-zones)) .ride-bike { justify-items: start; }
+}
+/* middenbreedte (960 tot 1199 px): zones over de volle breedte, fietskeuze er als één regel onder; niets overlapt */
+@media (min-width: 960px) and (max-width: 1199px) {
+  .stage.wide .hero-meta { grid-template-areas: "n n" "l l" "spec spec" "strip strip" "zones zones" "bike bike"; }
+  .stage.wide .hero-meta .bike-row { justify-self: stretch; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .stage.wide .hero-meta .ride-bike { display: flex; align-items: center; gap: 8px; justify-items: start; }
+  .stage.wide .hero-meta > .spec-edit { justify-self: start; }
+}
+@media (max-width: 760px) { .hero-bottom .gstate { justify-content: flex-start; } }
+
+/* ---------- verloop: vermogen en hoogte in één interactieve grafiek ---------- */
+.strip-head { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; margin-bottom: 6px; }
+.strip-head > span:first-child { opacity: .9; }
+.strip-sum { font-family: var(--mono); font-size: 12px; opacity: .85; }
+.chart { position: relative; height: 64px; cursor: crosshair; touch-action: pan-y; border-radius: 6px; outline: none; }
+.chart:focus-visible { box-shadow: 0 0 0 2px #fff; }
+/* hoogte: de vlakte achter de balken, de lijn erover */
+.chart .alt { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.chart .alt polygon { fill: rgba(255, 255, 255, .12); stroke: none; }
+.chart .alt.line polyline { fill: none; stroke: rgba(255, 255, 255, .9); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.chart .cbars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 1px; }
+.chart .cbars i { flex: 1; background: rgba(255, 255, 255, .6); border-radius: 1px 1px 0 0; min-height: 2px; transition: background .1s; }
+.chart .cbars i.lo { background: rgba(255, 255, 255, .28); }
+.chart:has(.alt) .cbars i { background: rgba(255, 255, 255, .5); }
+.chart:has(.alt) .cbars i.lo { background: rgba(255, 255, 255, .24); }
+.chart .cbars i.peak, .chart:has(.alt) .cbars i.peak { background: var(--warn); }
+.chart .cbars i.on, .chart:has(.alt) .cbars i.on { background: #fff; }
+.chart .avg { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(255, 255, 255, .75); pointer-events: none; }
+.chart .avg span { position: absolute; right: 2px; top: 2px; font: 10.5px var(--mono); opacity: .95; }
+.chart .cur { position: absolute; top: -4px; bottom: 0; width: 0; border-left: 1.5px solid #fff; pointer-events: none; }
+.chart .tipb { position: absolute; bottom: calc(100% + 6px); left: 0; transform: translateX(-50%); white-space: nowrap; padding: 5px 9px; border-radius: 8px;
+  background: #fff; color: var(--cobalt-deep, #1b2a8a); font: 600 12px var(--mono); box-shadow: 0 6px 16px rgba(8, 14, 60, .35); }
+.chart .tipb.r { transform: translateX(-100%); } .chart .tipb.l { transform: none; }
+.strip-axis .hint { opacity: .9; }
+/* tijdens het verkennen van het verloop geen onderdeelringen op de fiets */
+.hero-figure:has(.chart:hover) .hs, .hero-figure:has(.chart:focus-visible) .hs { opacity: 0 !important; }
+@media (max-width: 760px) { .chart { height: 56px; } .strip-sum { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .chart .cbars i { transition: none; } }
+
+/* ================= materiaal: loopschoenen en lege staat ================= */
+/* loopschoenen (Materiaal) */
+.shoe-list { list-style: none; margin: 8px 0 0; padding: 0 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 4px 12px; }
+.shoe-row { width: 100%; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 64px; padding: 12px; border: 0; border-radius: 14px; background: none; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.shoe-row:hover { background: var(--line); }
+.shoe-row:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+.shoe-row.retired { opacity: .6; }
+.shoe-ico { width: 56px; height: 24px; stroke-linejoin: round; stroke-linecap: round; }
+.shoe-ico .u, .shoe-ico .m { stroke: rgba(21, 23, 27, .35); stroke-width: 6; }
+.shoe-ico .r { fill: rgba(21, 23, 27, .55); }
+.shoe-ico .c { fill: none; stroke-width: 14; }
+.sh-main { display: grid; gap: 3px; min-width: 0; }
+.sh-main b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-sub { color: var(--muted); font-size: 12.5px; }
+.split { display: flex; height: 6px; margin-top: 5px; border-radius: 3px; overflow: hidden; background: var(--line-strong); gap: 2px; }
+.split i { display: block; flex: 0 0 0; min-width: 0; }
+.split .out, .dot.out { background: var(--cobalt); }
+.split .in, .dot.in { background: repeating-linear-gradient(135deg, var(--cobalt) 0 2px, color-mix(in srgb, var(--cobalt) 35%, transparent) 2px 4px); }
+.split-l { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: var(--muted); }
+.split-l .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: -0.5px; }
+.sh-side { display: grid; justify-items: end; gap: 5px; text-align: right; }
+.sh-side b { font: 600 20px var(--mono); letter-spacing: -.02em; white-space: nowrap; }
+.sh-side b small { font: 500 12px var(--sans, inherit); color: var(--muted); }
+.sh-side .pbar { width: 96px; }
+.pstate.due { color: var(--bad); } .pstate.soon { color: var(--warn); }
+
+/* schoenen beheren */
+.shoe-import { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; color: var(--muted); }
+.shoe-edit { display: grid; gap: 12px; }
+.shoe-edit fieldset { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; align-items: end; }
+.shoe-edit fieldset.retired { opacity: .7; }
+.shoe-edit .field.wide { grid-column: span 3; }
+@media (min-width: 761px) { .shoe-edit .field.wide { grid-column: span 1; } .shoe-edit fieldset { grid-template-columns: 1.4fr 1fr 1fr 1.4fr; } .shoe-edit .field:nth-child(9) { grid-column: span 2; } .shoe-edit .shoe-act { grid-column: span 2; } }
+.shoe-edit select { height: 40px; padding: 0 10px; border-radius: var(--r-s); border: 1px solid var(--line-strong); background: var(--glass-strong); color: var(--ink); font-size: 14px; width: 100%; }
+.shoe-edit .chips { display: flex; gap: 4px 16px; flex-wrap: wrap; }
+.shoe-act { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+@media (max-width: 760px) { .shoe-edit fieldset { grid-template-columns: 1fr 1fr; } .shoe-edit .field.wide, .shoe-edit .shoe-act { grid-column: 1 / -1; } }
+.shoe-link { text-decoration: none; }
+@media (max-width: 600px) {
+  .shoe-row { grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+  .shoe-ico { width: 44px; margin-top: 4px; }
+  .sh-side { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; justify-items: start; text-align: left; margin-top: 4px; }
+  .sh-side b { font-size: 17px; }
+}
+
+/* lege staat materiaal: fiets en schoenen naast elkaar, zelfde kaart */
+.empty-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; align-items: stretch; }
+.empty-gear { display: grid; justify-items: center; align-content: center; gap: 8px; padding: 28px 24px; }
+.empty-gear h2, .empty-gear p { margin: 0; }
+.empty-gear h2 { color: var(--ink); font-size: 17px; font-weight: 600; }
+.empty-gear p { max-width: 42ch; }
+.empty-gear .btn { margin-top: 8px; }
+.eg-art { width: 168px; height: 92px; overflow: visible; margin-bottom: 4px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 5; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.eg-art .eg-dot { fill: var(--muted); stroke: none; }
+.eg-art.shoe { stroke-width: 5; stroke-dasharray: 12 12; }
+.card.shoes, .empty-gear + .card, .gear-grid + .empty-gear { margin-top: 20px; }
+.empty-pair .empty-gear { margin-top: 0; }
+
+/* ================= details van een sessie: zelfde bouwstenen als Lichaam en Vandaag ================= */
+.stage.det { margin-top: 20px; }
+.det-note { margin: -4px 20px 4px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.det .kv { border-top: 1px solid var(--line); margin-top: 8px; }
+.bars.km { height: 96px; gap: 8px; }
+.bars.km .b { max-width: 52px; }
+.bars.km.vals { height: 118px; }
+.bars.km .b { position: relative; justify-content: flex-start; flex-direction: column-reverse; }
+.bars.km .b.part i { opacity: .35; }
+.bars.km .bv { font: 11px var(--mono); color: var(--muted); text-align: center; white-space: nowrap; margin-bottom: 4px; }
+.bars.km .b.wk .bv { color: var(--cobalt); font-weight: 600; }
+.todo.sg .todo-t { display: grid; gap: 4px; }
+.todo.sg .todo-t > span { display: block; }
+.todo.sg .todo-t > .sg-line { display: flex; }
+.todo.sg .todo-t small { font-weight: 400; color: var(--muted); }
+.sg-line { display: flex; align-items: center; gap: 10px; }
+.sg-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; max-width: 220px; }
+.sg-bar i { display: block; height: 100%; border-radius: 3px; background: var(--ink); opacity: .7; }
+.sg-bar i.soon { background: var(--warn); opacity: 1; } .sg-bar i.due { background: var(--bad); opacity: 1; }
+.sg-km { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
+.sg-a { font-size: 12.5px; color: var(--muted); } .sg-a.soon { color: var(--warn); } .sg-a.due { color: var(--bad); }
+.dot.due { background: var(--bad); }
+.shoe-cols .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 6px; }
+.shoe-cols .col { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.shoe-cols input[type="color"] { width: 36px; height: 30px; padding: 0; border: 1px solid var(--line-strong); border-radius: 8px; background: none; }
+.shoe-edit .field.wide.shoe-cols { grid-column: 1 / -1; }
+.shoe-cols .chips { flex-direction: row; }
+
+/* verloop van één sessie (DetailChart): dezelfde opbouw als de grafiek op de ritkaart, in de kleuren van een kaart */
+.dchart-wrap { padding: 4px 20px 0; }
+.dchart { position: relative; height: 150px; cursor: crosshair; touch-action: pan-y; border-radius: 8px; outline: none; margin-top: 26px; }
+.dchart:focus-visible { box-shadow: 0 0 0 2px var(--cobalt); }
+.dchart .alt { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dchart .alt polygon { fill: var(--hatch); stroke: none; }
+.dchart .cbars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
+.dchart .cbars i { flex: 1; background: color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 2px 2px 0 0; min-height: 2px; transition: background .12s; }
+.dchart .cbars i.hard { background: var(--warn); }
+.dchart .cbars i.easy { background: var(--add); }
+.dchart .cbars i.on { background: var(--cobalt); }
+.dchart .hr { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.dchart .hr polyline { fill: none; stroke: var(--bad); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .85; }
+.dchart .avg { position: absolute; left: 0; right: 0; border-top: 1px dashed color-mix(in srgb, var(--ink) 55%, transparent); pointer-events: none; }
+.dchart .avg span { position: absolute; right: 0; bottom: 3px; font: 10.5px var(--mono); color: var(--muted); background: var(--solid); padding: 0 4px; border-radius: 4px; }
+.dchart .band { position: absolute; top: -22px; bottom: 0; border-radius: 6px; pointer-events: none; transition: background .15s; }
+.dchart .band span { position: absolute; top: 3px; left: 50%; transform: translateX(-50%); font: 600 10.5px var(--sans); white-space: nowrap; }
+.dchart .band.hard { background: color-mix(in srgb, var(--warn) 9%, transparent); } .dchart .band.hard span { color: var(--warn); }
+.dchart .band.easy { background: color-mix(in srgb, var(--add) 9%, transparent); } .dchart .band.easy span { color: var(--add); }
+.dchart .band.hard.on { background: color-mix(in srgb, var(--warn) 20%, transparent); }
+.dchart .band.easy.on { background: color-mix(in srgb, var(--add) 20%, transparent); }
+.dchart .cur { position: absolute; top: -4px; bottom: 0; width: 0; border-left: 1.5px solid var(--cobalt); pointer-events: none; }
+.dchart .tipb { position: absolute; bottom: calc(100% + 6px); left: 0; transform: translateX(-50%); white-space: nowrap; padding: 5px 9px; border-radius: 8px;
+  background: var(--ink); color: var(--solid); font: 11.5px var(--mono); z-index: 2; }
+.dchart .tipb.r { transform: translateX(-100%); } .dchart .tipb.l { transform: none; }
+.dchart-wrap .strip-axis { display: flex; justify-content: space-between; font: 10.5px var(--mono); color: var(--muted); margin-top: 4px; }
+.dchart-wrap .legend { margin-top: 8px; }
+.legend .lg-bar { background: color-mix(in srgb, var(--ink) 30%, transparent); }
+.legend .lg-hr { background: var(--bad); height: 2px !important; }
+.legend .lg-alt { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.story { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.story li { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: baseline; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.story li:last-child { border-bottom: 0; }
+.story .dot { align-self: center; }
+.story b { font-weight: 600; }
+.story .sv { font: 500 13px var(--mono); text-align: right; white-space: nowrap; }
+.story .st { grid-column: 2 / -1; font-size: 13px; color: var(--muted); line-height: 1.4; }
+.dot.hard { background: var(--warn); } .dot.easy { background: var(--add); } .dot.drift { background: var(--bad); } .dot.even { background: var(--cobalt); }
+@media (max-width: 600px) { .dchart { height: 120px; } .dchart-wrap { padding: 4px 14px 0; } .story li { padding: 12px 14px; } }
+@media (prefers-reduced-motion: reduce) { .dchart .cbars i, .dchart .band { transition: none; } }
+
+/* Beveiliging (Sync) */
+.sec-card { margin-top: 20px; }
+.todo-row.static, .todo-row.static:hover { cursor: default; background: none; align-items: start; }
+.todo.sec .dot { margin-top: 7px; }
+.todo.sec .todo-t { display: grid; gap: 2px; }
+.todo.sec .sec-t { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.sec-s { font-size: 12.5px; font-weight: 600; white-space: nowrap; color: var(--add); }
+.sec-s.w { color: var(--warn); } .sec-s.bad { color: var(--bad); }
+.sec-v { margin-top: 8px; }

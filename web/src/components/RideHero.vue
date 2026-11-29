@@ -1,21 +1,28 @@
 <script setup>
 // De ritkaart: een rit met zijn fiets (of schoen), kerncijfers, verloop, zones en uploadstatus.
 import { ref, computed, watch } from 'vue'
-import { store, artState, focusRows, focusRow, setFocus, rideStreams, assignRide, toast } from '../store.js'
-import { bikeSvg, shoeSvg } from '../lib/bikeArt.js'
-import { SELECTABLE, SOURCE, fmtClock, fmtDate, fmtTime, sportName, isRun } from '../lib/format.js'
-import { rideBike, rideGear, rideKeys, bikeAlerts } from '../lib/gear.js'
+import { store, artState, focusRows, focusRow, setFocus, rideStreams, activityDetails, detailStreams, assignRide, assignRun, toast } from '../store.js'
+import { bikeSvg, shoeSvg, shoeParts, lookOf } from '../lib/bikeArt.js'
+import { shoeColors } from '../lib/shoeColors.js'
+import { SELECTABLE, SOURCE, fmtDate, fmtTime, sportName, isRun } from '../lib/format.js'
+import { rideBike, rideGear, rideKeys, bikeAlerts, runShoe, runGear, runIndoor, fmtNum } from '../lib/gear.js'
 import { rideHeadline, rideSpec, stateTag, zoneShares, stripBars, bikeSource } from '../lib/ride.js'
 import BikeStage from './BikeStage.vue'
 import BikeCard from './BikeCard.vue'
 import BikeSwitch from './BikeSwitch.vue'
 import MoreToggle from './MoreToggle.vue'
+import GarminState from './GarminState.vue'
+import RideStrip from './RideStrip.vue'
+import RideZones from './RideZones.vue'
 import { narrow } from '../composables/narrow.js'
+import { wideScreen } from '../composables/wide.js'
 
 // compact: op Vandaag (gsm) alleen wat je in één blik wilt weten, met een link naar de volledige rit
-const props = defineProps({ compact: Boolean })
+// wide: de kaart staat over de volle breedte; op een breed scherm komt dan alles naast de fiets
+const props = defineProps({ compact: Boolean, wide: Boolean })
 const open = ref(false)                       // gsm: verloop, zones en fietskeuze pas op vraag
 const full = computed(() => !narrow.value || open.value)
+const side = computed(() => props.wide && wideScreen.value && !narrow.value)
 
 const stage = ref(null)
 const r = computed(focusRow)
@@ -28,19 +35,33 @@ const vb = computed(() => !run.value && store.viewBike ? (store.gear?.bikes || [
 const st = ref(null)
 watch(() => r.value?.key, async key => {
   st.value = null
-  const s = await rideStreams(r.value)
+  // lokale rit: de stromen uit het FIT-bestand; activiteit uit Garmin: het verloop dat Garmin bewaart
+  const s = await rideStreams(r.value) || detailStreams(await activityDetails(r.value?.garmin?.id))
   if (key === r.value?.key) st.value = s
 }, { immediate: true })
 
 const art = computed(() => {
   if (!r.value) return ''
   const d = artState.drawn; artState.drawn = true
-  return run.value ? shoeSvg(r.value, { drawn: d }) : bikeSvg(r.value, st.value, { gear: store.gear, drawn: d })
+  if (run.value) { const sh = runShoe(r.value, store.gear); return shoeSvg(r.value, { drawn: d, shoe: sh, stats: sh ? store.gear.shoe_stats?.[sh.id] : null }) }
+  return bikeSvg(r.value, st.value, { gear: store.gear, drawn: d })
+})
+// loopsessie: dezelfde schoen ook in echte 3D (kleuren en labels zoals in de tekening)
+const shoe3d = computed(() => {
+  if (!r.value || !run.value) return null
+  const sh = runShoe(r.value, store.gear)
+  return { colors: shoeColors(sh?.id, sh), parts: shoeParts(sh, sh ? store.gear.shoe_stats?.[sh.id] || {} : {}) }
+})
+// rit op een race- of aerofiets: de fiets in echte 3D; de tijdritfiets blijft getekend (model heeft geen aerobars)
+const bike3d = computed(() => {
+  if (!r.value || run.value) return null
+  const L = lookOf(rideBike(r.value, store.gear))
+  return L.type === 'road' || L.type === 'aero' ? { look: { frame: L.frame, tape: L.tape } } : null
 })
 const g = computed(() => r.value?.garmin)
 const head = computed(() => rideHeadline(r.value, store.body))
 const big = computed(() => [head.value.value, head.value.label])
-const allSpec = computed(() => rideSpec(r.value, store.gear, st.value))
+const allSpec = computed(() => rideSpec(r.value, store.gear, st.value, run.value))
 // gsm dichtgeklapt: de twee cijfers die het meest zeggen, duur en afstand plus vermogen (of hartslag)
 const spec = computed(() => {
   if (full.value) return allSpec.value
@@ -52,23 +73,18 @@ const showState = computed(() => !narrow.value || (!props.compact && (SELECTABLE
 const tag = computed(() => stateTag(r.value, store.selected.has(r.value.key)))
 const zones = computed(() => zoneShares(r.value, st.value, store.body?.zones?.floors))
 const strip = computed(() => stripBars(st.value))
-const live = ref('')
-function scrub (e) {
-  const s = st.value, el = e.currentTarget, rect = el.getBoundingClientRect()
-  const x = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1), i = Math.min(s.t.length - 1, Math.floor(x * s.t.length))
-  live.value = [fmtClock(s.t[i]), s.power[i] ? `${s.power[i]} W` : null, s.hr[i] ? `${s.hr[i]} bpm` : null].filter(Boolean).join('   ')
-  const svg = stage.value?.svg(); if (!svg) return
-  let c = svg.querySelector('.cursor')
-  if (!c) { c = document.createElementNS('http://www.w3.org/2000/svg', 'line'); c.setAttribute('class', 'cursor'); svg.appendChild(c) }
-  const vx = 20 + x * 600; c.setAttribute('x1', vx); c.setAttribute('x2', vx); c.setAttribute('y1', 40); c.setAttribute('y2', 330)
-}
-function unscrub () { live.value = ''; stage.value?.svg()?.querySelector('.cursor')?.remove() }
 
 const step = d => { const n = rows.value[idx.value + d]; if (n) setFocus(n.key) }
 const by = computed(() => bikeSource(r.value, store.gear))
 const manual = computed(() => rideGear(r.value, store.gear)?.by === 'zelf')
 const alerts = computed(() => rb.value ? bikeAlerts(rb.value, store.gear) : null)
 async function pickBike (e) { try { artState.drawn = true; await assignRide(rideKeys(r.value), e.target.value) } catch (err) { toast(err.message) } }
+// loopsessie: welke schoen, binnen of buiten, en hoeveel km de schoen nu heeft
+const shoe = computed(() => run.value ? runShoe(r.value, store.gear) : null)
+const shoeBy = computed(() => ({ zelf: 'zelf gekozen', garmin: 'uit Garmin', regel: 'schoen in gebruik' })[runGear(r.value, store.gear)?.by] || '')
+const shoeKm = computed(() => shoe.value ? store.gear.shoe_stats?.[shoe.value.id] : null)
+const shoeChoices = computed(() => (store.gear?.shoes || []).filter(x => !x.retired || x.id === shoe.value?.id))
+async function pickShoe (e) { try { await assignRun(rideKeys(r.value), e.target.value) } catch (err) { toast(err.message) } }
 function showBike (id) { artState.drawn = false; store.viewBike = id }
 function viewBike (id) { artState.drawn = false; store.viewBike = id && id !== rb.value?.id ? id : null }
 </script>
@@ -78,7 +94,7 @@ function viewBike (id) { artState.drawn = false; store.viewBike = id && id !== r
 
   <BikeCard v-else-if="vb" :bike="vb" :ride="r" :ride-bike="rb?.id" back-label="Terug naar de rit" @select="viewBike" @back="viewBike(null)" />
 
-  <BikeStage v-else ref="stage" :art="art" :num="big[0]">
+  <BikeStage v-else ref="stage" :art="art" :num="big[0]" :shoe3d="shoe3d" :bike3d="bike3d">
     <template #top>
       <div class="hero-top">
         <div>
@@ -86,6 +102,7 @@ function viewBike (id) { artState.drawn = false; store.viewBike = id && id !== r
           <div class="hero-sub">{{ fmtDate(r.start) }}, {{ fmtTime(r.start) }}</div>
         </div>
         <div class="hero-nav">
+          <GarminState v-if="side" :ride="r" class="top-g" />
           <button type="button" aria-label="Vorige rit" :disabled="idx <= 0" @click.stop="step(-1)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3L5 8l5 5" /></svg></button>
           <button type="button" aria-label="Volgende rit" :disabled="idx >= rows.length - 1" @click.stop="step(1)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5" /></svg></button>
         </div>
@@ -94,6 +111,7 @@ function viewBike (id) { artState.drawn = false; store.viewBike = id && id !== r
     </template>
 
     <template #meta>
+      <div v-if="side" class="side-n" aria-hidden="true">{{ big[0] }}</div>
       <div class="l"><span class="sr">{{ big[0] }} </span>{{ big[1] }}</div>
       <div class="spec"><div v-for="[v, l, gsm] in spec" :key="l" class="spec-i" :class="{ 'm-only': gsm }"><b>{{ v }}</b><span>{{ l }}</span></div></div>
       <template v-if="!run && full && !compact">
@@ -111,35 +129,37 @@ function viewBike (id) { artState.drawn = false; store.viewBike = id && id !== r
           </button>
         </div>
       </template>
+      <template v-if="run && full && !compact && store.gear">
+        <button v-if="!store.gear.shoes?.length" type="button" class="spec-edit" @click.stop="store.dialog = { kind: 'shoes' }">Loopschoenen toevoegen</button>
+        <div v-else class="bike-row">
+          <label class="ride-bike" @click.stop><span>Schoen · {{ runIndoor(r) ? 'loopband' : 'buiten' }}</span>
+            <select :value="shoe?.id || ''" @change="pickShoe">
+              <option v-if="!shoe" value="" disabled>Geen schoen</option>
+              <option v-for="x in shoeChoices" :key="x.id" :value="x.id">{{ x.name }}</option>
+              <option v-if="runGear(r, store.gear)?.by === 'zelf'" value="">Automatisch</option>
+            </select><em>{{ shoeBy }}</em></label>
+          <router-link v-if="shoe" class="spec-edit shoe-link" to="/materiaal">{{ fmtNum(shoeKm?.km) }} km op deze schoen<template v-if="shoeKm?.pct != null"> · {{ Math.round(shoeKm.pct * 100) }}%</template>
+            <span v-if="shoeKm?.status === 'due'" class="gear-warn due">te vervangen</span>
+            <span v-else-if="shoeKm?.status === 'soon'" class="gear-warn">bijna op</span>
+          </router-link>
+        </div>
+      </template>
+      <template v-if="side">
+        <RideStrip v-if="strip" :strip="strip" />
+        <RideZones v-if="zones" :zones="zones" />
+      </template>
     </template>
 
     <template #bottom>
       <div v-if="narrow" class="hero-more">
         <router-link v-if="compact" class="more-toggle" to="/training">Bekijk de rit <span aria-hidden="true">›</span></router-link>
-        <MoreToggle v-else :open="open" more="Verloop, zones en fiets" less="Minder van deze rit" @toggle="open = !open" />
+        <MoreToggle v-else :open="open" :more="run ? 'Verloop, zones en schoen' : 'Verloop, zones en fiets'" less="Minder van deze rit" @toggle="open = !open" />
       </div>
-      <div v-if="strip && full && !compact" class="hero-strip">
-        <div class="strip" role="img" :aria-label="`Verloop van ${strip.what} over de rit`" @pointermove="scrub" @pointerdown="scrub" @pointerleave="unscrub">
-          <i v-for="(b, i) in strip.bars" :key="i" :class="b.cls" :style="{ height: b.h + '%' }"></i>
-        </div>
-        <div class="strip-axis"><span>0:00</span><span :class="{ live }">{{ live || `${strip.what}, oranje is de zwaarste 5%` }}</span><span>{{ strip.end }}</span></div>
-      </div>
-      <div v-if="(full && !compact) || showState" class="hero-bottom">
-        <div v-if="zones && full && !compact">
-          <div class="zones-cap">Tijd per hartslagzone</div>
-          <div class="zones">
-            <div v-for="z in zones" :key="z.i" class="zone" :title="`Zone ${z.i + 1}: ${z.pct}%`">
-              <div class="dots"><b v-for="k in 28" :key="k" :class="k - 1 >= 28 - z.dots ? (z.i >= 3 ? 'hot' : 'on') : ''"></b></div>
-              <span>Z{{ z.i + 1 }} {{ z.pct }}%</span>
-            </div>
-          </div>
-        </div>
+      <RideStrip v-if="strip && full && !compact && !side" :strip="strip" />
+      <div v-if="!side && ((full && !compact) || showState)" class="hero-bottom">
+        <RideZones v-if="zones && full && !compact" :zones="zones" />
         <div v-else></div>
-        <div v-if="showState" class="hero-state">
-          <span class="tag" :class="tag[0]"><span class="dot"></span>{{ tag[1] }}</span>
-          <!-- uploaden gebeurt op één plek, bij Sync, waar je ook de controles ziet -->
-          <router-link v-if="SELECTABLE.includes(r.state)" class="btn on-cobalt" :to="{ path: '/sync' }" @click="store.focusKey = r.key">Naar Garmin sturen</router-link>
-        </div>
+        <GarminState v-if="showState" :ride="r" class="hero-state" />
       </div>
     </template>
   </BikeStage>

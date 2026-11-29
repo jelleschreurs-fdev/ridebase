@@ -6,8 +6,35 @@ import { compInfo, wearInfo, fmtDay, fmtAge, fmtNum, COUNT_LABEL } from '../lib/
 import { tipsFor } from '../lib/tips.js'
 import { zoomTransform } from '../lib/zoom.js'
 import WearBar from './WearBar.vue'
+import ShoePair3D from './ShoePair3D.vue'
+import Bike3D from './Bike3D.vue'
 
-const props = defineProps({ art: { type: String, required: true }, num: { type: [String, Number], default: '' } })
+const props = defineProps({ art: { type: String, required: true }, num: { type: [String, Number], default: '' },
+  shoe3d: { type: Object, default: null },     // { colors, parts }: loopschoenen in echte 3D over de tekening
+  bike3d: { type: Object, default: null } })   // { look }: race- of aerofiets in echte 3D onder de punten van de tekening
+// 3D-fiets: zelfde aanpak als de schoenen (tekening uit tijdens het laden, terug bij een fout of na 8 s)
+const b3d = ref('')
+let b3dTimer = 0
+watch(() => !!props.bike3d, on => {
+  clearTimeout(b3dTimer)
+  if (!on) { if (b3d.value !== 'failed') b3d.value = ''; return }
+  if (b3d.value === 'failed' || b3d.value === 'ready') return
+  b3d.value = 'loading'
+  b3dTimer = setTimeout(() => { if (b3d.value === 'loading') b3d.value = 'failed' }, 8000)
+}, { immediate: true })
+const bikeRef = ref(null)
+watch(() => props.art, () => nextTick(() => bikeRef.value?.refresh()))
+// 3D-schoenen: tijdens het laden staat de tekening al uit (anders flitst eerst het oude concept), bij een fout
+// of na 8 s zonder resultaat komt de tekening terug. Eén mislukking geldt voor de hele sessie.
+const s3d = ref('')   // '' | 'loading' | 'ready' | 'failed'
+let s3dTimer = 0
+watch(() => !!props.shoe3d, on => {
+  clearTimeout(s3dTimer)
+  if (!on) { if (s3d.value !== 'failed') s3d.value = ''; return }
+  if (s3d.value === 'failed' || s3d.value === 'ready') return
+  s3d.value = 'loading'
+  s3dTimer = setTimeout(() => { if (s3d.value === 'loading') s3d.value = 'failed' }, 8000)
+}, { immediate: true })
 const root = ref(null), fig = ref(null), panel = ref(null)
 let returnFocus = null   // waar de focus terug naartoe gaat na uitzoomen
 const tip = ref(null)          // { id, left, top }
@@ -50,7 +77,9 @@ async function zoomTo (id) {
   await nextTick()
   const el = svg(), hs = el?.querySelector(`.hs[data-comp="${id}"]`)
   if (!hs || zoomId.value !== id) return
+  const c3 = fig.value?.querySelector('.b3d')
   el.style.transition = 'none'; el.style.transform = 'none'; void el.getBoundingClientRect()
+  if (c3) { c3.style.transition = 'none'; c3.style.transform = 'none' }
   const H = root.value.getBoundingClientRect(), sr = el.getBoundingClientRect(), hr = hs.getBoundingClientRect()
   // de kant met het onderdeel draait naar voren en steekt uit de kaart; de andere kant verdwijnt erin (lib/zoom.js)
   const mobile = H.width < 600, view = { left: 0, right: document.documentElement.clientWidth, top: 0 }
@@ -61,9 +90,16 @@ async function zoomTo (id) {
   const fr = fig.value.getBoundingClientRect(), r = getComputedStyle(root.value).borderTopRightRadius
   fig.value.style.clipPath = `inset(${area.top - fr.top}px ${fr.right - area.right}px ${fr.bottom - area.bottom}px ${area.left - fr.left}px round ${side === 'front' ? `${r} 0 0 ${r}` : `0 ${r} ${r} 0`})`
   el.style.transformOrigin = `${origin[0]}px ${origin[1]}px`
+  if (c3) {   // het 3D-canvas is groter dan de tekening: zelfde draaipunt, gemeten vanaf de hoek van het canvas
+    const cr = c3.getBoundingClientRect()
+    c3.style.transformOrigin = `${origin[0] + sr.left - cr.left}px ${origin[1] + sr.top - cr.top}px`
+  }
   void el.getBoundingClientRect()
-  el.style.transition = ''
-  requestAnimationFrame(() => { el.style.transform = `translate(${tx}px, ${ty}px) perspective(${perspective}px) rotateY(${angle}deg) scale(${z})` })
+  el.style.transition = ''; if (c3) c3.style.transition = ''
+  requestAnimationFrame(() => {
+    el.style.transform = `translate(${tx}px, ${ty}px) perspective(${perspective}px) rotateY(${angle}deg) scale(${z})`
+    if (c3) c3.style.transform = el.style.transform   // het 3D-canvas zoomt mee met de punten
+  })
   markOn(id)
   panel.value?.focus({ preventScroll: true })   // toetsenbord en schermlezer gaan mee naar het detail
 }
@@ -71,6 +107,7 @@ function unzoom () {
   if (!zoomId.value) return
   zoomId.value = null; tip.value = null
   const el = svg(); if (el) el.style.transform = ''
+  const c3 = fig.value?.querySelector('.b3d'); if (c3) c3.style.transform = ''
   markOn(null)
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true })
   returnFocus = null
@@ -131,10 +168,12 @@ defineExpose({ svg, zoomTo, unzoom })
 
 <template>
   <article ref="root" class="hero" :class="{ zoomed: zoomId }" aria-live="polite" @click="onClick">
-    <slot name="top" />
-    <div ref="fig" class="hero-figure" @pointerover="onOver" @pointerout="onOut" @pointermove="onMove" @pointerleave="onLeave"
+    <div class="hero-head"><slot name="top" /></div>
+    <div ref="fig" class="hero-figure" :class="{ has3d: shoe3d && (s3d === 'loading' || s3d === 'ready'), bike3d: bike3d && (b3d === 'loading' || b3d === 'ready') }" @pointerover="onOver" @pointerout="onOut" @pointermove="onMove" @pointerleave="onLeave"
          @keydown="onKey" @focusin="onFocusIn" @focusout="onFocusOut">
       <div class="art-host" v-html="art"></div>
+      <Bike3D v-if="bike3d && fig && b3d !== 'failed'" ref="bikeRef" :host="fig" :look="bike3d.look" :hold="!!tip || !!zoomId" @ready="b3d = 'ready'" @failed="b3d = 'failed'" />
+      <ShoePair3D v-if="shoe3d && fig && s3d !== 'failed'" :host="fig" :colors="shoe3d.colors" :parts="shoe3d.parts" @ready="s3d = 'ready'" @failed="s3d = 'failed'" />
       <div v-if="num !== ''" class="hero-num" aria-hidden="true"><div class="n" :class="{ long: String(num).length > 4 }">{{ num }}</div></div>
       <div class="hero-meta"><slot name="meta" /></div>
       <div v-if="tipInfo" class="part-tip" role="status" :style="{ left: tip.left + 'px', top: tip.top + 'px' }">

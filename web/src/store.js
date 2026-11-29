@@ -24,7 +24,7 @@ export const store = reactive({
   focusKey: null, viewBike: null,
   rideCache: new Map(),
   toasts: [],
-  dialog: null,        // { kind: 'connect', tab } of { kind: 'gear', bike, comp }
+  dialog: null,        // { kind: 'connect', tab }, { kind: 'gear', bike, comp } of { kind: 'shoes', shoe }
   checksOpen: false,
   lastEvent: null, nextCheck: null,
 })
@@ -83,6 +83,27 @@ export function rideStreams (r) {
   if (r?.kind !== 'local') return Promise.resolve(null)
   if (!store.rideCache.has(r.key)) store.rideCache.set(r.key, api(`/api/ride?key=${encodeURIComponent(r.key)}`).catch(() => null))
   return store.rideCache.get(r.key)
+}
+
+/** Verloop van een Garmin-activiteit ({t, dist, hr, speed, alt, cad, power}), één keer per activiteit opgehaald. */
+const detailCache = new Map()
+export function activityDetails (id) {
+  if (!id) return Promise.resolve(null)
+  if (!detailCache.has(id)) detailCache.set(id, api(`/api/activity/details?id=${encodeURIComponent(id)}`).then(x => x.details).catch(() => { detailCache.delete(id); return null }))
+  return detailCache.get(id)
+}
+/** Zelfde vorm als de stromen van een lokale rit, zodat de ritkaart er haar verloop uit kan tekenen. */
+export function detailStreams (d, bars = 90) {
+  if (!d?.t?.length) return null
+  // hooguit `bars` balken, zoals de stromen van een lokale rit
+  const n = d.t.length, k = Math.max(1, Math.ceil(n / bars)), pick = (a, f) => {
+    if (!a) return null
+    const out = []
+    for (let i = 0; i < n; i += k) { const c = a.slice(i, i + k).filter(v => v != null); out.push(c.length ? f(c) : null) }
+    return out
+  }
+  const avg = c => Math.round(c.reduce((x, y) => x + y, 0) / c.length)
+  return { t: pick(d.t, c => c.at(-1)), hr: pick(d.hr, avg) || [], alt: pick(d.alt, avg), power: pick(d.power, avg) || [], cadence: null }
 }
 
 /* sync-acties */
@@ -157,6 +178,11 @@ export async function saveGear (bikes) { store.gear = await post('/api/gear', { 
 export async function assignRide (keys, bike) {
   store.gear = await post('/api/gear/assign', { rides: keys, bike: bike || null })
   toast(bike ? 'Rit gekoppeld. Kilometers zijn herrekend.' : 'Rit volgt weer Garmin of de regel.')
+}
+export async function saveShoes (shoes) { store.gear = await post('/api/gear', { shoes }); toast('Schoenen bewaard.') }
+export async function assignRun (keys, shoe) {
+  store.gear = await post('/api/gear/assign', { rides: keys, shoe: shoe || null })
+  toast(shoe ? 'Sessie gekoppeld. Kilometers zijn herrekend.' : 'Sessie volgt weer Garmin of de regel.')
 }
 export async function replacePart (bike, component) {
   const before = JSON.parse(JSON.stringify(store.gear.bikes))

@@ -65,7 +65,9 @@ button, input { font: inherit; color: inherit; }
 
 /* ---------- topbalk ---------- */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 0 18px; }
-.brand { display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; border-radius: 14px; padding: 2px 8px 2px 2px; margin: -2px -8px -2px -2px; }
+.brand:hover .brand-mark { background: var(--cobalt-deep); }
+.brand:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 .brand-mark { width: 38px; height: 38px; border-radius: 12px; background: var(--cobalt); display: grid; place-items: center; }
 .brand-mark svg { width: 24px; height: 24px; }
 .route { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
@@ -137,6 +139,8 @@ button, input { font: inherit; color: inherit; }
 .art .call { stroke: rgba(255, 255, 255, .55); stroke-width: 1; fill: none; stroke-dasharray: 2 3; }
 .art text { fill: #fff; font-family: var(--mono); font-size: 12px; }
 .art text.lbl { fill: rgba(255, 255, 255, .6); font-size: 10.5px; }
+.art .call.none { stroke: rgba(255, 255, 255, .3); }
+.art text.none { fill: rgba(255, 255, 255, .55); }
 .art .cursor { stroke: #fff; stroke-width: 1.5; }
 .art .faint { stroke: rgba(255, 255, 255, .22); stroke-width: 1; fill: none; }
 .art .mark { stroke: rgba(255, 255, 255, .55); stroke-width: 1; fill: none; }
@@ -195,9 +199,10 @@ button, input { font: inherit; color: inherit; }
 .hero-meta { pointer-events: none; } .hero-meta > * { pointer-events: auto; }
 .hero-meta .l { font-size: 13px; opacity: .75; max-width: 20ch; }
 .hero-meta .spec { display: grid; gap: 8px; justify-items: end; }
-.hero-meta .spec-i { display: grid; justify-items: end; padding: 8px 12px; border-radius: 12px; background: rgba(12, 22, 90, .35); backdrop-filter: blur(6px); }
-.hero-meta .spec-i b { font: 500 14px var(--mono); }
-.hero-meta .spec-i span { font: 400 11px var(--mono); opacity: .65; }
+.hero-meta .spec-i { display: grid; gap: 2px; justify-items: end; padding: 8px 12px; border-radius: 12px; background: rgba(10, 18, 80, .42); backdrop-filter: blur(6px); }
+.hero-meta .spec-i b { font: 500 12px var(--mono); white-space: nowrap; }
+/* de waarde is belangrijk, het label eronder mag terugtreden */
+.hero-meta .spec-i span { font: 500 10px var(--sans); opacity: .62; letter-spacing: .02em; white-space: nowrap; }
 .hero-meta .spec-edit { border: 1px solid rgba(255, 255, 255, .3); background: none; color: #fff; font: 500 12px var(--sans, inherit); padding: 6px 10px; border-radius: 999px; cursor: pointer; opacity: .8; }
 .hero-meta .spec-edit:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
 .art .hotspots { pointer-events: auto; }
@@ -299,6 +304,7 @@ fieldset.look .chk { height: 30px; }
 @media (max-width: 760px) { .zoom-panel { top: auto; bottom: 16px; right: 16px; left: 16px; width: auto; } }
 /* beheer */
 #gear-dlg { width: min(1040px, calc(100vw - 32px)); }
+#shoe-dlg { width: min(880px, calc(100vw - 32px)); }
 .gear-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
 .gtab { border: 1px solid var(--line-strong); background: var(--glass-strong); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 13px; cursor: pointer; }
 .gtab[aria-selected="true"] { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
@@ -332,13 +338,7 @@ fieldset.look .chk { height: 30px; }
 .hero-num .n.long { font-size: 96px; }
 .hero-num .l { font-size: 13px; opacity: .7; margin-top: 6px; max-width: 18ch; margin-left: auto; }
 .hero-strip { margin-top: 6px; }
-.strip { position: relative; height: 26px; display: flex; align-items: flex-end; gap: 1px; cursor: crosshair; touch-action: none; }
-.strip i { flex: 1; background: rgba(255, 255, 255, .55); border-radius: 1px; min-height: 2px; }
-.strip i.peak { background: var(--warn); }
-.strip i.lo { background: rgba(255, 255, 255, .22); }
-.strip-axis { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; opacity: .55; margin-top: 6px; gap: 12px; }
-#strip-mid.live { opacity: 1; color: #fff; font-weight: 500; }
-.readout { position: absolute; top: -26px; transform: translateX(-50%); font-family: var(--mono); font-size: 11.5px; white-space: nowrap; background: rgba(255, 255, 255, .16); padding: 2px 8px; border-radius: 999px; pointer-events: none; }
+.strip-axis { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; opacity: .8; margin-top: 6px; gap: 12px; }
 .hero-bottom { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 20px; align-items: end; margin-top: 18px; }
 .zones { display: grid; grid-template-columns: repeat(5, auto); gap: 14px; justify-content: start; }
 .zone { display: grid; gap: 6px; justify-items: start; }
@@ -346,8 +346,8 @@ fieldset.look .chk { height: 30px; }
 .zone .dots b { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .18); }
 .zone .dots b.on { background: #fff; }
 .zone .dots b.hot { background: var(--warn); }
-.zone span { font-family: var(--mono); font-size: 10.5px; opacity: .7; }
-.zones-cap { font-size: 12.5px; opacity: .7; margin-bottom: 8px; }
+.zone span { font-family: var(--mono); font-size: 11.5px; opacity: .88; }
+.zones-cap { font-size: 12.5px; opacity: .88; margin-bottom: 8px; }
 .hero-state { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .hero-state .tag { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); }
 .hero-state .tag .dot { background: #fff; }
@@ -550,8 +550,95 @@ ol.steps li + li { margin-top: 4px; }
   .tile .k { flex-direction: column; align-items: flex-start; gap: 2px; }
   .tile .v { font-size: 32px; }
   .checks li.wn ~ li.wn:not(.more) { display: none; }
-  .top .controls, .pill-input { width: 100%; }
+  .period .pill-input { width: 100%; }
   .pill-input { flex-wrap: wrap; border-radius: 18px; padding: 6px; }
   .pill-input .btn { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .expand svg { transition: none; } }
+/* paar loopschoenen: hover of focus schuift de onderdelen uit elkaar en toont wat ze zijn */
+.art.pair.v .sh-body { filter: drop-shadow(0 20px 22px rgba(4, 8, 60, .55)) drop-shadow(0 4px 5px rgba(4, 8, 60, .35)); }
+.art.pair.v .pshoe { outline: none; cursor: zoom-in; pointer-events: auto; }
+/* stap 1: hover op de tekening brengt het paar van naast elkaar naar de V; stap 2: hover op een schoen opent hem */
+.hero-figure svg.art.pair.v { pointer-events: auto; }
+.art.pair.v .sh-body { transform-box: view-box; transform-origin: 0 0;
+  transform: translate(var(--r-tx), var(--r-ty)) scale(var(--r-m), 1) rotate(var(--r-rot)) scale(var(--r-k));
+  transition: transform 1.2s cubic-bezier(.22, .9, .24, 1); }
+.art.pair.v .restshadow { transition: opacity .6s; }
+.art.pair.v:is(:hover, :focus-within) .restshadow { opacity: 0; }
+.art.pair.v:is(:hover, :focus-within) .sh-body { transform: translate(var(--v-tx), var(--v-ty)) scale(var(--v-m), 1) rotate(var(--v-rot)) scale(var(--v-k)); }
+.art.pair.v .pt { transition: transform .8s cubic-bezier(.22, .9, .24, 1), opacity .5s, filter .5s; }
+.art.pair.v .pt-ins { opacity: 0; }
+
+
+
+.art.pair.v .shoes:has(.pshoe:is(:hover, :focus-visible)) .pshoe:not(:hover, :focus-visible) { opacity: .22; }
+.art.pair.v .pshoe { transition: opacity .5s; }
+.art.pair.v .plbls { opacity: 0; pointer-events: none; transition: opacity .2s; }
+.art.pair.v .pshoe:is(:hover, :focus-visible) .plbls { transition: opacity .5s .55s; }
+.art.pair.v .pshoe:is(:hover, :focus-visible) .plbls { opacity: 1; }
+.art.pair.v .plbl circle { fill: #fff; }
+.art.pair.v .plbl path { fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: 1; }
+.art.pair.v .plbl text { paint-order: stroke; stroke: rgba(10, 18, 90, .55); stroke-width: 3px; stroke-linejoin: round; }
+.art.pair.v .plbl .pn { font: 600 12.5px var(--sans); fill: #fff; }
+.art.pair.v .plbl .pd { font: 500 11.5px var(--mono); fill: #fff; opacity: .85; }
+/* 3D-gevoel: bij het draaien naar de V kantelt elke schoen even in de ruimte (perspectief, naar je toe en terug),
+   veegt er een lichtstreep over, en ademt de schoen zacht zolang je erop staat. Onderdelen openen met diepte. */
+.art.pair.v .sh-3d, .art.pair.v .sh-float, .art.pair.v .pt { transform-box: fill-box; transform-origin: 50% 60%; }
+.art.pair.v:is(:hover, :focus-within) .sh-3d { animation: shTurn 1.3s cubic-bezier(.3, .7, .2, 1) both; }
+.art.pair.v .shoes .pshoe:last-child .sh-3d { animation-delay: .08s; }
+@keyframes shTurn {
+  0% { transform: perspective(900px) rotateY(0) rotateX(0) translate(0, 0) scale(1); }
+  45% { transform: perspective(900px) rotateY(-42deg) rotateX(16deg) translate(0, -26px) scale(1.06); }
+  75% { transform: perspective(900px) rotateY(8deg) rotateX(-4deg) translate(0, -6px) scale(1.01); }
+  100% { transform: perspective(900px) rotateY(0) rotateX(0) translate(0, 0) scale(1); }
+}
+.art.pair.v .sweep { opacity: 0; transform: translateX(0) skewX(-18deg); transform-box: fill-box; }
+.art.pair.v:is(:hover, :focus-within) .sweep { animation: shSweep 1.4s .25s ease-in-out both; }
+@keyframes shSweep { 0% { opacity: 0; transform: translateX(0) skewX(-18deg); } 25% { opacity: 1; } 80% { opacity: .9; } 100% { opacity: 0; transform: translateX(860px) skewX(-18deg); } }
+.art.pair.v .pshoe:is(:hover, :focus-visible) .sh-float { animation: shFloat 3.6s 1s ease-in-out infinite alternate; }
+@keyframes shFloat { from { transform: perspective(900px) rotateY(-5deg) rotateX(3deg) translate(0, 0); } to { transform: perspective(900px) rotateY(6deg) rotateX(-3deg) translate(0, -6px); } }
+/* opengeklapt: de lagen zweven achter elkaar in dezelfde schuine blik van boven; hoe hoger de laag,
+   hoe dichter bij je (groter, scherpere en verdere schaduw), de onderste lagen iets in de diepte (donkerder) */
+.art.pair.v .pshoe:is(:hover, :focus-visible) .pt-up { transform: translateY(-68px) perspective(700px) rotateX(24deg) rotateY(-10deg) translateZ(70px); filter: drop-shadow(0 26px 18px rgba(4, 8, 60, .42)); }
+.art.pair.v .pshoe:is(:hover, :focus-visible) .pt-ins { transform: translateY(-38px) perspective(700px) rotateX(24deg) rotateY(-10deg) translateZ(36px); opacity: 1; filter: drop-shadow(0 18px 12px rgba(4, 8, 60, .38)); }
+.art.pair.v .pshoe:is(:hover, :focus-visible) .pt-mid { transform: perspective(700px) rotateX(24deg) rotateY(-10deg) translateZ(0); filter: drop-shadow(0 12px 9px rgba(4, 8, 60, .35)) brightness(.96); }
+.art.pair.v .pshoe:is(:hover, :focus-visible) .pt-out { transform: translateY(46px) perspective(700px) rotateX(24deg) rotateY(-10deg) translateZ(-40px); filter: drop-shadow(0 6px 6px rgba(4, 8, 60, .3)) brightness(.86); }
+/* de hielkuip hoort bij de tussenzool maar ligt over de bovenkant: verdwijnt als de lagen uit elkaar gaan */
+.art.pair.v .pt-cup { transition: opacity .3s; }
+.art.pair.v .pshoe:is(:hover, :focus-visible) .pt-cup { opacity: 0; }
+/* tijdens het openen eerst omhoog, dan de laag op zijn plaats: een korte overshoot geeft gewicht */
+.art.pair.v .pshoe:is(:hover, :focus-visible) .pt { transition: transform 1s cubic-bezier(.34, 1.36, .5, 1), opacity .5s, filter .6s; }
+.art.pair.v .pshoe:is(:hover, :focus-visible) .pt-out { transition-delay: .04s; }
+.art.pair.v .pshoe:is(:hover, :focus-visible) .pt-mid { transition-delay: .1s; }
+.art.pair.v .pshoe:is(:hover, :focus-visible) .pt-ins { transition-delay: .16s; }
+.art.pair.v .pshoe:is(:hover, :focus-visible) .pt-up { transition-delay: .24s; }
+@media (prefers-reduced-motion: reduce) {
+  .art.pair.v .pt, .art.pair.v .plbls, .art.pair.v .pshoe, .art.pair.v .sh-body { transition: none !important; }
+  .art.pair.v .sh-3d, .art.pair.v .sh-float, .art.pair.v .sweep { animation: none !important; }
+}
+
+/* loopschoenen in echte 3D (ShoePair3D): het canvas ligt precies over de tekening, die dan wegvalt */
+.s3d { position: absolute; z-index: 1; touch-action: pan-y; animation: s3dIn .6s ease-out both; }
+.s3d canvas { display: block; width: 100%; height: 100%; }
+.hero-figure.has3d .art.pair .shoes, .hero-figure.has3d .art.pair .restshadow { visibility: hidden; }
+.s3d-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; animation: s3dIn .4s ease-out both; }
+.s3d-lines circle { fill: #fff; }
+.s3d-lines path { fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: 1; }
+.s3d-lbl { position: absolute; display: grid; gap: 2px; transform: translateY(-2px); pointer-events: none; width: max-content; line-height: 1.3; animation: s3dIn .4s ease-out both;
+  text-shadow: 0 1px 3px rgba(10, 18, 90, .7); }
+.s3d-lbl.end { transform: translate(-100%, -2px); text-align: right; }
+.s3d-lbl b { font: 600 12.5px var(--sans); color: #fff; }
+.s3d-lbl span { font: 500 11.5px var(--mono); color: rgba(255, 255, 255, .85); }
+.s3d-key { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; padding: 0; }
+.s3d:has(.s3d-key:focus-visible) { outline: 2px solid #fff; outline-offset: 4px; border-radius: 16px; }
+@keyframes s3dIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .s3d-lines, .s3d-lbl { animation: none; } }
+
+/* race- of aerofiets in echte 3D (Bike3D): het canvas ligt onder de tekening; de tekening zelf valt weg, haar punten blijven */
+.b3d { position: absolute; z-index: 0; pointer-events: none; animation: s3dIn .6s ease-out both; transition: transform .7s cubic-bezier(.2, .7, .1, 1); }
+.b3d canvas { display: block; width: 100%; height: 100%; }
+.hero-figure.bike3d .art .bike, .hero-figure.bike3d .art .cast, .hero-figure.bike3d .art .contacts, .hero-figure.bike3d .art .shadow,
+.hero-figure.bike3d .art .marks, .hero-figure.bike3d .art .floor,
+.hero-figure.bike3d .art g[mask] { visibility: hidden; }
+.hero-figure.bike3d .art .hs { transition: none; }
+@media (prefers-reduced-motion: reduce) { .b3d { transition: none; } }

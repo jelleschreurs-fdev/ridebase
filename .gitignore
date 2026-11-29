@@ -10,3 +10,7 @@ web/node_modules/
 *.fit
 _sync/
 web/shots/
+
+# 3D-modellen: licentie onbekend, enkel lokaal (zonder model valt de app terug op de tekening)
+web/public/models/*.glb
+ridebase/static/app/models/*.glb

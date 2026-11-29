@@ -1,11 +1,13 @@
 <script setup>
-// Materiaal: één fiets tegelijk, getekend met hotspots, en de volledige onderdelenlijst met slijtage.
+// Materiaal: één fiets tegelijk, getekend met hotspots, de volledige onderdelenlijst met slijtage, en je loopschoenen.
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { store, artState } from '../store.js'
 import { gearType, fmtDay, fmtAge, fmtNum, COUNT_LABEL, partState, wearRank } from '../lib/gear.js'
 import BikeCard from '../components/BikeCard.vue'
 import MoreToggle from '../components/MoreToggle.vue'
+import ShoesCard from '../components/ShoesCard.vue'
+import EmptyGear from '../components/EmptyGear.vue'
 import { narrow } from '../composables/narrow.js'
 
 const route = useRoute(), router = useRouter()
@@ -31,11 +33,14 @@ function zoom (c) { if (c.retired) return; window.scrollTo({ top: 0, behavior: '
 </script>
 
 <template>
-  <div class="page-head"><h1>Materiaal</h1><p class="desc">Slijtage per onderdeel, uit je ritten binnen en buiten</p></div>
+  <div class="page-head"><h1>Materiaal</h1><p class="desc">Slijtage per onderdeel en per schoen, uit je sessies binnen en buiten</p></div>
   <div v-if="!store.gear" class="card empty-card"><h3>Materiaal wordt geladen…</h3></div>
-  <div v-else-if="!bike" class="card empty-card"><h3>Nog geen fietsen</h3>
-    <p>Voeg je fietsen en onderdelen toe. Kilometers komen dan vanzelf uit je ritten.</p>
-    <button class="btn cobalt" @click="store.dialog = { kind: 'gear' }">Fiets toevoegen</button></div>
+  <div v-else-if="!bike" class="empty-pair">
+    <EmptyGear kind="bike" title="Nog geen fietsen" text="Voeg je fietsen en onderdelen toe. Kilometers komen dan vanzelf uit je ritten, binnen en buiten."
+      :hint="store.gear.garmin_bikes?.length ? `${store.gear.garmin_bikes.length} ${store.gear.garmin_bikes.length === 1 ? 'fiets' : 'fietsen'} gevonden in Garmin.` : ''"
+      action="Fiets toevoegen" @add="store.dialog = { kind: 'gear' }" />
+    <ShoesCard />
+  </div>
   <section v-else class="gear-grid">
     <BikeCard ref="card" :bike="bike" :limit="0" @select="select" />
     <div class="side-col one">
@@ -84,4 +89,5 @@ function zoom (c) { if (c.retired) return; window.scrollTo({ top: 0, behavior: '
       </section>
     </div>
   </section>
+  <ShoesCard v-if="bike" />
 </template>

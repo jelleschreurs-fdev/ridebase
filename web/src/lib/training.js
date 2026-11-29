@@ -76,3 +76,6 @@ export function weekSummary (w) {
   const parts = [`${w.n} ${w.n === 1 ? 'activiteit' : 'activiteiten'}`, fmtDur(w.dur), w.km ? fmtKm(w.km) : null]
   return parts.filter(Boolean).join(' · ')
 }
+
+/** Valt vandaag in deze week? Lokale datum, niet UTC. */
+export const isThisWeek = (w, now = new Date()) => w.days.some(d => d.date === iso(now))

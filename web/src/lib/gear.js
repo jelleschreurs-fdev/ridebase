@@ -7,7 +7,7 @@ export const fmtNum = n => Number(n || 0).toLocaleString('nl-BE')
 
 export function rideIndoor (r) {
   if (r.kind === 'local') return !!r.virtual || ['mywhoosh', 'cloud'].includes(r.source)
-  return /indoor|virtual|trainer/.test(r.garmin?.type || '')
+  return /indoor|virtual|trainer|treadmill/.test(r.garmin?.type || '')
 }
 export const rideKeys = r => [r.key, r.garmin?.id ? `g:${r.garmin.id}` : null].filter(Boolean)
 export const rideGear = (r, gear) => rideKeys(r).map(k => gear?.rides?.[k]).find(Boolean) || null
@@ -48,3 +48,23 @@ export function wearRank (c, s = {}) {
   if (c.retired) return -9
   return s.status === 'due' ? 3 : s.status === 'soon' ? 2 : (s.pct ?? -1)
 }
+
+/* loopschoenen */
+export const runIndoor = r => /indoor|virtual|treadmill/.test(r.garmin?.type || '')
+export const runGear = (r, gear) => rideKeys(r).map(k => gear?.runs?.[k]).find(Boolean) || null
+export function runShoe (r, gear) {
+  const id = runGear(r, gear)?.shoe
+  return id ? (gear?.shoes || []).find(x => x.id === id) || null : null
+}
+/** Binnen- en buitenaandeel als breuk, voor de verdeelbalk. */
+export function shoeSplit (s = {}) {
+  const tot = (s.km_indoor || 0) + (s.km_outdoor || 0)
+  return tot ? { indoor: s.km_indoor / tot, outdoor: s.km_outdoor / tot } : { indoor: 0, outdoor: 0 }
+}
+/** Vervangadvies voor een schoen als [toon, tekst]; zelfde taal als bij onderdelen. */
+export function shoeState (x, s = {}) {
+  if (x.retired) return ['', `uit gebruik sinds ${fmtDay(x.retired)}`]
+  return partState(x, s)
+}
+/** Schoenen in gebruik eerst, dan de meest versleten. */
+export const shoeOrder = (gear) => [...(gear?.shoes || [])].sort((a, b) => wearRank(b, gear.shoe_stats?.[b.id]) - wearRank(a, gear.shoe_stats?.[a.id]))

@@ -5,6 +5,9 @@ Kilometers komen uit je ritten: fietsactiviteiten in Garmin plus lokale MyWhoosh
 buiten voor de fiets die je buiten gebruikt. Per onderdeel kies je of het buiten, binnen of
 allebei meetelt: banden slijten niet op een trainer, de cassette van de trainer wel.
 
+Loopschoenen werken hetzelfde: kilometers uit je loopsessies in Garmin, apart geteld voor
+binnen (loopband) en buiten.
+
 Alles staat in ~/.mywhoosh-sync/gear.json, nooit in de repo. Fietsen worden getekend, er worden geen foto's bewaard.
 """
 import json
@@ -81,6 +84,8 @@ def load():
         b.pop("photo", None)
         b["look"] = _clean_look(b.get("look"))
     cfg.setdefault("assign", {})
+    cfg.setdefault("shoes", [])
+    cfg.setdefault("assign_shoe", {})
     return cfg
 
 
@@ -93,6 +98,46 @@ def new_component(part, name="", installed=None, **kw):
     return {"id": _id(), "part": part, "name": name, "installed": (installed or date.today()).isoformat(),
             "retired": None, "counts": kw.get("counts", t["counts"]), "limit_km": kw.get("limit_km", t["limit_km"]),
             "limit_months": kw.get("limit_months", t["limit_months"]), "start_km": kw.get("start_km", 0)}
+
+
+SHOE_LIMIT_KM = 700          # vuistregel 500 à 800 km; aanpasbaar per schoen
+
+
+def new_shoe(name="Nieuwe schoen", installed=None, indoor=True, outdoor=True, **kw):
+    return {"id": _id(), "name": name, "installed": (installed or date.today()).isoformat(), "retired": None,
+            "indoor": indoor, "outdoor": outdoor, "start_km": kw.get("start_km", 0),
+            "limit_km": kw.get("limit_km", SHOE_LIMIT_KM), "garmin_uuid": kw.get("garmin_uuid")}
+
+
+def _num(v):
+    try:
+        return max(0, int(float(v))) if v not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _clean_shoes(shoes):
+    out = []
+    for x in (shoes or [])[:20]:
+        if not isinstance(x, dict):
+            continue
+        out.append({"id": str(x.get("id") or _id())[:16], "name": str(x.get("name") or "Schoen").strip()[:60],
+                    "brand": str(x.get("brand") or "").strip()[:40] or None, "model": str(x.get("model") or "").strip()[:60] or None,
+                    "installed": (_d(x.get("installed")) or date.today()).isoformat(),
+                    "retired": _d(x.get("retired")).isoformat() if _d(x.get("retired")) else None,
+                    "indoor": bool(x.get("indoor")), "outdoor": bool(x.get("outdoor")),
+                    "start_km": _num(x.get("start_km")) or 0, "limit_km": _num(x.get("limit_km")),
+                    "garmin_uuid": str(x.get("garmin_uuid") or "")[:64] or None,
+                    "colors": _clean_colors(x.get("colors"))})
+    return out
+
+
+def _clean_colors(c):
+    """Eigen kleuren van een schoen: zool, bovenkant, accent als #rrggbb; anders None (standaardkleuren)."""
+    if not isinstance(c, dict):
+        return None
+    out = {k: str(c.get(k) or "").lower() for k in ("rim", "panel", "accent")}
+    return out if all(re.fullmatch(r"#[0-9a-f]{6}", v) for v in out.values()) else None
 
 
 def _clean(cfg):
@@ -118,7 +163,11 @@ def _clean(cfg):
     ids = {b["id"] for b in bikes}
     assign = {str(k)[:40]: v for k, v in (cfg.get("assign") or {}).items() if v in ids}
     wet = {k: max(1.0, min(5.0, float(v))) for k, v in (cfg.get("wet_factors") or {}).items() if k in TYPES}
-    return {"bikes": bikes, "assign": assign, **({"wet_factors": wet} if wet else {})}
+    shoes = _clean_shoes(cfg.get("shoes"))
+    sids = {x["id"] for x in shoes}
+    assign_shoe = {str(k)[:40]: v for k, v in (cfg.get("assign_shoe") or {}).items() if v in sids}
+    return {"bikes": bikes, "assign": assign, "shoes": shoes, "assign_shoe": assign_shoe,
+            **({"wet_factors": wet} if wet else {})}
 
 
 def assign_ride(ride_keys, bike_id):
@@ -131,11 +180,21 @@ def assign_ride(ride_keys, bike_id):
     return save(cfg)
 
 
+def assign_run(run_keys, shoe_id):
+    """Loopsessie zelf aan een schoen koppelen (of de koppeling wissen met shoe_id=None)."""
+    cfg = load()
+    for k in run_keys:
+        cfg.setdefault("assign_shoe", {}).pop(k, None)
+        if shoe_id:
+            cfg["assign_shoe"][k] = shoe_id
+    return save(cfg)
+
+
 def save(cfg):
-    keep_assign = "assign" not in cfg
+    """Bewaren. Wat de aanroeper niet meestuurt (fietsen, schoenen, koppelingen) blijft zoals het was."""
+    stored = load() if FILE.exists() else {}
+    cfg = {**{k: stored[k] for k in ("bikes", "shoes", "assign", "assign_shoe", "wet_factors") if k in stored and k not in cfg}, **cfg}
     cfg = _clean(cfg)
-    if keep_assign:
-        cfg["assign"] = _clean({"bikes": cfg["bikes"], "assign": load().get("assign")})["assign"]
     paths.ensure_dirs()
     FILE.write_text(json.dumps(cfg, indent=2, ensure_ascii=False))
     _drop_photos()
@@ -198,7 +257,8 @@ def _clean_look(lk):
     """Hoe de getekende fiets eruitziet: type, kleuren, wielen, remmen. Nooit een merk of logo."""
     lk = lk if isinstance(lk, dict) else {}
     col = lambda v, d: v if isinstance(v, str) and _HEX.match(v) else d
-    return {"type": lk.get("type") if lk.get("type") in LOOK_TYPES else "tt",
+    # type_set: het type is zelf gekozen; zolang niet, toont de app een racefiets
+    return {"type": lk.get("type") if lk.get("type") in LOOK_TYPES else "road", "type_set": lk.get("type_set") is True,
             "frame": col(lk.get("frame"), "#F2F4FB"), "accent": col(lk.get("accent"), "#E2621E"),
             "tape": col(lk.get("tape"), "#141C52"), "rim_decal": col(lk.get("rim_decal"), ""),
             "wheel_front": lk.get("wheel_front") if lk.get("wheel_front") in WHEELS[1:] else "deep",
@@ -212,15 +272,22 @@ def _clean_look(lk):
 
 # ---------- ritten en kilometers ----------
 CYCLING = ("cycling", "biking", "ride", "bike")
+RUNNING = ("running", "run", "treadmill")
+
+
+def is_run_type(t):
+    t = (t or "").lower()
+    return any(k in t for k in RUNNING) and not any(k in t for k in CYCLING)
 
 
 def is_indoor_type(t):
     t = (t or "").lower()
-    return "indoor" in t or "virtual" in t or "trainer" in t
+    return "indoor" in t or "virtual" in t or "trainer" in t or "treadmill" in t
 
 
 WEATHER = paths.HOME / "weather_cache.json"
 GEAR_LINKS = paths.HOME / "gear_links.json"
+SHOE_LINKS = paths.HOME / "shoe_links.json"
 
 
 def _read_json(p, default):
@@ -246,22 +313,34 @@ def garmin_bikes(backend):
         return []
 
 
-def _gear_links(api, cfg):
-    """Activiteit-id -> onze fiets, via de fiets die in Garmin aan de activiteit hangt. Eén aanroep per fiets."""
-    links = _read_json(GEAR_LINKS, {})
-    for b in cfg["bikes"]:
+def _gear_links(api, cfg, items="bikes", file=None):
+    """Activiteit-id -> onze fiets (of schoen), via het materiaal dat in Garmin aan de activiteit hangt."""
+    file = file or GEAR_LINKS
+    links = _read_json(file, {})
+    for b in cfg[items]:
         if not b.get("garmin_uuid") or not api:
             continue
         try:
             for aid in api.gear_activity_ids(b["garmin_uuid"]):
                 links[aid] = b["id"]
         except Exception as e:
-            log.info("Activiteiten van fiets %s niet leesbaar: %s", b["name"], e)
-    valid = {b["id"] for b in cfg["bikes"]}
+            log.info("Activiteiten van %s niet leesbaar: %s", b["name"], e)
+    valid = {b["id"] for b in cfg[items]}
     links = {k: v for k, v in links.items() if v in valid}
     paths.ensure_dirs()
-    GEAR_LINKS.write_text(json.dumps(links))
+    file.write_text(json.dumps(links))
     return links
+
+
+def garmin_shoes(backend):
+    api = _garmin_api(backend)
+    if not api or not hasattr(api, "shoe_gear"):
+        return []
+    try:
+        return api.shoe_gear()
+    except Exception as e:
+        log.info("Schoenen uit Garmin niet leesbaar: %s", e)
+        return []
 
 
 def _weather(api, acts, budget=30):
@@ -390,6 +469,68 @@ def compute(cfg, ride_list, today=None):
     return stats
 
 
+# ---------- loopschoenen ----------
+def runs(backend, d_from, d_to, cfg):
+    """Loopsessies uit Garmin in het bereik, met binnen (loopband) of buiten en de schoen uit Garmin."""
+    acts = []
+    if backend is not None and backend.connected():
+        try:
+            acts = [a for a in backend.list_activities(d_from, d_to) if is_run_type(a.get("type"))]
+        except Exception as e:
+            log.warning("Garmin-loopsessies voor schoenen: %s", e)
+    api = _garmin_api(backend) if acts else None
+    links = _gear_links(api, cfg, "shoes", SHOE_LINKS) if api else _read_json(SHOE_LINKS, {})
+    return [{"keys": [f"g:{a['id']}"], "start": a["start"], "km": (a.get("distance_m") or 0) / 1000,
+             "indoor": is_indoor_type(a.get("type")), "garmin_shoe": links.get(a["id"])} for a in acts]
+
+
+def assign_shoes(cfg, run_list):
+    """Schoen per sessie: zelf gekozen, anders de schoen in Garmin, anders de schoen die op die dag
+    in gebruik was voor binnen of buiten (de laatst in gebruik genomen eerst)."""
+    manual = cfg.get("assign_shoe") or {}
+    live = sorted(cfg.get("shoes") or [], key=lambda x: x["installed"], reverse=True)
+    for r in run_list:
+        r["day"] = r["start"].astimezone().date()
+        own = next((manual[k] for k in r.get("keys", []) if k in manual), None)
+        if own:
+            r["shoe"], r["by"] = own, "zelf"
+        elif r.get("garmin_shoe"):
+            r["shoe"], r["by"] = r["garmin_shoe"], "garmin"
+        else:
+            fit = next((x for x in live if _d(x["installed"]) <= r["day"] <= (_d(x["retired"]) or date.max)
+                        and (x["indoor"] if r["indoor"] else x["outdoor"])), None)
+            r["shoe"], r["by"] = (fit["id"] if fit else None), "regel"
+    return run_list
+
+
+def compute_shoes(cfg, run_list, today=None):
+    """Per schoen: km (binnen/buiten), sessies, slijtage tegenover de grens en een geschatte vervangdatum."""
+    today = today or date.today()
+    assign_shoes(cfg, run_list)
+    out = {}
+    for x in cfg.get("shoes") or []:
+        start, end = _d(x["installed"]), _d(x["retired"]) or today
+        mine = [r for r in run_list if r["shoe"] == x["id"] and (r["by"] != "regel" or start <= r["day"] <= end)]
+        km_in = sum(r["km"] for r in mine if r["indoor"])
+        km_out = sum(r["km"] for r in mine if not r["indoor"])
+        km = (x.get("start_km") or 0) + km_in + km_out
+        per_day = sum(r["km"] for r in mine if r["day"] > today - timedelta(days=56)) / 56
+        pct = km / x["limit_km"] if x.get("limit_km") else None
+        eta = None
+        if pct is not None and not x["retired"]:
+            left = x["limit_km"] - km
+            eta = today if left <= 0 else today + timedelta(days=round(left / per_day)) if per_day > 0 else None
+        status = "retired" if x["retired"] else "ok"
+        if not x["retired"] and pct is not None:
+            status = "due" if pct >= 1 else "soon" if pct >= .8 or (eta and eta <= today + timedelta(days=30)) else "ok"
+        out[x["id"]] = {"km": round(km), "km_indoor": round(km_in), "km_outdoor": round(km_out), "runs": len(mine),
+                        "runs_indoor": sum(1 for r in mine if r["indoor"]), "age_days": (end - start).days,
+                        "per_week": round(per_day * 7), "pct": round(pct, 3) if pct is not None else None,
+                        "eta": eta.isoformat() if eta else None, "status": status,
+                        "last_run": max((r["day"] for r in mine), default=None)}
+    return out
+
+
 def _weather_brief(w):
     return {k: w.get(k) for k in ("wet", "temp_c", "desc", "wind_kmh")} if w else None
 
@@ -415,7 +556,18 @@ def summary(backend, today=None):
         if r["day"] >= today - timedelta(days=62):
             for k in r["keys"]:
                 per_ride[k] = {"bike": r["bike"], "by": r["by"], "weather": _weather_brief(r.get("weather"))}
+    shoe_stats, per_run = {}, {}
+    if cfg["shoes"]:
+        s_from = max(min([_d(x["installed"]) for x in cfg["shoes"]] + [today - timedelta(days=62)]), today - timedelta(days=3 * 365))
+        runs_l = runs(backend, s_from, today, cfg)
+        shoe_stats = compute_shoes(cfg, runs_l, today)
+        for r in runs_l:
+            if r["day"] >= today - timedelta(days=62):
+                for k in r["keys"]:
+                    per_run[k] = {"shoe": r["shoe"], "by": r["by"], "indoor": r["indoor"]}
     return {"bikes": cfg["bikes"], "stats": stats, "bike_stats": bike_stats,
+            "shoes": cfg["shoes"], "shoe_stats": shoe_stats, "runs": per_run,
+            "garmin_shoes": garmin_shoes(backend) if backend is not None and backend.connected() else [],
             "types": list(TYPES.values()), "rides": per_ride,
             "garmin_bikes": garmin_bikes(backend) if cfg["bikes"] else [],
             "counted_rides": len(rl), "since": d_from.isoformat(),

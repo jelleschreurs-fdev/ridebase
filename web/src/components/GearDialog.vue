@@ -77,7 +77,7 @@ async function save () { busy.value = true; try { await saveGear(draft.value); s
         <button v-if="draft.length > 1" type="button" class="btn ghost-sm" @click="delBike">Fiets verwijderen</button>
       </div>
       <fieldset class="look"><legend>Uitzicht in de ritkaart</legend>
-        <label v-for="[k, lbl, map] in SELECTS" :key="k" class="field">{{ lbl }} <select v-model="L[k]"><option v-for="(t, v) in map" :key="v" :value="v">{{ t }}</option></select></label>
+        <label v-for="[k, lbl, map] in SELECTS" :key="k" class="field">{{ lbl }} <select v-model="L[k]" @change="k === 'type' && (L.type_set = true)"><option v-for="(t, v) in map" :key="v" :value="v">{{ t }}</option></select></label>
         <label class="field col">Frame <input v-model="L.frame" type="color"></label>
         <label class="field col">Accent <input v-model="L.accent" type="color"></label>
         <label class="field col">{{ L.type === 'tt' ? 'Armkussens' : 'Stuurlint' }} <input v-model="L.tape" type="color"></label>

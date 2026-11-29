@@ -16,7 +16,6 @@
   .top .controls { width: auto; margin-left: auto; flex-wrap: nowrap; gap: 6px; }
   .period-btn { height: 40px; }
   .btn.refresh, .btn.conn { width: 40px; height: 40px; }
-  .top .pill-input.open { top: calc(56px + env(safe-area-inset-top)); left: 0; right: 0; }
 
   /* ---------- navigatie onderaan ---------- */
   .bottom-nav { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr);
@@ -32,7 +31,10 @@
   .bn-n.due { background: var(--bad); }
 
   /* ---------- paginakop ---------- */
-  .page-head { display: grid; gap: 2px; margin: 8px 0 14px; }
+  .page-head { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; margin: 8px 0 14px; }
+  .page-head > p, .page-head .ph-side p { grid-column: 1 / -1; }
+  .ph-side { display: contents; }
+  .ph-side .period { grid-column: 2; grid-row: 1; align-self: center; }
   .page-head h1 { font-size: 28px; line-height: 1.1; }
   .page-head p { font-size: 13px; }
 
@@ -55,14 +57,17 @@
   .bike-switch button { height: 36px; scroll-snap-align: start; }
   .hero-figure { display: flex; flex-direction: column; margin: 0; min-height: 0; }
   .hero-figure svg.art { order: 1; width: calc(100% + 40px); margin: -6px -20px -10px -24px; }
-  .hero-figure .art text, .hero-figure .art .call { display: none; }       /* te klein op gsm; staan in de cijfers */
+  .hero-figure .art text:not(.pn, .pd), .hero-figure .art .call { display: none; }
+  .art.pair.v .plbl .pn { font-size: 15px; } .art.pair.v .plbl .pd { font-size: 13.5px; }       /* te klein op gsm; staan in de cijfers */
   .hero-num { order: 2; position: static; display: block; text-align: left; margin-top: 2px; }
   .hero-num .n { font-size: 52px; line-height: 1; }
   .hero-meta { order: 3; position: static; text-align: left; justify-items: stretch; gap: 10px; margin: 2px 0 0; }
   .hero-meta .l { max-width: none; font-size: 13px; }
   .hero-meta .spec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; justify-items: stretch; }
   .hero-meta .spec-i { justify-items: start; padding: 8px 10px; }
+  /* gsm: de tegels houden hun oorspronkelijke maat, anders wijzigt de verhouding van de kaart */
   .hero-meta .spec-i b { font-size: 14px; }
+  .hero-meta .spec-i span { font-size: 12.5px; }
   .bike-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
   .bike-row .ride-bike { justify-items: start; margin: 0; }
   .bike-row .ride-bike span { display: none; }
@@ -172,7 +177,6 @@
 @media (max-width: 760px) {
   /* Vandaag: eerst wat je moet doen, dan je laatste rit */
   .today-stage { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
-  .today-stage .side-col { order: -1; }
   .sum .s { -webkit-line-clamp: 1; }
   .sum .v { font-size: 26px; }
   .card-more { padding: 0 10px 8px; }
@@ -195,8 +199,8 @@
   .wk-load b { font-size: 24px; }
   .wk-title h2 span { display: block; margin: 0; }
   .wk-days { gap: 2px; margin-top: 10px; }
-  .wk-day { padding: 6px 0 4px; min-height: 44px; }
-  .wk-bar { height: 44px; width: 70%; }
+  .wk-day { padding: 4px 0 2px; min-height: 44px; }
+  .wk-bar { height: 28px; width: 70%; }
   .wk-n { font-size: 11px; }
   .wk-row { grid-template-columns: minmax(0, 1fr) 56px 56px 14px; gap: 10px; padding: 10px 14px; }
   .wk-row-s { display: none; }
