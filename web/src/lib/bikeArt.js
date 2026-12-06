@@ -25,7 +25,10 @@ export function bikeSvg(r, st, { gear: gearData = null, bike: forceBike = null, 
   const cadV = cad?.length ? cad.reduce((a, b) => a + b, 0) / cad.length : (r.cadence || r.garmin?.cadence);
   const cadAvg = cadV ? Math.round(cadV) + " rpm" : null;
   const bk = forceBike || rideBike(r, gearData), L = lookOf(bk), G = GEO[L.type] || GEO.tt;
-  const s = 0.32, ox = 262, oy = 256, W = 640, H = 392, id = `bk${++artSeq}`;
+  // ritkaart: elke fiets even groot als de 3D-racefiets (20% groter, midden tussen de assen 40 naar rechts en 8 omlaag);
+  // in Materiaal (bikeMode) blijft de oorspronkelijke maat
+  const big = !bikeMode;
+  const s = big ? 0.384 : 0.32, ox = big ? 295.85 : 262, oy = big ? 268.5 : 256, W = 640, H = 392, id = `bk${++artSeq}`;
   const X = x => +(ox + x * s).toFixed(1), Y = y => +(oy - y * s).toFixed(1);
   const pt = (x, y) => `${X(x)} ${Y(y)}`;
   const add = (a, b) => [a[0] + b[0], a[1] + b[1]], mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -198,6 +201,7 @@ export function bikeSvg(r, st, { gear: gearData = null, bike: forceBike = null, 
     return `<g class="hs ${cs.status || "ok"}" data-comp="${c.id}" data-part="${esc(c.part)}" data-n="${n}" tabindex="0" role="button" aria-label="${esc(t.label)}: ${esc(c.name || "")} ${cs.km ?? 0} km" transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)})"><circle class="hs-hit" r="14"/><circle class="hs-ring" r="8"/><circle class="hs-dot" r="3"/></g>`;
   }).join("");
   const SX = 142;
+  const LY = big ? 341 : ground;   // cadans en vermogen blijven op hun vaste hoogte onderaan
   const pedal = [X(crank[0] + 24), Y(crank[1])], bbP = [X(-80), Y(-80)];
   const label = { tt: "Tijdritfiets", aero: "Aero racefiets", road: "Racefiets" }[L.type] || "Fiets";
   return `<svg class="art${drawn ? "" : " draw"}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${label}${bk ? ` ${esc(bk.name)}` : ""} met de kerncijfers van de rit">
@@ -299,8 +303,8 @@ export function bikeSvg(r, st, { gear: gearData = null, bike: forceBike = null, 
     </g>
     <g class="hotspots">${hotspots}</g>
     <g class="marks"><path class="mark" d="M${X(RA[0]) - 6} ${Y(RA[1])}h12M${X(FA[0]) - 6} ${Y(FA[1])}h12"/></g>
-    ${!bikeMode ? `<path class="call${pw ? "" : " none"}" data-from="pedals" d="M${pedal[0] + 4} ${pedal[1] + 6} L${pedal[0] + 40} ${ground + 30} L380 ${ground + 30}"/><text x="386" y="${ground + 34}"${pw ? "" : ' class="none"'}>${pw ? `${pw}${r.np ? `  NP ${Math.round(r.np)}` : ""}` : "–"}</text><text class="lbl" x="386" y="${ground + 48}">${pw ? "gem. vermogen" : "vermogen niet gemeten"}</text>` : ""}
-    ${!bikeMode ? `<path class="call${cadAvg ? "" : " none"}" data-from="crankset" d="M${bbP[0]} ${bbP[1]} L${X(-150)} ${ground + 30} L${SX + 70} ${ground + 30}"/><text x="${SX}" y="${ground + 34}"${cadAvg ? "" : ' class="none"'}>${cadAvg || "–"}</text><text class="lbl" x="${SX}" y="${ground + 48}">${cadAvg ? "cadans" : "cadans niet gemeten"}</text>` : ""}
+    ${!bikeMode ? `<path class="call${pw ? "" : " none"}" data-from="pedals" d="M${pedal[0] + 4} ${pedal[1] + 6} L${pedal[0] + 40} ${LY + 30} L380 ${LY + 30}"/><text x="386" y="${LY + 34}"${pw ? "" : ' class="none"'}>${pw ? `${pw}${r.np ? `  NP ${Math.round(r.np)}` : ""}` : "–"}</text><text class="lbl" x="386" y="${LY + 48}">${pw ? "gem. vermogen" : "vermogen niet gemeten"}</text>` : ""}
+    ${!bikeMode ? `<path class="call${cadAvg ? "" : " none"}" data-from="crankset" d="M${bbP[0]} ${bbP[1]} L${X(-150)} ${LY + 30} L${SX + 70} ${LY + 30}"/><text x="${SX}" y="${LY + 34}"${cadAvg ? "" : ' class="none"'}>${cadAvg || "–"}</text><text class="lbl" x="${SX}" y="${LY + 48}">${cadAvg ? "cadans" : "cadans niet gemeten"}</text>` : ""}
   </svg>`.replace("GRADS", grads).replace("FRAMECLIP", frame.replace(/<circle[^>]*class="ao"[^>]*\/>/g, ""));
 }
 export { SHOE_COLORS, shoeColors } from './shoeColors.js'

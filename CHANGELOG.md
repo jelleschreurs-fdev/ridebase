@@ -2,6 +2,11 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.34 (2026-12-06)
+
+### Gewijzigd
+- Ritkaart: elke fiets is even groot als de 3D-racefiets. De getekende fietsen (tijdrit- en aerofiets) zijn 20% groter en staan op dezelfde plaats; cadans en vermogen blijven onderaan op hun vaste hoogte. In Materiaal blijft de maat zoals ze was.
+
 ## 0.2.33 (2026-11-17)
 
 ### Gewijzigd
