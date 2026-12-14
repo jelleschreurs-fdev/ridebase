@@ -27,10 +27,11 @@ Ridebase heeft geen eigen login (ADR 0005 van mywhoosh-sync). Wie de poort op `1
 
 ## Bij een online versie (plan, nog niet gebouwd)
 
-Gekozen richting, nog te bevestigen bij de bouw:
+Gekozen in [ADR 0009](../adr/0009-online-modus-auth0-en-eigen-backend.md), bouw wacht op akkoord:
 
-- **Inloggen en koppelen zijn twee stappen.** Een account maak je met Google (OIDC) of met e-mail en passkey, via een beheerde dienst (Auth0, Supabase Auth of vergelijkbaar). Garmin, Polar en andere bronnen koppel je daarna via OAuth.
-- **Geen wachtwoorden zelf bewaren.** Passkey of magic link; MFA kan, verplicht voor beheerders.
+- **Inloggen en koppelen zijn twee stappen.** Een account maak je via Auth0 met Google, Apple of e-mail + magic link. Garmin, Polar en andere bronnen koppel je daarna via OAuth.
+- **Geen wachtwoorden zelf bewaren.** De backend controleert alleen Auth0-tokens (handtekening via JWKS, `iss`, `aud`, `exp`). MFA: niet in de gratis versie van Auth0; verplicht voor beheerders via Google of een betaalplan.
+- **Isolatie:** elke query via één datalaag met verplichte `user_id`; test met twee accounts.
 - **Sessies:** cookie met `HttpOnly`, `Secure`, `SameSite=Lax`; ongeveer 30 dagen met rotatie; uitloggen trekt de sessie in op de server.
 - **Rate limiting** op inloggen en herstel; lockout via de provider.
 - **Rollen:** gebruiker, beheerder. Gebruikers zien alleen hun eigen data, tenzij ze iets expliciet delen.

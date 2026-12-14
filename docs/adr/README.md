@@ -17,5 +17,6 @@ Elk verslag heeft een status en een herkomst:
 | [0006](0006-logica-in-pure-functies.md) | Rekenwerk in pure functies, componenten tonen alleen | Aanvaard | Voorstel |
 | [0007](0007-taal.md) | Taal van interface en documentatie | Aanvaard | Voorstel |
 | [0008](0008-mensgericht-en-toegankelijk.md) | Mensgericht en toegankelijk ontwerp | Aanvaard | Voorstel |
+| [0009](0009-online-modus-auth0-en-eigen-backend.md) | Online-modus met Auth0 en een eigen backend | Voorgesteld | Keuze eigenaar |
 
 Nieuw verslag: neem de vorm van een bestaand verslag over, gebruik het volgende nummer en voeg het toe aan deze tabel. Pas een aanvaard verslag niet inhoudelijk aan; schrijf een nieuw verslag dat het vervangt.
