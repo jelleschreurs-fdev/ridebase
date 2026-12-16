@@ -1,6 +1,6 @@
 # 0009 Online-modus met Auth0 en een eigen backend
 
-- Status: Voorgesteld (2026-12-14), bouw wacht op akkoord over de punten onder "Open"
+- Status: Voorgesteld (2026-12-14), keuzes aangevuld op 2026-12-16
 - Herkomst: Keuze van de eigenaar (Auth0, eigen backend, MySQL), na een veiligheidscheck
 
 ## Context
@@ -23,8 +23,13 @@ Ridebase moet op termijn een gratis platform voor anderen worden. Vandaag draait
 - De gratis versie van Auth0 heeft geen MFA via Auth0 zelf. Google en Apple hebben hun eigen MFA; de magic link is zo sterk als de mailbox. Een beheerdersaccount krijgt MFA via de provider (Google) of via een betaalplan.
 - Inloggen met Apple vraagt een Apple Developer-account, dat jaarlijks betalend is [Likely].
 
+## Gekozen op 2026-12-16
+
+- **Hosting:** beheerde MySQL in de EU; de hoster patcht en maakt back-ups van de database. Welke hoster: nog te kiezen.
+- **Backend:** Python, zelfde stack als mywhoosh-sync en Ridebase.
+- **Apple:** meteen bij de start, naast Google en magic link. Het Apple Developer-account is betalend [Likely].
+
 ## Open
 
-- Hosting en regio (EU): beheerde MySQL of een eigen server.
-- Taal en framework van de backend (voorstel: Python, zelfde stack als vandaag).
+- Keuze van de hoster (EU) en van het Python-framework.
 - Garmin Starter-aanvraag: vraagt een publieke website en een privacyverklaring; de aanvraag doet de eigenaar zelf.
