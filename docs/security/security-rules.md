@@ -1,12 +1,12 @@
 # Beveiligingsregels: Ridebase
 
-Laatst bijgewerkt: 2026-12-14 · Aanleiding: start van de vaste set
+Laatst bijgewerkt: 2026-12-16 · Aanleiding: geheimen waterdicht afschermen
 
 Ridebase is een laag bovenop de server van mywhoosh-sync. Regels die de basisserver betreffen (bind, host-check, CSRF-header, maximale grootte), staan in `mywhoosh-sync/docs/security/security-rules.md`. Hier staan alleen de regels van de Ridebase-laag. Stand tegenover SOC 2: [soc2.md](soc2.md).
 
 | # | Regel | Waarom | Hoe testen |
 |---|---|---|---|
-| S1 | Geheimen (Garmin, MyWhoosh) staan alleen in `.env` of in de gegevensmap, nooit in de repo, in logs of in testdata | De repo is publiek | `.gitignore`; zoeken in de geschiedenis met `git log -p` op `PASSWORD`/`token` vóór elke push |
+| S1 | Geheimen (Garmin, MyWhoosh) staan alleen in `.env` of in de gegevensmap, nooit in de repo, in logs of in testdata | De repo is publiek | Drie lagen: `.gitignore` (ook `*.p8`, `*.pem`, `.env.*`), pre-commit-hook `.githooks/pre-commit` die gevoelige bestanden en ingevulde geheimen blokkeert, en gitleaks op GitHub bij elke push (`.github/workflows/secrets.yml`). Geschiedenis gescand op 2026-12-16: schoon |
 | S2 | De CSP van Ridebase is strenger dan die van de basisserver: `script-src 'self'`, lettertypes alleen lokaal | Geen inline scripts, dus geen XSS via ingevoegde markup | `/api/security` meldt `csp: true`; test in `tests/test_ridebase.py` |
 | S3 | De browser doet geen externe verzoeken: lettertypes (`@fontsource`) en 3D-modellen worden lokaal geserveerd | Geen lekken naar derden, ook geen IP-adres | Netwerktabblad bij een Playwright-run: alleen `127.0.0.1` |
 | S4 | Elke tekst uit Garmin of van de gebruiker die in SVG of HTML terechtkomt (`v-html` in `BikeStage.vue`), gaat eerst door `esc()` | `bikeArt.js` bouwt markup als string | Unittest met `<script>` en `"` in een fietsnaam (open, zie de dreigingskaart T4) |
