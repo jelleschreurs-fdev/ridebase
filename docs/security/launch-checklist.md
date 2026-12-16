@@ -1,6 +1,6 @@
 # Launch-checklist: Ridebase
 
-Laatst bijgewerkt: 2026-12-14 · Aanleiding: start van de vaste set
+Laatst bijgewerkt: 2026-12-16 · Aanleiding: backend-skelet (server/ 0.1.0)
 
 Twee soorten livegang: **release** (nieuwe lokale versie, zoals nu) en **online** (Ridebase als dienst voor anderen). Punten met "online" gelden alleen voor die tweede.
 
@@ -14,14 +14,16 @@ Twee soorten livegang: **release** (nieuwe lokale versie, zoals nu) en **online*
 
 ## Login
 - [x] Geen geheimen in de repo of de geschiedenis (gecontroleerd bij de eerste publieke push)
-- [ ] **[blokkerend, online]** Accounts via een beheerde provider, sessiecookies met `HttpOnly`/`Secure`/`SameSite`, rate limiting (login-rules.md)
-- [ ] **[blokkerend, online]** Gebruikers kunnen elkaars data niet zien; getest met twee accounts
+- [x] Accounts via Auth0, tokencontrole getest (server/ 0.1.0)
+- [ ] **[blokkerend, online]** Rate limiting op de API (hoster of reverse proxy)
+- [x] Gebruikers kunnen elkaars data niet zien; getest met twee accounts (server/ 0.1.0)
 
 ## Gegevens en AVG
 - [x] Gezondheidscaches versleuteld, bewaartermijn 730 dagen
 - [ ] FIT-archief en ledger versleuteld (T5)
 - [ ] **[blokkerend, online]** Privacyverklaring, verwerkingsregister, uitdrukkelijke toestemming voor art. 9-gegevens
-- [ ] **[blokkerend, online]** Export en "alles wissen" per gebruiker
+- [x] Export en "alles wissen" per gebruiker in de API (`/api/me/export`, `DELETE /api/me`)
+- [ ] **[blokkerend, online]** Export en wissen ook in de interface
 - [ ] Cookiebanner: n.v.t. zolang er alleen functionele cookies zijn
 
 ## Afhankelijkheden en audit
@@ -46,4 +48,5 @@ Twee soorten livegang: **release** (nieuwe lokale versie, zoals nu) en **online*
 
 ## Rollback
 - [x] Vorige versie terugzetten via git-tag en installatiepakket
-- [ ] **[online]** Rollback van de database getest
+- [x] Migraties met Alembic, upgrade en downgrade getest op SQLite
+- [ ] **[online]** Migraties en rollback getest op MySQL

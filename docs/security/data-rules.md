@@ -25,6 +25,14 @@ Alle gegevens staan op de eigen computer, in de gegevensmap (`M2G_HOME`, standaa
 - Verwijderen: de gebruiker kan de gegevensmap wissen; materiaal per item in de app. Een knop "alles wissen" ontbreekt (open, verplicht bij een online versie).
 - Bronnen: Garmin (lezen en uploaden), MyWhoosh (lezen). Elke bron levert alleen data van de eigen gebruiker. Strava-data mag volgens de Strava API-overeenkomst alleen aan die gebruiker zelf getoond worden; dat geldt ook voor een latere community-functie.
 
-## Bij een online versie
+## Online-modus (server/ 0.1.0)
+
+| Gegeven | Categorie | Doel | Bewaartermijn | Waar | Versleuteld |
+|---|---|---|---|---|---|
+| Auth0-id (`sub`) | Persoonsgegeven (pseudoniem) | Account koppelen | Tot het account gewist wordt | MySQL `users` | in rust bij de hoster (open) |
+| Fietsen (naam, type, km) | Persoonsgegeven (licht) | Materiaal | Tot de gebruiker ze of het account wist | MySQL `bikes` | idem |
+| Auditlog (tijd, intern id, actie, resultaat) | Technisch | Opvolging, misbruik | Nog te bepalen (open) | MySQL `audit_events` | idem |
+| E-mail, naam, profielfoto | Persoonsgegeven | – | Niet bewaard door Ridebase; alleen bij Auth0 | Auth0 (EU-regio) | bij Auth0 |
+
 
 AVG wordt de eerste verplichting: verwerkingsregister, rechtsgrond voor art. 9 (uitdrukkelijke toestemming), privacyverklaring, inzage, export en wissen per gebruiker, verwerkersovereenkomsten met hosting, hosting in de EU. Zie de launch-checklist.

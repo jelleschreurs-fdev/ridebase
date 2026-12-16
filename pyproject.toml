@@ -26,10 +26,14 @@ ridebase = ["static/app/*", "static/app/assets/*", "static/app/models/*"]
 
 [tool.ruff]
 line-length = 160
-extend-exclude = ["build", "web"]
+extend-exclude = ["build", "web", "server"]  # server/ heeft een eigen pyproject
 
 [tool.ruff.lint]
 # fouten en waarschijnlijke bugs; opmaak bewaken we niet
 select = ["E4", "E7", "E9", "F", "B"]
 # korte lambda's als lokale helpers zijn een bewuste stijlkeuze
 ignore = ["E731"]
+
+[tool.pytest.ini_options]
+# server/ heeft eigen afhankelijkheden en tests: cd server && pytest
+testpaths = ["tests"]

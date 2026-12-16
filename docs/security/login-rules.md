@@ -25,15 +25,16 @@ Ridebase heeft geen eigen login (ADR 0005 van mywhoosh-sync). Wie de poort op `1
 | Garmin uploaden | Onofficiële login (python-garminconnect), MFA ondersteund | Tokens in `garmin_tokens/` | aanwezig; tokens nog niet in de sleutelbos (open) |
 | MyWhoosh | Onofficiële app-API met e-mail en wachtwoord | `.env`; token in `mywhoosh_token.json` | aanwezig |
 
-## Bij een online versie (plan, nog niet gebouwd)
+## Online-modus (skelet in `server/`, 0.1.0)
 
-Gekozen in [ADR 0009](../adr/0009-online-modus-auth0-en-eigen-backend.md), bouw wacht op akkoord:
+Gekozen in [ADR 0009](../adr/0009-online-modus-auth0-en-eigen-backend.md):
 
 - **Inloggen en koppelen zijn twee stappen.** Een account maak je via Auth0 met Google, Apple of e-mail + magic link (alle drie vanaf de start). Backend in Python, database: beheerde MySQL in de EU. Garmin, Polar en andere bronnen koppel je daarna via OAuth.
 - **Geen wachtwoorden zelf bewaren.** De backend controleert alleen Auth0-tokens (handtekening via JWKS, `iss`, `aud`, `exp`). MFA: niet in de gratis versie van Auth0; verplicht voor beheerders via Google of een betaalplan.
-- **Isolatie:** elke query via één datalaag met verplichte `user_id`; test met twee accounts.
-- **Sessies:** cookie met `HttpOnly`, `Secure`, `SameSite=Lax`; ongeveer 30 dagen met rotatie; uitloggen trekt de sessie in op de server.
-- **Rate limiting** op inloggen en herstel; lockout via de provider.
+- **Isolatie:** elke query via `UserData` (`server/ridebase_server/repo.py`) met verplichte `user_id`; getest met twee accounts (`test_users_cannot_see_or_touch_each_others_data`). Vreemde data geeft 404, niet 403, zodat het bestaan ervan niet uitlekt.
+- **Tokencontrole:** alleen RS256 met de sleutel uit de JWKS van de tenant; `alg: none`, HS256, verkeerde issuer of audience en verlopen tokens worden geweigerd (getest) en gelogd.
+- **Sessies:** geen cookies op de eigen server. De frontend gebruikt de Auth0 SPA SDK: toegangstoken in het geheugen, refresh tokens met rotatie, uitloggen via Auth0. De API krijgt het token als `Authorization: Bearer`; daardoor is CSRF niet van toepassing, CORS staat alleen de ingestelde origins toe.
+- **Rate limiting** op inloggen en herstel via Auth0; op de API zelf nog **open** (bij de hoster of een reverse proxy).
 - **Rollen:** gebruiker, beheerder. Gebruikers zien alleen hun eigen data, tenzij ze iets expliciet delen.
 - **Publieke routes:** alleen de landingspagina, de privacyverklaring en de inlogflow.
 - **Bron-tokens** (Garmin, Polar) versleuteld per gebruiker, intrekbaar vanuit de app.

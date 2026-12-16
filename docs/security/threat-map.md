@@ -1,6 +1,6 @@
 # Dreigingskaart: Ridebase
 
-Laatst bijgewerkt: 2026-12-14 · Aanleiding: start van de vaste set
+Laatst bijgewerkt: 2026-12-16 · Aanleiding: backend-skelet (server/ 0.1.0)
 
 ## Overzicht
 
@@ -36,6 +36,17 @@ Gesorteerd op risico.
 | T9 | Ontkennen van wijzigingen (R) | Auditlog | laag | laag | Hashketen; zonder externe kopie van de laatste hash niet bestendig | aanwezig, deels |
 | T10 | Verlies van gegevens (D) | Gegevensmap | midden | midden | Back-up | **open** |
 
-## Bij een online versie
+## Online-modus (server/ 0.1.0)
 
-Nieuwe toegangspunten: internet, accounts, OAuth-callbacks, gedeelde community-data. Dan opnieuw opstellen, met als hoogste risico's: overname van accounts, lekken tussen gebruikers (de ene gebruiker ziet de data van een andere) en misbruik van bron-tokens.
+Nieuwe toegangspunten: de API op internet, Auth0, later OAuth-callbacks van Garmin en gedeelde community-data.
+
+| # | Dreiging (STRIDE) | Waar | Kans | Impact | Maatregel | Stand |
+|---|---|---|---|---|---|---|
+| O1 | Gebruiker leest of wijzigt data van een ander (I, E) | API | midden | hoog | `UserData` met verplichte `user_id`; 404 voor vreemde data; test met twee accounts | aanwezig |
+| O2 | Vervalst of verlopen token (S) | `auth.py` | laag | hoog | RS256 via JWKS, issuer, audience, exp; `none` en HS256 geweigerd; getest | aanwezig |
+| O3 | Overname van een account (S) | Auth0, mailbox | midden | hoog | Geen wachtwoorden; Google/Apple-MFA; magic link zo sterk als de mailbox | deels |
+| O4 | Overbelasting of brute force op de API (D) | API | midden | midden | Grootte-limiet 1 MB; rate limiting | aanwezig / **open** |
+| O5 | Lek van de database (I) | Beheerde MySQL | laag | hoog | Niet publiek bereikbaar, eigen gebruiker met minimale rechten, versleuteling in rust bij de hoster, alleen Auth0-id als identiteit | **open** (hoster nog te kiezen) |
+| O6 | Ontkennen of verbergen van acties (R) | Auditlog | laag | midden | Hashketen met `FOR UPDATE`; weigeringen gelogd | aanwezig |
+| O7 | Interne details in foutmeldingen (I) | API | laag | laag | Algemene 500-melding; geen `/docs` in productie | aanwezig |
+| O8 | Misbruik van bron-tokens (Garmin) (I) | Later | – | hoog | Versleuteld per gebruiker, intrekbaar | n.v.t. tot de koppeling er is |
