@@ -1,6 +1,7 @@
 // Vandaag: samenvattingen en aandachtspunten. Puur, zonder Vue of store.
 import { SELECTABLE, plural } from './format.js'
 import { gearType, fmtDay } from './gear.js'
+import { insight } from './insight.js'
 
 /** Grenzen voor de verhouding deze week / gemiddelde van 4 weken. */
 export const RATIO = { low: 0.8, high: 1.3, danger: 1.5 }
@@ -8,7 +9,8 @@ export const RATIO = { low: 0.8, high: 1.3, danger: 1.5 }
 export function formSummary (body) {
   const r = body?.ratio
   if (r == null) return { value: body?.acute ?? '–', text: 'Koppel de Personal API voor je belasting', short: 'niet gekoppeld', tone: '' }
-  const txt = r < RATIO.low ? 'lager dan je gewoonte' : r > RATIO.high ? 'hoger dan je gewoonte' : 'in balans met je gewoonte'
+  // de zin zegt meteen wat je ermee doet (lib/insight.js)
+  const txt = insight('load_ratio', { v: r }).kort.toLowerCase()
   return { value: body.acute, text: `Verhouding ${r.toFixed(2).replace('.', ',')}: ${txt}`,
     short: r < RATIO.low ? 'lager dan gewoonlijk' : r > RATIO.high ? 'hoger dan gewoonlijk' : 'in balans',
     tone: r > RATIO.danger ? 'bad' : r > RATIO.high || r < RATIO.low ? 'warn' : '' }
@@ -23,8 +25,16 @@ export function recoverySummary (body) {
     value: r.hrv ?? '–', unit: r.hrv != null ? 'ms HRV' : '', tone: low || high ? 'warn' : '',
     short: low ? 'HRV onder bereik' : high ? 'rusthartslag hoger' : 'in je bereik',
     text: [low ? 'HRV onder je bereik' : r.hrv != null ? 'HRV in je bereik' : null, high ? 'rusthartslag hoger' : null,
-      r.sleep_score != null ? `slaap ${r.sleep_score}` : null].filter(Boolean).join(' · '),
+      advice(r), r.sleep_score != null ? `slaap ${r.sleep_score}` : null].filter(Boolean).join(' · '),
   }
+}
+
+/** Wat je vandaag doet, uit de duiding van HRV en rusthartslag (de zwaarste telt). */
+function advice (r) {
+  const h = insight('hrv', { v: r.hrv, lo: r.hrv_low, hi: r.hrv_high, series: r.hrv_series })
+  const p = insight('rhr', { v: r.rhr, avg: r.rhr_avg, series: r.rhr_series })
+  const pick = [h, p].find(x => x?.tone === 'w') || (h?.tone === 'ok' ? h : null)
+  return pick?.kort ? pick.kort.charAt(0).toLowerCase() + pick.kort.slice(1) : null
 }
 
 /** Onderdelen die aandacht vragen, dringendste eerst. */

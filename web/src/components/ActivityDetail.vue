@@ -1,11 +1,14 @@
 <script setup>
 // Details onder de ritkaart, in dezelfde opbouw als Lichaam: links de gemiddelden van de sessie, dan het verloop
 // (waar het zwaar was en waar het vanzelf ging), rechts het materiaal met vervangadvies. Eerst het antwoord, daarna de cijfers.
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import { api, store, focusRows, focusRow, activityDetails } from '../store.js'
 import { detailTiles, detailList, splitBars, sessionGear, story, detailChart } from '../lib/detail.js'
 import DetailChart from './DetailChart.vue'
 import { isRun, plural } from '../lib/format.js'
+import { insight } from '../lib/insight.js'
+import ExplainPanel from './ExplainPanel.vue'
+import InfoBtn from './InfoBtn.vue'
 
 const r = computed(() => focusRow())
 const run = computed(() => r.value && isRun(r.value))
@@ -14,6 +17,25 @@ const many = computed(() => run.value ? 'loopsessies' : 'ritten')
 const T = computed(() => r.value ? detailTiles(r.value, focusRows()) : { tiles: [], n: 0, ok: false })
 const list = computed(() => r.value ? detailList(r.value, T.value.tiles.map(t => t.k)) : [])
 const hint = computed(() => T.value.hint)
+// duiding per tegel; één uitlegpaneel per kaart
+const shown = ref(null)
+const tiles = computed(() => T.value.tiles.map(t => ({ ...t, ins: insight(t.id, { s: t.s, v: Number(String(t.v).replace(',', '.')) }) })))
+const hintIns = computed(() => insight('efficiency', { text: hint.value }))
+const zonesIns = computed(() => store.focusZones ? insight('zones', { zones: store.focusZones }) : null)
+const openItem = computed(() => shown.value === 'efficiency' ? hintIns.value : shown.value === 'zones' ? zonesIns.value
+  : tiles.value.find(t => t.id === shown.value)?.ins || null)
+const tog = id => { shown.value = shown.value === id ? null : id }
+// de ⓘ bij de zones op de ritkaart opent de uitleg hier
+watch(shown, v => { store.explainOpen = v })
+watch(() => store.explainReq, async req => {
+  if (!req) return
+  store.explainReq = null
+  if (req === 'close') { shown.value = null; return }
+  shown.value = req
+  await nextTick()
+  document.getElementById('det-explain')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+})
+watch(() => r.value?.key ?? r.value?.id, () => { shown.value = null })
 
 function spark (vals) {
   const v = (vals || []).filter(x => x != null)
@@ -69,15 +91,19 @@ const dotOf = a => a === 'due' ? 'w due' : a === 'soon' ? 'w' : 'ok'
         <div class="card-head"><h2 id="det-h">Deze {{ what }}</h2>
           <span class="sub">{{ T.ok ? `gemiddeld, tegenover je vorige ${plural(T.n, what, many)}` : 'gemiddeld' }}</span></div>
         <div class="tiles">
-          <div v-for="t in T.tiles" :key="t.k" class="tile">
-            <div class="k">{{ t.k }}<span v-if="t.s" class="st"><span class="dot" :class="t.s[1]"></span>{{ t.s[0] }}</span></div>
+          <div v-for="t in tiles" :key="t.k" class="tile">
+            <div class="k">{{ t.k }}<span v-if="t.s" class="st"><span class="dot" :class="t.s[1]"></span>{{ t.s[0] }}</span>
+              <InfoBtn v-if="t.ins" :label="t.k" :open="shown === t.id" controls="det-explain" @toggle="tog(t.id)" /></div>
             <div class="v">{{ t.v }}<small>{{ t.u }}</small></div>
             <svg v-if="spark(t.sp)" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true">
               <path :d="spark(t.sp)" vector-effect="non-scaling-stroke" />
             </svg>
+            <p v-if="t.ins?.kort" class="duid"><span class="dot" :class="t.ins.tone"></span>{{ t.ins.kort }}</p>
           </div>
         </div>
-        <p v-if="hint" class="det-note">{{ hint }} De lijntjes tonen je vorige {{ many }} met ongeveer dezelfde afstand; hoger is beter.</p>
+        <ExplainPanel v-if="openItem" id="det-explain" :item="openItem" @close="shown = null" />
+        <p v-if="hint" class="det-note">{{ hint }}
+          <InfoBtn label="Afstand per hartslag" :open="shown === 'efficiency'" controls="det-explain" @toggle="tog('efficiency')" /> De lijntjes tonen je vorige {{ many }} met ongeveer dezelfde afstand; hoger is beter.</p>
         <p v-else-if="T.ok" class="det-note">De lijntjes tonen je vorige {{ many }} met ongeveer dezelfde afstand; hoger is beter.</p>
         <p v-else-if="!T.ok" class="det-note">Nog geen eerdere {{ many }} met ongeveer dezelfde afstand in deze periode. Vanaf twee zie je hier of je sneller of zuiniger werd; kies bovenaan een langere periode om verder terug te kijken.</p>
         <dl v-if="list.length" class="kv">

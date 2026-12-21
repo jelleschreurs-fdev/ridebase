@@ -1,7 +1,12 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { store } from '../store.js'
 import { fmtDur } from '../lib/format.js'
+import { insight } from '../lib/insight.js'
+import ExplainPanel from './ExplainPanel.vue'
+import InfoBtn from './InfoBtn.vue'
+
+const open = ref(null)
 
 const rec = computed(() => store.body?.recovery)
 function spark (vals, band) {
@@ -15,13 +20,14 @@ function spark (vals, band) {
 const tiles = computed(() => {
   const r = rec.value; if (!r) return []
   return [
-    { k: 'HRV vannacht', v: r.hrv, u: 'ms', s: r.hrv == null || !r.hrv_low ? null : r.hrv < r.hrv_low ? ['Onder je bereik', 'w'] : r.hrv > r.hrv_high ? ['Boven je bereik', 'b'] : ['In je bereik', 'ok'],
+    { id: 'hrv', ctx: { v: r.hrv, lo: r.hrv_low, hi: r.hrv_high, series: r.hrv_series }, k: 'HRV vannacht', v: r.hrv, u: 'ms', s: r.hrv == null || !r.hrv_low ? null : r.hrv < r.hrv_low ? ['Onder je bereik', 'w'] : r.hrv > r.hrv_high ? ['Boven je bereik', 'b'] : ['In je bereik', 'ok'],
       sp: spark(r.hrv_series, r.hrv_low ? [r.hrv_low, r.hrv_high] : null) },
-    { k: 'Rusthartslag', v: r.rhr, u: 'bpm', s: r.rhr == null || r.rhr_avg == null ? null : r.rhr >= r.rhr_avg + 3 ? ['Hoger dan normaal', 'w'] : ['Normaal', 'ok'], sp: spark(r.rhr_series) },
-    { k: 'Slaapscore', v: r.sleep_score, u: r.sleep_s ? fmtDur(r.sleep_s) : '', s: r.sleep_score == null ? null : r.sleep_score < 60 ? ['Matig', 'w'] : r.sleep_score < 80 ? ['Goed', 'ok'] : ['Uitstekend', 'ok'], sp: spark(r.sleep_score_series) },
-    { k: 'Body Battery', v: r.bb_max, u: 'max', s: r.bb_max == null ? null : r.bb_max < 50 ? ['Laag opgeladen', 'w'] : ['Opgeladen', 'ok'], sp: spark(r.bb_max_series) },
-  ]
+    { id: 'rhr', ctx: { v: r.rhr, avg: r.rhr_avg, series: r.rhr_series }, k: 'Rusthartslag', v: r.rhr, u: 'bpm', s: r.rhr == null || r.rhr_avg == null ? null : r.rhr >= r.rhr_avg + 3 ? ['Hoger dan normaal', 'w'] : ['Normaal', 'ok'], sp: spark(r.rhr_series) },
+    { id: 'sleep', ctx: { v: r.sleep_score, series: r.sleep_score_series }, k: 'Slaapscore', v: r.sleep_score, u: r.sleep_s ? fmtDur(r.sleep_s) : '', s: r.sleep_score == null ? null : r.sleep_score < 60 ? ['Matig', 'w'] : r.sleep_score < 80 ? ['Goed', 'ok'] : ['Uitstekend', 'ok'], sp: spark(r.sleep_score_series) },
+    { id: 'bb', ctx: { v: r.bb_max, series: r.bb_max_series }, k: 'Body Battery', v: r.bb_max, u: 'max', s: r.bb_max == null ? null : r.bb_max < 50 ? ['Laag opgeladen', 'w'] : ['Opgeladen', 'ok'], sp: spark(r.bb_max_series) },
+  ].map(t => ({ ...t, ins: insight(t.id, t.ctx) }))
 })
+const openItem = computed(() => tiles.value.find(t => t.id === open.value)?.ins || null)
 </script>
 
 <template>
@@ -31,13 +37,16 @@ const tiles = computed(() => {
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
     <div v-else class="tiles">
       <div v-for="t in tiles" :key="t.k" class="tile" :class="{ empty: t.v == null }">
-        <div class="k">{{ t.k }}<span v-if="t.s" class="st"><span class="dot" :class="t.s[1]"></span>{{ t.s[0] }}</span></div>
+        <div class="k">{{ t.k }}<span v-if="t.s" class="st"><span class="dot" :class="t.s[1]"></span>{{ t.s[0] }}</span>
+          <InfoBtn v-if="t.ins" :label="t.k" :open="open === t.id" controls="rec-explain" @toggle="open = open === t.id ? null : t.id" /></div>
         <div class="v">{{ t.v ?? '–' }}<small v-if="t.v != null && t.u">{{ t.u }}</small></div>
         <svg v-if="t.sp" :viewBox="`0 0 ${t.sp.W} ${t.sp.H}`" preserveAspectRatio="none" aria-hidden="true">
           <rect v-if="t.sp.band" x="0" :width="t.sp.W" :y="t.sp.band.y" :height="t.sp.band.h" />
           <path :d="t.sp.d" vector-effect="non-scaling-stroke" />
         </svg>
+        <p v-if="t.ins?.kort" class="duid"><span class="dot" :class="t.ins.tone"></span>{{ t.ins.kort }}</p>
       </div>
     </div>
+    <ExplainPanel v-if="openItem" id="rec-explain" :item="openItem" @close="open = null" />
   </section>
 </template>

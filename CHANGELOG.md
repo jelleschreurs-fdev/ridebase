@@ -2,6 +2,17 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.36 (2026-12-21)
+
+### Toegevoegd
+- Duiding bij de cijfers (`lib/insight.js`): onder een cijfer staat in één zin wat je ermee doet, als dat iets toevoegt; de ⓘ opent wat het betekent, wat je kan doen, wat het is en waar je op let.
+  - Herstel: HRV, rusthartslag, slaapscore en Body Battery, tegenover je eigen normaal (het bereik van Garmin, anders je eigen gemiddelde vanaf 7 nachten), met dagen op rij.
+  - Belasting: de laatste 7 dagen en de verhouding met je gewone week (vier banden: lichter, geleidelijk, snel, te snel).
+  - Rit en loop: snelheid of tempo, hartslag, trap- of pasfrequentie, paslengte, vermogen, hoogtemeters, afstand per hartslag en de tijd per hartslagzone. De uitleg bij de zones opent onder de ritkaart in 'Deze rit'.
+  - Materiaal: slijtage in de onderdeeltips.
+  - Vandaag: de samenvatting van herstel en belasting zegt meteen wat je vandaag doet.
+- Overal de vermelding dat het trainingsadvies is, geen medisch advies.
+
 ## 0.2.35 (2026-12-21)
 
 ### Toegevoegd

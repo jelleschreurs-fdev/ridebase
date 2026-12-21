@@ -145,18 +145,18 @@ export function detailTiles (r, rows) {
     if (ok && m.run) { const d = pace - paceOf(avg(o => o.speed)); s = Math.abs(d) < 3 ? ['Zoals gewoonlijk', 'b'] : [`${Math.round(Math.abs(d))} s ${d < 0 ? 'sneller' : 'trager'}`, d < 0 ? 'ok' : 'w'] }
     if (ok && !m.run) { const d = (m.speed - avg(o => o.speed)) * 3.6; s = Math.abs(d) < .3 ? ['Zoals gewoonlijk', 'b'] : [`${nl(Math.abs(d))} km/u ${d > 0 ? 'sneller' : 'trager'}`, d > 0 ? 'ok' : 'w'] }
     tiles.push(m.run
-      ? { k: 'Tempo', v: fmtPace(pace).replace(' /km', ''), u: '/km gem.', s, sp: series(o => -paceOf(o.speed)) }
-      : { k: 'Snelheid', v: nl(m.speed * 3.6), u: 'km/u gem.', s, sp: series(o => o.speed) })
+      ? { id: 'pace', k: 'Tempo', v: fmtPace(pace).replace(' /km', ''), u: '/km gem.', s, sp: series(o => -paceOf(o.speed)) }
+      : { id: 'speed', k: 'Snelheid', v: nl(m.speed * 3.6), u: 'km/u gem.', s, sp: series(o => o.speed) })
   }
   if (m.hr) {
     let s = null
     if (ok) { const d = m.hr - avg(o => o.hr); s = Math.abs(d) < 2 ? ['Zoals gewoonlijk', 'b'] : [`${Math.round(Math.abs(d))} ${d < 0 ? 'lager' : 'hoger'}`, d < 0 ? 'ok' : 'w'] }
-    tiles.push({ k: 'Hartslag', v: Math.round(m.hr), u: 'bpm gem.', s, sp: series(o => (o.hr ? -o.hr : null)) })
+    tiles.push({ id: 'hr', k: 'Hartslag', v: Math.round(m.hr), u: 'bpm gem.', s, sp: series(o => (o.hr ? -o.hr : null)) })
   }
-  if (m.cadence) tiles.push({ k: m.run ? 'Pasfrequentie' : 'Trapfrequentie', v: Math.round(m.cadence), u: m.run ? 'stappen/min gem.' : 'omw./min gem.', s: null, sp: null })
-  if (m.run && m.stride) tiles.push({ k: 'Paslengte', v: nl(m.stride, 2), u: 'm gem.', s: null, sp: null })
-  else if (!m.run && m.power) tiles.push({ k: 'Vermogen', v: Math.round(m.power), u: 'W gem.', s: null, sp: null })
-  if (tiles.length < 4 && m.elev) tiles.push({ k: 'Hoogtemeters', v: Math.round(m.elev), u: 'm', s: null, sp: null })
+  if (m.cadence) tiles.push({ id: m.run ? 'cad_run' : 'cad_bike', k: m.run ? 'Pasfrequentie' : 'Trapfrequentie', v: Math.round(m.cadence), u: m.run ? 'stappen/min gem.' : 'omw./min gem.', s: null, sp: null })
+  if (m.run && m.stride) tiles.push({ id: 'stride', k: 'Paslengte', v: nl(m.stride, 2), u: 'm gem.', s: null, sp: null })
+  else if (!m.run && m.power) tiles.push({ id: 'power', k: 'Vermogen', v: Math.round(m.power), u: 'W gem.', s: null, sp: null })
+  if (tiles.length < 4 && m.elev) tiles.push({ id: 'elev', k: 'Hoogtemeters', v: Math.round(m.elev), u: 'm', s: null, sp: null })
   // efficiëntie (afstand per hartslag) als zin onder de tegels, alleen als er een vergelijking is
   let hint = null
   if (ok && eff(m) && avg(eff)) {

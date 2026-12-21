@@ -21,7 +21,11 @@ describe('herstel', () => {
     expect(recoverySummary({ recovery: { hrv: 47, hrv_low: 52, hrv_high: 66, rhr: 49, rhr_avg: 49 } }).tone).toBe('warn')
     expect(recoverySummary({ recovery: { hrv: 58, hrv_low: 52, hrv_high: 66, rhr: 53, rhr_avg: 49 } }).tone).toBe('warn')
     expect(recoverySummary({ recovery: { hrv: 58, hrv_low: 52, hrv_high: 66, rhr: 50, rhr_avg: 49, sleep_score: 80 } }))
-      .toMatchObject({ tone: '', text: 'HRV in je bereik · slaap 80' })
+      .toMatchObject({ tone: '', text: 'HRV in je bereik · train zoals gepland · slaap 80' })
+  })
+  it('zegt wat je vandaag doet', () => {
+    expect(recoverySummary({ recovery: { hrv: 47, hrv_low: 52, hrv_high: 66, rhr: 49, rhr_avg: 49 } }).text).toMatch(/vandaag rustiger of korter/)
+    expect(recoverySummary({ recovery: { hrv: 58, hrv_low: 52, hrv_high: 66, rhr: 55, rhr_avg: 49 } }).text).toMatch(/duidelijk hoger: rustig aan/)
   })
 })
 

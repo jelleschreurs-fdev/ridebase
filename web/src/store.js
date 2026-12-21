@@ -17,6 +17,7 @@ export const store = reactive({
   from: iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 27, 12)),   // laatste 4 weken, zoals de belasting
   to: iso(today),
   plan: null, body: null, gear: null,
+  focusZones: null, explainReq: null, explainOpen: null,   // uitleg bij de zones: ritkaart -> kaart "Deze rit"
   loading: false, gearLoading: false,
   selected: new Set(), open: new Set(), fresh: new Set(),
   mwStuck: false,   // MyWhoosh bleef in gebruik ook toen je zelf op ophalen tikte

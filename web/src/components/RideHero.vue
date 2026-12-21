@@ -73,6 +73,8 @@ const showState = computed(() => !narrow.value || (!props.compact && (SELECTABLE
 const tag = computed(() => stateTag(r.value, store.selected.has(r.value.key)))
 const zones = computed(() => zoneShares(r.value, st.value, store.body?.zones?.floors))
 const strip = computed(() => stripBars(st.value))
+// de zones ook voor de uitleg in 'Deze rit'
+watch(zones, z => { store.focusZones = z || null }, { immediate: true })
 
 const step = d => { const n = rows.value[idx.value + d]; if (n) setFocus(n.key) }
 const by = computed(() => bikeSource(r.value, store.gear))
