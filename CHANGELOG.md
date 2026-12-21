@@ -2,6 +2,16 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.38 (2026-12-21)
+
+### Gewijzigd
+- De ⓘ bij een cijfer opent nu een venster met dat cijfer van dichtbij: de waarde, wat je ermee doet, een grote grafiek en daaronder wat het nu betekent en wat je kan doen. 'Wat is het' en 'Waar let je op' klap je open als je ze wil lezen. Op gsm schuift het venster van onderen op.
+  - Herstel: verloop van 14 nachten met je normaal als vlak (HRV) of lijnen (rusthartslag, slaap, Body Battery).
+  - Belasting: belasting per dag over 4 weken, deze week in blauw.
+  - Rit en loop: snelheid, tempo of hartslag over je vorige sessies met ongeveer dezelfde afstand.
+  - Hartslagzones als balken per zone; slijtage als voortgangsbalk.
+- Het vaste uitlegpaneel onder de tegels is weg.
+
 ## 0.2.37 (2026-12-21)
 
 ### Gewijzigd

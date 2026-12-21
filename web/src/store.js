@@ -17,7 +17,7 @@ export const store = reactive({
   from: iso(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 27, 12)),   // laatste 4 weken, zoals de belasting
   to: iso(today),
   plan: null, body: null, gear: null,
-  focusZones: null, explainReq: null, explainOpen: null,   // uitleg bij de zones: ritkaart -> kaart "Deze rit"
+  metric: null,   // open uitleg van één cijfer: { item, value, unit, chart } (MetricDialog)
   loading: false, gearLoading: false,
   selected: new Set(), open: new Set(), fresh: new Set(),
   mwStuck: false,   // MyWhoosh bleef in gebruik ook toen je zelf op ophalen tikte
@@ -229,3 +229,15 @@ export async function pollEvents () {
   }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { unseen = 0; document.title = BASE_TITLE; pollEvents(); retryWhenBack() } })
+
+/** Opent de uitleg van één cijfer met zijn grote grafiek (components/MetricDialog.vue). */
+export function openMetric (item, extra = {}) {
+  if (item) store.metric = { item, ...extra }
+}
+
+/** Datumlabels voor n dagen die eindigen op `to` (ISO-datum), bv. '8 dec'. */
+export function dayLabels (n, to) {
+  const end = to ? new Date(to + 'T12:00:00') : new Date()
+  return Array.from({ length: n }, (_, i) => new Date(end.getTime() - (n - 1 - i) * 864e5)
+    .toLocaleDateString('nl-BE', { day: 'numeric', month: 'short' }))
+}

@@ -1,12 +1,10 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { store } from '../store.js'
+import { computed } from 'vue'
+import { store, openMetric, dayLabels } from '../store.js'
 import { fmtDur } from '../lib/format.js'
 import { insight } from '../lib/insight.js'
-import ExplainPanel from './ExplainPanel.vue'
 import InfoBtn from './InfoBtn.vue'
 
-const open = ref(null)
 
 const rec = computed(() => store.body?.recovery)
 function spark (vals, band) {
@@ -27,7 +25,16 @@ const tiles = computed(() => {
     { id: 'bb', ctx: { v: r.bb_max, series: r.bb_max_series }, k: 'Body Battery', v: r.bb_max, u: 'max', s: r.bb_max == null ? null : r.bb_max < 50 ? ['Laag opgeladen', 'w'] : ['Opgeladen', 'ok'], sp: spark(r.bb_max_series) },
   ].map(t => ({ ...t, ins: insight(t.id, t.ctx) }))
 })
-const openItem = computed(() => tiles.value.find(t => t.id === open.value)?.ins || null)
+// grote grafiek per cijfer: 14 dagen, met je normaal als vlak of lijn
+function show (t) {
+  const r = rec.value, ser = { hrv: r.hrv_series, rhr: r.rhr_series, sleep: r.sleep_score_series, bb: r.bb_max_series }[t.id] || []
+  const band = t.id === 'hrv' && r.hrv_low ? [r.hrv_low, r.hrv_high] : null
+  const refs = t.id === 'rhr' && r.rhr_avg != null ? [{ v: r.rhr_avg, label: `gem. ${Math.round(r.rhr_avg)}` }, { v: r.rhr_avg + 5, label: '+5' }]
+    : t.id === 'sleep' ? [{ v: 80, label: '80' }, { v: 60, label: '60' }] : t.id === 'bb' ? [{ v: 50, label: '50' }] : []
+  const cap = { hrv: 'Laatste 14 nachten. Het groene vlak is jouw normaal.', rhr: 'Laatste 14 nachten. De lijnen tonen je gemiddelde en 5 slagen erboven.',
+    sleep: 'Laatste 14 nachten. Boven 80 uitstekend, onder 60 matig.', bb: 'Hoogste stand per dag, laatste 14 dagen. Onder 50 is weinig opgeladen.' }[t.id]
+  openMetric(t.ins, { value: t.v, unit: t.u, chart: ser.length > 1 ? { kind: 'line', values: ser, labels: dayLabels(ser.length, store.body?.to), band, refs, caption: cap, aria: `${t.k}, laatste 14 dagen` } : null })
+}
 </script>
 
 <template>
@@ -38,7 +45,7 @@ const openItem = computed(() => tiles.value.find(t => t.id === open.value)?.ins 
     <div v-else class="tiles">
       <div v-for="t in tiles" :key="t.k" class="tile" :class="{ empty: t.v == null }">
         <div class="k">{{ t.k }}<span v-if="t.s" class="st"><span class="dot" :class="t.s[1]"></span>{{ t.s[0] }}</span>
-          <InfoBtn v-if="t.ins" :label="t.k" :open="open === t.id" controls="rec-explain" @toggle="open = open === t.id ? null : t.id" /></div>
+          <InfoBtn v-if="t.ins" :label="t.k" @toggle="show(t)" /></div>
         <div class="v">{{ t.v ?? '–' }}<small v-if="t.v != null && t.u">{{ t.u }}</small></div>
         <svg v-if="t.sp" :viewBox="`0 0 ${t.sp.W} ${t.sp.H}`" preserveAspectRatio="none" aria-hidden="true">
           <rect v-if="t.sp.band" x="0" :width="t.sp.W" :y="t.sp.band.y" :height="t.sp.band.h" />
@@ -47,7 +54,6 @@ const openItem = computed(() => tiles.value.find(t => t.id === open.value)?.ins 
         <p v-if="t.ins?.kort" class="duid"><span class="dot" :class="t.ins.tone"></span>{{ t.ins.kort }}</p>
       </div>
     </div>
-    <ExplainPanel v-if="openItem" id="rec-explain" :item="openItem" @close="open = null" />
     <div v-if="rec && $slots.foot" class="card-sec"><slot name="foot" /></div>
   </section>
 </template>

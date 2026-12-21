@@ -1,15 +1,19 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { store } from '../store.js'
+import { store, openMetric } from '../store.js'
 import { narrow } from '../composables/narrow.js'
 import MoreToggle from './MoreToggle.vue'
 import { insight } from '../lib/insight.js'
-import ExplainPanel from './ExplainPanel.vue'
 import InfoBtn from './InfoBtn.vue'
-const shown = ref(null)
 const ins = computed(() => b.value ? { load_acute: insight('load_acute', { v: b.value.acute }), load_ratio: insight('load_ratio', { v: b.value.ratio }) } : {})
-const openItem = computed(() => shown.value ? ins.value[shown.value] : null)
-const tog = id => { shown.value = shown.value === id ? null : id }
+function show (id) {
+  const x = b.value, ratio = id === 'load_ratio'
+  openMetric(ins.value[id], {
+    value: ratio ? fmtR(x.ratio) : x.acute, unit: ratio ? '' : 'laatste 7 dagen',
+    chart: { kind: 'bars', values: x.series.map(d => d.load + d.missing), labels: x.series.map(d => day(d.date)), hot: x.series.length - 7,
+      caption: ratio ? 'Belasting per dag over 4 weken. Blauw is deze week, die Ridebase vergelijkt met het gemiddelde van de 4 weken.' : 'Belasting per dag over 4 weken; blauw is deze week. Ontbrekende ritten zijn meegeteld als schatting.', aria: 'Belasting per dag, 28 dagen' },
+  })
+}
 // gsm: eerst het getal en de verhouding; het verloop en alle opmerkingen op vraag
 const open = ref(false)
 const full = computed(() => !narrow.value || open.value)
@@ -32,7 +36,7 @@ const day = d => new Date(d).toLocaleDateString('nl-BE', { day: 'numeric', month
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
     <div v-else class="load-body">
       <div class="big"><span class="n">{{ b.acute }}</span><span class="u">in Garmin, laatste 7 dagen</span>
-        <InfoBtn v-if="ins.load_acute" label="Belasting laatste 7 dagen" :open="shown === 'load_acute'" controls="load-explain" @toggle="tog('load_acute')" />
+        <InfoBtn v-if="ins.load_acute" label="Belasting laatste 7 dagen" @toggle="show('load_acute')" />
         <span v-if="extra > 0" class="plus" title="Geschat op basis van je eigen ritten in Garmin">+{{ extra }} na uploaden</span></div>
       <template v-if="full">
       <div class="bars" role="img" aria-label="Belasting per dag over 28 dagen">
@@ -48,14 +52,13 @@ const day = d => new Date(d).toLocaleDateString('nl-BE', { day: 'numeric', month
       </template>
       <div v-if="b.ratio != null" class="gauge load-sec">
         <div class="gauge-top"><span>Deze week tegenover het gemiddelde van 4 weken
-          <InfoBtn v-if="ins.load_ratio" label="Verhouding van je belasting" :open="shown === 'load_ratio'" controls="load-explain" @toggle="tog('load_ratio')" /></span><b>{{ fmtR(b.ratio) }}<span v-if="moved" style="color:var(--add)"> wordt {{ fmtR(b.ratio_full) }}</span></b></div>
+          <InfoBtn v-if="ins.load_ratio" label="Verhouding van je belasting" @toggle="show('load_ratio')" /></span><b>{{ fmtR(b.ratio) }}<span v-if="moved" style="color:var(--add)"> wordt {{ fmtR(b.ratio_full) }}</span></b></div>
         <div class="track"><span class="band" :style="{ left: scale(0.8) + '%', right: (100 - scale(1.3)) + '%' }"></span>
           <span class="m now" :style="{ left: scale(b.ratio) + '%' }" title="Nu in Garmin"></span>
           <span v-if="moved" class="m full" :style="{ left: scale(b.ratio_full) + '%' }" title="Na uploaden"></span></div>
         <div class="track-axis"><span :style="{ left: scale(0.8) + '%' }">0,8</span><span :style="{ left: scale(1.3) + '%' }">1,3</span></div>
         <p v-if="ins.load_ratio?.kort" class="duid"><span class="dot" :class="ins.load_ratio.tone"></span>{{ ins.load_ratio.kort }}</p>
       </div>
-      <ExplainPanel v-if="openItem" id="load-explain" :item="openItem" @close="shown = null" />
       <ul v-if="b.notes.length" class="notes load-sec"><li v-for="n in notes" :key="n.text"><span class="dot" :class="n.level === 'warn' ? 'w' : 'b'"></span><span>{{ n.text }}</span></li></ul>
       <MoreToggle v-if="narrow" :open="open" more="Verloop van 4 weken" less="Minder tonen" @toggle="open = !open" />
     </div>

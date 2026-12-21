@@ -137,6 +137,9 @@ export function detailTiles (r, rows) {
   const old = sims.map(([, o]) => o).reverse()
   const avg = f => { const v = old.map(f).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null }
   const series = f => (ok ? [...old.map(f), f(m)] : null)
+  // voor de grote grafiek in de uitleg: echte waarden en datums van de vorige sessies plus deze
+  const dates = ok ? [...old.map(o => o.start), m.start] : null
+  const hist = f => (ok ? { values: [...old.map(f), f(m)], dates } : null)
   const eff = o => (o.speed && o.hr ? o.speed * 60 / o.hr : null)
   const tiles = []
   if (m.speed) {
@@ -145,13 +148,13 @@ export function detailTiles (r, rows) {
     if (ok && m.run) { const d = pace - paceOf(avg(o => o.speed)); s = Math.abs(d) < 3 ? ['Zoals gewoonlijk', 'b'] : [`${Math.round(Math.abs(d))} s ${d < 0 ? 'sneller' : 'trager'}`, d < 0 ? 'ok' : 'w'] }
     if (ok && !m.run) { const d = (m.speed - avg(o => o.speed)) * 3.6; s = Math.abs(d) < .3 ? ['Zoals gewoonlijk', 'b'] : [`${nl(Math.abs(d))} km/u ${d > 0 ? 'sneller' : 'trager'}`, d > 0 ? 'ok' : 'w'] }
     tiles.push(m.run
-      ? { id: 'pace', k: 'Tempo', v: fmtPace(pace).replace(' /km', ''), u: '/km gem.', s, sp: series(o => -paceOf(o.speed)) }
-      : { id: 'speed', k: 'Snelheid', v: nl(m.speed * 3.6), u: 'km/u gem.', s, sp: series(o => o.speed) })
+      ? { id: 'pace', k: 'Tempo', v: fmtPace(pace).replace(' /km', ''), u: '/km gem.', s, sp: series(o => -paceOf(o.speed)), hist: hist(o => paceOf(o.speed)) }
+      : { id: 'speed', k: 'Snelheid', v: nl(m.speed * 3.6), u: 'km/u gem.', s, sp: series(o => o.speed), hist: hist(o => o.speed * 3.6) })
   }
   if (m.hr) {
     let s = null
     if (ok) { const d = m.hr - avg(o => o.hr); s = Math.abs(d) < 2 ? ['Zoals gewoonlijk', 'b'] : [`${Math.round(Math.abs(d))} ${d < 0 ? 'lager' : 'hoger'}`, d < 0 ? 'ok' : 'w'] }
-    tiles.push({ id: 'hr', k: 'Hartslag', v: Math.round(m.hr), u: 'bpm gem.', s, sp: series(o => (o.hr ? -o.hr : null)) })
+    tiles.push({ id: 'hr', k: 'Hartslag', v: Math.round(m.hr), u: 'bpm gem.', s, sp: series(o => (o.hr ? -o.hr : null)), hist: hist(o => o.hr || null) })
   }
   if (m.cadence) tiles.push({ id: m.run ? 'cad_run' : 'cad_bike', k: m.run ? 'Pasfrequentie' : 'Trapfrequentie', v: Math.round(m.cadence), u: m.run ? 'stappen/min gem.' : 'omw./min gem.', s: null, sp: null })
   if (m.run && m.stride) tiles.push({ id: 'stride', k: 'Paslengte', v: nl(m.stride, 2), u: 'm gem.', s: null, sp: null })
