@@ -1,9 +1,12 @@
 <script setup>
-import { computed } from 'vue'
-import { store, openMetric, dayLabels } from '../store.js'
+import { computed, ref } from 'vue'
+import { store, dayLabels } from '../store.js'
 import { fmtDur } from '../lib/format.js'
 import { insight } from '../lib/insight.js'
 import InfoBtn from './InfoBtn.vue'
+import MetricFocus from './MetricFocus.vue'
+
+const focus = ref(null)
 
 
 const rec = computed(() => store.body?.recovery)
@@ -26,15 +29,18 @@ const tiles = computed(() => {
   ].map(t => ({ ...t, ins: insight(t.id, t.ctx) }))
 })
 // grote grafiek per cijfer: 14 dagen, met je normaal als vlak of lijn
-function show (t) {
+function metricOf (t) {
   const r = rec.value, ser = { hrv: r.hrv_series, rhr: r.rhr_series, sleep: r.sleep_score_series, bb: r.bb_max_series }[t.id] || []
   const band = t.id === 'hrv' && r.hrv_low ? [r.hrv_low, r.hrv_high] : null
   const refs = t.id === 'rhr' && r.rhr_avg != null ? [{ v: r.rhr_avg, label: `gem. ${Math.round(r.rhr_avg)}` }, { v: r.rhr_avg + 5, label: '+5' }]
     : t.id === 'sleep' ? [{ v: 80, label: '80' }, { v: 60, label: '60' }] : t.id === 'bb' ? [{ v: 50, label: '50' }] : []
   const cap = { hrv: 'Laatste 14 nachten. Het groene vlak is jouw normaal.', rhr: 'Laatste 14 nachten. De lijnen tonen je gemiddelde en 5 slagen erboven.',
     sleep: 'Laatste 14 nachten. Boven 80 uitstekend, onder 60 matig.', bb: 'Hoogste stand per dag, laatste 14 dagen. Onder 50 is weinig opgeladen.' }[t.id]
-  openMetric(t.ins, { value: t.v, unit: t.u, chart: ser.length > 1 ? { kind: 'line', values: ser, labels: dayLabels(ser.length, store.body?.to), band, refs, caption: cap, aria: `${t.k}, laatste 14 dagen` } : null })
+  return { item: t.ins, value: t.v, unit: t.u, chart: ser.length > 1 ? { kind: 'line', values: ser, labels: dayLabels(ser.length, store.body?.to), band, refs, caption: cap, aria: `${t.k}, laatste 14 dagen` } : null }
 }
+const big = computed(() => { const t = tiles.value.find(x => x.id === focus.value); return t?.ins ? metricOf(t) : null })
+const rest = computed(() => big.value ? tiles.value.filter(x => x.id !== focus.value) : tiles.value)
+const tog = id => { focus.value = focus.value === id ? null : id }
 </script>
 
 <template>
@@ -42,10 +48,11 @@ function show (t) {
     <div class="card-head"><h2 id="rec-h">Herstel</h2><span class="sub">laatste 14 dagen</span></div>
     <div v-if="!rec" class="body-empty">HRV, rusthartslag, slaap en Body Battery komen uit de Garmin Personal API.
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
-    <div v-else class="tiles">
-      <div v-for="t in tiles" :key="t.k" class="tile" :class="{ empty: t.v == null }">
+    <MetricFocus v-if="rec && big" :key="focus" :m="big" @close="focus = null" />
+    <div v-if="rec" class="tiles" :class="{ rest: big }" :style="big ? { '--cols': rest.length } : null">
+      <div v-for="t in rest" :key="t.k" class="tile" :class="{ empty: t.v == null }">
         <div class="k">{{ t.k }}<span v-if="t.s" class="st"><span class="dot" :class="t.s[1]"></span>{{ t.s[0] }}</span>
-          <InfoBtn v-if="t.ins" :label="t.k" @toggle="show(t)" /></div>
+          <InfoBtn v-if="t.ins" :label="t.k" :open="focus === t.id" @toggle="tog(t.id)" /></div>
         <div class="v">{{ t.v ?? '–' }}<small v-if="t.v != null && t.u">{{ t.u }}</small></div>
         <svg v-if="t.sp" :viewBox="`0 0 ${t.sp.W} ${t.sp.H}`" preserveAspectRatio="none" aria-hidden="true">
           <rect v-if="t.sp.band" x="0" :width="t.sp.W" :y="t.sp.band.y" :height="t.sp.band.h" />

@@ -1,13 +1,13 @@
 <script setup>
 // Tijd per hartslagzone als bolletjes: 28 per zone, de zware zones in oranje.
 import { computed } from 'vue'
-import { openMetric } from '../store.js'
+import { store } from '../store.js'
 import { insight } from '../lib/insight.js'
 import InfoBtn from './InfoBtn.vue'
 const props = defineProps({ zones: { type: Array, required: true } })
 const ins = computed(() => insight('zones', { zones: props.zones }))
-const show = () => openMetric(ins.value, { chart: { kind: 'zones', caption: 'Zone 1–2 rustig, zone 3 stevig, zone 4–5 zwaar.',
-  items: props.zones.map(z => ({ label: `Zone ${z.i + 1}`, pct: z.pct, hot: z.i >= 3 })) } })
+// de ritkaart heeft een vaste hoogte: de uitleg opent groot in 'Deze rit' eronder
+const show = () => { store.zonesFocus = [...props.zones] }
 </script>
 
 <template>

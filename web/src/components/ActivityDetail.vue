@@ -2,12 +2,13 @@
 // Details onder de ritkaart, in dezelfde opbouw als Lichaam: links de gemiddelden van de sessie, dan het verloop
 // (waar het zwaar was en waar het vanzelf ging), rechts het materiaal met vervangadvies. Eerst het antwoord, daarna de cijfers.
 import { ref, computed, watch } from 'vue'
-import { api, store, focusRows, focusRow, activityDetails, openMetric } from '../store.js'
+import { api, store, focusRows, focusRow, activityDetails } from '../store.js'
 import { detailTiles, detailList, splitBars, sessionGear, story, detailChart } from '../lib/detail.js'
 import DetailChart from './DetailChart.vue'
 import { isRun, plural } from '../lib/format.js'
 import { insight } from '../lib/insight.js'
 import InfoBtn from './InfoBtn.vue'
+import MetricFocus from './MetricFocus.vue'
 
 const r = computed(() => focusRow())
 const run = computed(() => r.value && isRun(r.value))
@@ -21,12 +22,26 @@ const tiles = computed(() => T.value.tiles.map(t => ({ ...t, ins: insight(t.id, 
 const hintIns = computed(() => insight('efficiency', { text: hint.value }))
 const mmss = v => `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}`
 const dlabel = d => new Date(d).toLocaleDateString('nl-BE', { day: 'numeric', month: 'short' })
-function show (t) {
+function metricOf (t) {
   const h = t.hist
-  openMetric(t.ins, { value: t.v, unit: t.u, chart: h ? { kind: 'line', values: h.values, labels: h.dates.map(dlabel), fmt: t.id === 'pace' ? mmss : (v => Math.round(t.id === 'speed' ? v * 10 : v) / (t.id === 'speed' ? 10 : 1)),
-    caption: `Je vorige ${many.value} met ongeveer dezelfde afstand, de laatste is deze.${t.id === 'pace' ? ' Lager is sneller.' : ''}`, aria: `${t.k} over je vorige ${many.value}` } : null })
+  return { item: t.ins, value: t.v, unit: t.u, chart: h ? { kind: 'line', values: h.values, labels: h.dates.map(dlabel), fmt: t.id === 'pace' ? mmss : (v => Math.round(t.id === 'speed' ? v * 10 : v) / (t.id === 'speed' ? 10 : 1)),
+    caption: `Je vorige ${many.value} met ongeveer dezelfde afstand, de laatste is deze.${t.id === 'pace' ? ' Lager is sneller.' : ''}`, aria: `${t.k} over je vorige ${many.value}` } : null }
 }
-const showHint = () => openMetric(hintIns.value, {})
+// één cijfer groot bovenaan de kaart; de andere tegels eronder naast elkaar
+const focus = ref(null), focusZones = ref(null)
+const tog = id => { focus.value = focus.value === id ? null : id }
+const big = computed(() => {
+  if (focus.value === 'efficiency') return hintIns.value ? { item: hintIns.value } : null
+  if (focus.value === 'zones') {
+    const z = focusZones.value, i = z && insight('zones', { zones: z })
+    return i ? { item: i, chart: { kind: 'zones', caption: 'Zone 1–2 rustig, zone 3 stevig, zone 4–5 zwaar.', items: z.map(x => ({ label: `Zone ${x.i + 1}`, pct: x.pct, hot: x.i >= 3 })) } } : null
+  }
+  const t = tiles.value.find(x => x.id === focus.value); return t?.ins ? metricOf(t) : null
+})
+const rest = computed(() => tiles.value.filter(x => x.id !== focus.value))
+watch(() => r.value?.key, () => { focus.value = null })
+// de ⓘ bij de zones op de ritkaart (vaste hoogte) maakt de uitleg hier groot
+watch(() => store.zonesFocus, z => { if (!z) return; focusZones.value = z; focus.value = 'zones'; store.zonesFocus = null })
 
 function spark (vals) {
   const v = (vals || []).filter(x => x != null)
@@ -81,10 +96,11 @@ const dotOf = a => a === 'due' ? 'w due' : a === 'soon' ? 'w' : 'ok'
       <section v-if="T.tiles.length" class="card" aria-labelledby="det-h">
         <div class="card-head"><h2 id="det-h">Deze {{ what }}</h2>
           <span class="sub">{{ T.ok ? `gemiddeld, tegenover je vorige ${plural(T.n, what, many)}` : 'gemiddeld' }}</span></div>
-        <div class="tiles">
-          <div v-for="t in tiles" :key="t.k" class="tile">
+        <MetricFocus v-if="big" :key="focus" :m="big" @close="focus = null" />
+        <div class="tiles" :class="{ rest: big }" :style="big ? { '--cols': Math.max(rest.length, 1) } : null">
+          <div v-for="t in rest" :key="t.k" class="tile">
             <div class="k">{{ t.k }}<span v-if="t.s" class="st"><span class="dot" :class="t.s[1]"></span>{{ t.s[0] }}</span>
-              <InfoBtn v-if="t.ins" :label="t.k" @toggle="show(t)" /></div>
+              <InfoBtn v-if="t.ins" :label="t.k" :open="focus === t.id" @toggle="tog(t.id)" /></div>
             <div class="v">{{ t.v }}<small>{{ t.u }}</small></div>
             <svg v-if="spark(t.sp)" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true">
               <path :d="spark(t.sp)" vector-effect="non-scaling-stroke" />
@@ -93,7 +109,7 @@ const dotOf = a => a === 'due' ? 'w due' : a === 'soon' ? 'w' : 'ok'
           </div>
         </div>
         <p v-if="hint" class="det-note">{{ hint }}
-          <InfoBtn label="Afstand per hartslag" @toggle="showHint" /> De lijntjes tonen je vorige {{ many }} met ongeveer dezelfde afstand; hoger is beter.</p>
+          <InfoBtn label="Afstand per hartslag" :open="focus === 'efficiency'" @toggle="tog('efficiency')" /> De lijntjes tonen je vorige {{ many }} met ongeveer dezelfde afstand; hoger is beter.</p>
         <p v-else-if="T.ok" class="det-note">De lijntjes tonen je vorige {{ many }} met ongeveer dezelfde afstand; hoger is beter.</p>
         <p v-else-if="!T.ok" class="det-note">Nog geen eerdere {{ many }} met ongeveer dezelfde afstand in deze periode. Vanaf twee zie je hier of je sneller of zuiniger werd; kies bovenaan een langere periode om verder terug te kijken.</p>
         <dl v-if="list.length" class="kv">

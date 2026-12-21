@@ -4,7 +4,6 @@ import { useRoute } from 'vue-router'
 import { store, load, pollEvents, dismissToast } from './store.js'
 import TopBar from './components/TopBar.vue'
 import ConnectDialog from './components/ConnectDialog.vue'
-import MetricDialog from './components/MetricDialog.vue'
 import GearDialog from './components/GearDialog.vue'
 import ShoeDialog from './components/ShoeDialog.vue'
 import BottomNav from './components/BottomNav.vue'
@@ -31,7 +30,6 @@ onBeforeUnmount(() => clearInterval(timer))
   </div>
   <BottomNav v-if="!route.meta?.public" />
   <ConnectDialog />
-  <MetricDialog />
   <GearDialog />
   <ShoeDialog />
   <div class="toasts" aria-live="polite">

@@ -30,7 +30,7 @@ export function streak (series, test) {
 const INFO = {
   hrv: {
     titel: 'HRV',
-    wat: 'Hartslagvariabiliteit: de kleine verschillen in tijd tussen twee hartslagen, gemeten tijdens je slaap. Een hogere waarde dan je eigen normaal wijst meestal op een uitgerust zenuwstelsel. Het getal zelf zegt weinig; vergelijk alleen met jezelf.',
+    wat: 'HRV staat voor hartslagvariabiliteit. Je hart klopt niet als een metronoom: de tijd tussen twee slagen verschilt telkens een beetje. Je horloge meet dat tijdens je slaap. Hoe meer variatie tegenover wat voor jou normaal is, hoe beter je lichaam meestal uitgerust is. Het getal zelf vergelijk je niet met anderen, alleen met jezelf.',
     opletten: 'Eén lage nacht zegt weinig: alcohol, laat eten, stress, warmte of een korte nacht drukken de HRV. Let op als ze drie nachten of meer onder je normaal blijft, zeker samen met een hogere rusthartslag of als je je ziek voelt. Dan eerst herstellen.',
   },
   rhr: {
@@ -45,17 +45,17 @@ const INFO = {
   },
   bb: {
     titel: 'Body Battery',
-    wat: 'De schatting van Garmin van je energievoorraad, van 0 tot 100, op basis van HRV, stress, slaap en activiteit. Hier staat de hoogste stand van de dag: hoe goed je bent opgeladen na de nacht.',
+    wat: 'Body Battery is een schatting van Garmin van hoeveel energie je hebt, van 0 (leeg) tot 100 (vol), zoals de batterij van een gsm. Slaap en rust laden ze op, training, stress en ziekte laten ze leeglopen. Hier zie je de hoogste stand van de dag, dus hoe goed je na de nacht bent opgeladen.',
     opletten: 'Ook dit is een schatting. Stress op het werk en ziekte laten de batterij net zo goed leeglopen als training. Wordt ze dagen na elkaar niet meer dan half vol, dan heb je meer rust nodig.',
   },
   load_ratio: {
     titel: 'Verhouding van je belasting',
-    wat: 'Je trainingsbelasting van de laatste 7 dagen gedeeld door je gemiddelde week van de laatste 4 weken. 1,0 betekent: deze week even zwaar als gewoonlijk. Tussen 0,8 en 1,3 bouw je geleidelijk op.',
+    wat: 'Dit getal vergelijkt je training van de laatste 7 dagen met een gewone week van de laatste 4 weken. 1,0 betekent: deze week was even zwaar als gewoonlijk. 1,2 betekent: 20% zwaarder. Tussen 0,8 en 1,3 bouw je rustig en veilig op.',
     opletten: 'Het is een vuistregel, geen harde grens; de wetenschap is er verdeeld over. Snel opbouwen (boven 1,3) is niet verboden, maar verhoogt de kans op overbelasting, zeker als je herstel tegelijk slechter wordt. Kijk dus samen met je HRV en rusthartslag.',
   },
   load_acute: {
     titel: 'Belasting laatste 7 dagen',
-    wat: 'De optelsom van de trainingsbelasting die Garmin per activiteit berekent uit hoe zwaar en hoe lang je hart werkte (EPOC). Een uur rustig fietsen telt weinig, een korte intervaltraining veel.',
+    wat: 'Garmin geeft elke training punten voor hoe zwaar ze was voor je lichaam, op basis van je hartslag en hoe lang je bezig was. Dit getal telt de punten van de laatste 7 dagen op. Een uur rustig fietsen levert weinig punten op, een korte maar harde intervaltraining veel.',
     opletten: 'Het getal op zich vergelijk je niet met anderen. Wat telt is de verhouding met je eigen gewone week (zie de meter eronder) en of je herstel volgt.',
   },
   speed: {

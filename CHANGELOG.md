@@ -2,6 +2,17 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.39 (2026-12-21)
+
+### Gewijzigd
+- De ⓘ opent geen venster meer op de voorgrond. Het cijfer wordt groot op de plaats waar het staat, met de grote grafiek en daaronder vier blokken uitleg: hoe sta je ervoor, wat doe je best, wat meet dit cijfer, waar let je op. De andere cijfers van de kaart staan er klein en naast elkaar onder; het kruisje of dezelfde ⓘ maakt het weer klein.
+  - Herstel en 'Deze rit/loopsessie': de gekozen tegel bovenaan, de andere tegels in één rij eronder.
+  - Belasting: groot op de plaats van het cijfer of van de meter.
+  - Hartslagzones op de ritkaart: groot in 'Deze rit' eronder (de ritkaart heeft een vaste hoogte).
+- Uitleg in eenvoudiger taal (HRV, belasting, verhouding, Body Battery).
+- Overal dezelfde binnenruimte in de kaarten (24 px, op gsm 20 px), zodat tekst niet meer tegen de rand staat.
+- Slijtage in de onderdeeltips houdt alleen zijn zin; de tip is te klein voor een grote uitleg.
+
 ## 0.2.38 (2026-12-21)
 
 ### Gewijzigd

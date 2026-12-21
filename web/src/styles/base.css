@@ -684,26 +684,34 @@ ol.steps li + li { margin-top: 4px; }
 .sec-h span { color: var(--muted); font-weight: 400; font-size: 12.5px; }
 .load-sec { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 16px; }
 
-/* ---------- één cijfer van dichtbij (MetricDialog) ---------- */
-dialog.metric-dlg { width: min(680px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; }
-.mdlg { padding: 20px 24px 22px; display: grid; gap: 14px; }
-.mdlg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.mdlg-k { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
-.mdlg-v { margin: 2px 0 0; font-weight: 300; font-size: 44px; line-height: 1.05; letter-spacing: -0.02em; }
-.mdlg-v small { font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 6px; letter-spacing: 0; }
-.duid.big { font-size: 15px; font-weight: 500; margin: -4px 0 0; }
+/* ---------- één cijfer groot in de kaart (MetricFocus) ---------- */
+:root { --pad: 24px; }
+.card-head { padding-left: var(--pad); padding-right: var(--pad); }
+.card .tiles { padding: 8px calc(var(--pad) - 14px) 10px; }
+.load-body { padding-left: var(--pad); padding-right: var(--pad); }
+.card-sec { margin: 0 var(--pad); }
+.det-note { margin-left: var(--pad); margin-right: var(--pad); }
+.card > .kv, .card > .zone-floors, .body-empty { padding-left: var(--pad); padding-right: var(--pad); }
+.mfocus { margin: 12px var(--pad) 4px; padding: 18px 0 8px; display: grid; gap: 14px; outline: none; }
+.mfocus:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 6px; border-radius: 8px; }
+.mfocus.in-body { margin: 16px 0 0; border-top: 1px solid var(--line); }
+.mf-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.mf-k { margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.mf-v { margin: 2px 0 0; font-weight: 300; font-size: 48px; line-height: 1.05; letter-spacing: -0.02em; }
+.mf-v small { font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 6px; letter-spacing: 0; }
+.mf-x { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; flex: none; }
+.mf-x:hover { color: var(--ink); background: var(--line); }
+.mf-x:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+.duid.big { font-size: 16px; font-weight: 600; margin: -2px 0 0; }
 .duid.big .dot { margin-top: 6px; }
-.mdlg-now { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
-.mdlg-now h3 { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
-.mdlg-now p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
-.mdlg-more { border-top: 1px solid var(--line); padding-top: 10px; }
-.mdlg-more summary { cursor: pointer; font-size: 14px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; align-items: center; }
-.mdlg-more summary::-webkit-details-marker { display: none; }
-.mdlg-more summary::after { content: '+'; color: var(--muted); font-weight: 400; font-size: 18px; line-height: 1; }
-.mdlg-more[open] summary::after { content: '−'; }
-.mdlg-more summary:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; border-radius: 4px; }
-.mdlg-more p { margin: 8px 0 2px; font-size: 14px; line-height: 1.5; color: var(--ink); }
-.mdlg .explain-foot { margin: 0; }
+.mf-info { margin: 4px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; border-top: 1px solid var(--line); padding-top: 16px; }
+.mf-info dt { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.mf-info dd { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink); opacity: .86; }
+.mf-foot { margin: 0; font-size: 12px; color: var(--muted); }
+.card .tiles.rest { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); border-top: 1px solid var(--line); margin-top: 8px; }
+.card .tiles.rest > .tile { border-top: 0 !important; border-right: 1px solid var(--line) !important; }
+.card .tiles.rest > .tile:last-child { border-right: 0 !important; }
+.card .tiles.rest .tile .v { font-size: 28px; }
 .mchart { margin: 0; }
 .mchart svg { width: 100%; height: auto; display: block; }
 .mchart figcaption { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
@@ -726,7 +734,12 @@ dialog.metric-dlg { width: min(680px, calc(100vw - 32px)); max-height: calc(100v
 .mc-prog-l { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--muted); }
 .mc-prog-l b { color: var(--ink); font-family: var(--mono, monospace); }
 @media (max-width: 760px) {
-  dialog.metric-dlg { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 22px 22px 0 0; max-height: 88vh; }
-  .mdlg { padding: 18px 18px 24px; }
-  .mdlg-now { grid-template-columns: 1fr; }
+  :root { --pad: 20px; }
+  .mf-info { grid-template-columns: 1fr; gap: 14px; }
+  .mf-v { font-size: 40px; }
+  .card .tiles.rest .tile { padding: 10px 8px; }
+  .card .tiles.rest .tile .v { font-size: 22px; }
+  .card .tiles.rest .tile .duid, .card .tiles.rest .tile .st, .card .tiles.rest .tile > svg { display: none; }
+  .card .tiles.rest .tile .k { font-size: 12px; line-height: 1.3; padding-right: 24px; overflow-wrap: anywhere; }
+  .card .tiles.rest .tile .k > .info-btn { top: 6px; right: 4px; width: 22px; height: 22px; }
 }

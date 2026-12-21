@@ -1,19 +1,23 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { store, openMetric } from '../store.js'
+import { store } from '../store.js'
 import { narrow } from '../composables/narrow.js'
 import MoreToggle from './MoreToggle.vue'
 import { insight } from '../lib/insight.js'
 import InfoBtn from './InfoBtn.vue'
+import MetricFocus from './MetricFocus.vue'
+const focus = ref(null)
+const tog = id => { focus.value = focus.value === id ? null : id }
 const ins = computed(() => b.value ? { load_acute: insight('load_acute', { v: b.value.acute }), load_ratio: insight('load_ratio', { v: b.value.ratio }) } : {})
-function show (id) {
+function metricOf (id) {
   const x = b.value, ratio = id === 'load_ratio'
-  openMetric(ins.value[id], {
+  return { item: ins.value[id],
     value: ratio ? fmtR(x.ratio) : x.acute, unit: ratio ? '' : 'laatste 7 dagen',
     chart: { kind: 'bars', values: x.series.map(d => d.load + d.missing), labels: x.series.map(d => day(d.date)), hot: x.series.length - 7,
       caption: ratio ? 'Belasting per dag over 4 weken. Blauw is deze week, die Ridebase vergelijkt met het gemiddelde van de 4 weken.' : 'Belasting per dag over 4 weken; blauw is deze week. Ontbrekende ritten zijn meegeteld als schatting.', aria: 'Belasting per dag, 28 dagen' },
-  })
+  }
 }
+const big = computed(() => focus.value && ins.value[focus.value] ? metricOf(focus.value) : null)
 // gsm: eerst het getal en de verhouding; het verloop en alle opmerkingen op vraag
 const open = ref(false)
 const full = computed(() => !narrow.value || open.value)
@@ -36,9 +40,10 @@ const day = d => new Date(d).toLocaleDateString('nl-BE', { day: 'numeric', month
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
     <div v-else class="load-body">
       <div class="big"><span class="n">{{ b.acute }}</span><span class="u">in Garmin, laatste 7 dagen</span>
-        <InfoBtn v-if="ins.load_acute" label="Belasting laatste 7 dagen" @toggle="show('load_acute')" />
+        <InfoBtn v-if="ins.load_acute" label="Belasting laatste 7 dagen" :open="focus === 'load_acute'" @toggle="tog('load_acute')" />
         <span v-if="extra > 0" class="plus" title="Geschat op basis van je eigen ritten in Garmin">+{{ extra }} na uploaden</span></div>
-      <template v-if="full">
+      <MetricFocus v-if="big && focus === 'load_acute'" :m="big" class="in-body" @close="focus = null" />
+      <template v-if="full && !focus">
       <div class="bars" role="img" aria-label="Belasting per dag over 28 dagen">
         <div v-for="(x, i) in b.series" :key="x.date" class="b" :class="{ wk: i >= 21 }" :title="`${day(x.date)}: ${Math.round(x.load)}${x.missing ? `, ±${Math.round(x.missing)} ontbreekt` : ''}`">
           <i v-if="x.load" :style="{ height: (x.load / max * 100).toFixed(1) + '%' }"></i>
@@ -52,13 +57,14 @@ const day = d => new Date(d).toLocaleDateString('nl-BE', { day: 'numeric', month
       </template>
       <div v-if="b.ratio != null" class="gauge load-sec">
         <div class="gauge-top"><span>Deze week tegenover het gemiddelde van 4 weken
-          <InfoBtn v-if="ins.load_ratio" label="Verhouding van je belasting" @toggle="show('load_ratio')" /></span><b>{{ fmtR(b.ratio) }}<span v-if="moved" style="color:var(--add)"> wordt {{ fmtR(b.ratio_full) }}</span></b></div>
+          <InfoBtn v-if="ins.load_ratio" label="Verhouding van je belasting" :open="focus === 'load_ratio'" @toggle="tog('load_ratio')" /></span><b>{{ fmtR(b.ratio) }}<span v-if="moved" style="color:var(--add)"> wordt {{ fmtR(b.ratio_full) }}</span></b></div>
         <div class="track"><span class="band" :style="{ left: scale(0.8) + '%', right: (100 - scale(1.3)) + '%' }"></span>
           <span class="m now" :style="{ left: scale(b.ratio) + '%' }" title="Nu in Garmin"></span>
           <span v-if="moved" class="m full" :style="{ left: scale(b.ratio_full) + '%' }" title="Na uploaden"></span></div>
         <div class="track-axis"><span :style="{ left: scale(0.8) + '%' }">0,8</span><span :style="{ left: scale(1.3) + '%' }">1,3</span></div>
         <p v-if="ins.load_ratio?.kort" class="duid"><span class="dot" :class="ins.load_ratio.tone"></span>{{ ins.load_ratio.kort }}</p>
       </div>
+      <MetricFocus v-if="big && focus === 'load_ratio'" :m="big" class="in-body" @close="focus = null" />
       <ul v-if="b.notes.length" class="notes load-sec"><li v-for="n in notes" :key="n.text"><span class="dot" :class="n.level === 'warn' ? 'w' : 'b'"></span><span>{{ n.text }}</span></li></ul>
       <MoreToggle v-if="narrow" :open="open" more="Verloop van 4 weken" less="Minder tonen" @toggle="open = !open" />
     </div>
