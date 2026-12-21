@@ -2,6 +2,12 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.40 (2026-12-22)
+
+### Gewijzigd
+- Kleinere, lichtere ⓘ-knoppen.
+- Duidelijkere opbouw in de uitleg: de naam van het cijfer als kop, elk blok met een vette kop en een gekleurd streepje (blauw: hoe sta je ervoor, groen: wat doe je best, grijs: wat meet dit cijfer, oranje: waar let je op). De achtergrondblokken staan in een lichtere tekstkleur dan de twee blokken die over vandaag gaan.
+
 ## 0.2.39 (2026-12-21)
 
 ### Gewijzigd
