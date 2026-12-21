@@ -2,6 +2,16 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.41 (2026-12-22)
+
+### Gewijzigd
+- De kleuren van de uitlegblokken staan nu ook in de grafiek, met een legende eronder: blauw is de meting van nu (vannacht, deze rit, deze week), groen het vlak waar je wil zitten (jouw normaal, goed), oranje de grens om op te letten, grijs de gemeten waarden. Hartslagzones: groen rustig, grijs stevig, oranje zwaar.
+- Rusthartslag krijgt een groen vlak (normaal ±3 slagen) en een oranje lijn op +5; slaapscore en Body Battery een groen vlak en een oranje grens (60 en 50). Bij rit en loop een stippellijn op het gemiddelde van je vorige sessies.
+- De overige tegels onder een groot cijfer zien er hetzelfde uit als gewone tegels (zelfde cijfergrootte, status, lijntje en zin); op gsm in het gewone raster van twee.
+- Nog kleinere, lichtere ⓘ-knop, met een raakvlak van 26 px.
+- Duidelijkere zinnen als alles in orde is (in plaats van 'Geen actie nodig').
+- Leesbare grafieklabels op gsm.
+
 ## 0.2.40 (2026-12-22)
 
 ### Gewijzigd

@@ -24,7 +24,10 @@ const mmss = v => `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2
 const dlabel = d => new Date(d).toLocaleDateString('nl-BE', { day: 'numeric', month: 'short' })
 function metricOf (t) {
   const h = t.hist
-  return { item: t.ins, value: t.v, unit: t.u, chart: h ? { kind: 'line', values: h.values, labels: h.dates.map(dlabel), fmt: t.id === 'pace' ? mmss : (v => Math.round(t.id === 'speed' ? v * 10 : v) / (t.id === 'speed' ? 10 : 1)),
+  const prev = h ? h.values.slice(0, -1).filter(v => v != null) : []
+  const avg = prev.length ? prev.reduce((x, y) => x + y, 0) / prev.length : null
+  return { item: t.ins, value: t.v, unit: t.u, chart: h ? { kind: 'line', values: h.values, labels: h.dates.map(dlabel), nowLabel: `deze ${what.value}`, dataLabel: `vorige ${many.value}`,
+    refs: avg != null ? [{ v: avg, label: 'gem.', legend: `gemiddelde van je vorige ${many.value}` }] : [], fmt: t.id === 'pace' ? mmss : (v => Math.round(t.id === 'speed' ? v * 10 : v) / (t.id === 'speed' ? 10 : 1)),
     caption: `Je vorige ${many.value} met ongeveer dezelfde afstand, de laatste is deze.${t.id === 'pace' ? ' Lager is sneller.' : ''}`, aria: `${t.k} over je vorige ${many.value}` } : null }
 }
 // één cijfer groot bovenaan de kaart; de andere tegels eronder naast elkaar
@@ -34,7 +37,7 @@ const big = computed(() => {
   if (focus.value === 'efficiency') return hintIns.value ? { item: hintIns.value } : null
   if (focus.value === 'zones') {
     const z = focusZones.value, i = z && insight('zones', { zones: z })
-    return i ? { item: i, chart: { kind: 'zones', caption: 'Zone 1–2 rustig, zone 3 stevig, zone 4–5 zwaar.', items: z.map(x => ({ label: `Zone ${x.i + 1}`, pct: x.pct, hot: x.i >= 3 })) } } : null
+    return i ? { item: i, chart: { kind: 'zones', caption: 'Zone 1–2 rustig, zone 3 stevig, zone 4–5 zwaar.', items: z.map(x => ({ label: `Zone ${x.i + 1}`, pct: x.pct, tone: x.i <= 1 ? 'good' : x.i === 2 ? 'mid' : 'hot' })) } } : null
   }
   const t = tiles.value.find(x => x.id === focus.value); return t?.ins ? metricOf(t) : null
 })

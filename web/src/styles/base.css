@@ -711,7 +711,6 @@ ol.steps li + li { margin-top: 4px; }
 .card .tiles.rest { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); border-top: 1px solid var(--line); margin-top: 8px; }
 .card .tiles.rest > .tile { border-top: 0 !important; border-right: 1px solid var(--line) !important; }
 .card .tiles.rest > .tile:last-child { border-right: 0 !important; }
-.card .tiles.rest .tile .v { font-size: 28px; }
 .mchart { margin: 0; }
 .mchart svg { width: 100%; height: auto; display: block; }
 .mchart figcaption { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
@@ -737,11 +736,11 @@ ol.steps li + li { margin-top: 4px; }
   :root { --pad: 20px; }
   .mf-info { grid-template-columns: 1fr; gap: 14px; }
   .mf-v { font-size: 40px; }
-  .card .tiles.rest .tile { padding: 10px 8px; }
-  .card .tiles.rest .tile .v { font-size: 22px; }
-  .card .tiles.rest .tile .duid, .card .tiles.rest .tile .st, .card .tiles.rest .tile > svg { display: none; }
-  .card .tiles.rest .tile .k { font-size: 12px; line-height: 1.3; padding-right: 24px; overflow-wrap: anywhere; }
-  .card .tiles.rest .tile .k > .info-btn { top: 6px; right: 4px; width: 22px; height: 22px; }
+  /* gsm: de overige tegels zien er net zo uit als gewone tegels, in het gewone raster van twee */
+  .card .tiles.rest { grid-template-columns: 1fr 1fr; }
+  .card .tiles.rest > .tile { border-right: 0 !important; border-top: 0 !important; }
+  .card .tiles.rest > .tile:nth-child(odd):not(:last-child) { border-right: 1px solid var(--line) !important; }
+  .card .tiles.rest > .tile:nth-child(n+3) { border-top: 1px solid var(--line) !important; }
 }
 
 /* ---------- leesbaarheid: kleinere ⓘ, duidelijke koppen in de uitleg ---------- */
@@ -758,6 +757,37 @@ ol.steps li + li { margin-top: 4px; }
 .mf-info dd { font-size: 14px; font-weight: 400; line-height: 1.6; color: var(--muted); opacity: 1; padding-left: 12px; }
 .mf-info > div:nth-child(-n+2) dd { color: var(--ink); }
 @media (max-width: 760px) {
-  .card .tiles.rest .tile .k > .info-btn { width: 20px; height: 20px; }
   .tile .k > .info-btn { width: 22px; height: 22px; }
+}
+
+/* ---------- ⓘ nog bescheidener; grafiek in de kleuren van de uitlegblokken ---------- */
+.info-btn { width: 18px; height: 18px; margin: -2px -2px -2px 0; opacity: .5; position: relative; }
+.info-btn::after { content: ''; position: absolute; inset: -4px; }   /* raakvlak blijft 26px voor vinger en muis */
+.info-btn:hover, .info-btn[aria-expanded="true"], .info-btn:focus-visible { opacity: 1; }
+.mc-warn { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.mc-lbl.warn { fill: var(--warn); }
+.mc-line { stroke: color-mix(in srgb, var(--ink) 75%, transparent); }
+.mc-dot { fill: color-mix(in srgb, var(--ink) 75%, transparent); }
+.mc-track i.good { background: var(--add); }
+.mc-track i.mid { background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.mc-track i.hot { background: var(--warn); }
+.mc-legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
+.mc-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.mc-legend i { display: inline-block; flex: none; }
+.mc-legend i.data { width: 16px; height: 2px; background: color-mix(in srgb, var(--ink) 75%, transparent); }
+.mc-legend i.now { width: 9px; height: 9px; border-radius: 50%; background: var(--cobalt); }
+.mc-legend i.good { width: 14px; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--add) 28%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--add) 45%, transparent); }
+.mc-legend i.warn { width: 16px; height: 0; border-top: 2px dashed var(--warn); }
+.mc-legend i.ref { width: 16px; height: 0; border-top: 1px dashed var(--muted); }
+.mc-legend i.nowbar, .mc-legend i.databar, .mc-legend i.goodbar, .mc-legend i.warnbar { width: 10px; height: 10px; border-radius: 2px; }
+.mc-legend i.nowbar { background: var(--cobalt); }
+.mc-legend i.databar { background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.mc-legend i.goodbar { background: var(--add); }
+.mc-legend i.warnbar { background: var(--warn); }
+
+/* gsm: de grafiek wordt smaller geschaald, dus de labels in svg-eenheden groter zodat ze leesbaar blijven */
+@media (max-width: 760px) {
+  .mc-lbl { font-size: 19px; }
+  .mc-val { font-size: 24px; }
+  .mc-line { stroke-width: 3; }
 }

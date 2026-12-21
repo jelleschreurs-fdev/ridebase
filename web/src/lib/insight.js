@@ -136,7 +136,7 @@ function judge (id, c) {
         doen: below >= 3 ? 'Plan een paar rustige dagen: alleen zone 1 en 2, of rust. Slaap meer en beperk alcohol. Voel je je ziek, train dan niet.' : 'Kies vandaag een rustige of kortere training. Zware intervallen kunnen wachten tot je HRV terug in je bereik zit.',
       }
       if (c.v > hi) return { tone: 'b', kort: 'Goed hersteld', nu: `${c.v} ms ligt boven jouw normaal van ${lo} tot ${hi} ms.`, doen: 'Meestal een teken van goed herstel: een zware training kan. Voel je je toch moe of ziek, luister dan naar dat gevoel.' }
-      return { tone: 'ok', kort: 'Train zoals gepland', nu: `${c.v} ms ligt binnen jouw normaal van ${lo} tot ${hi} ms.`, doen: 'Je kan trainen zoals gepland.' }
+      return { tone: 'ok', kort: 'Train zoals gepland', nu: `${c.v} ms ligt binnen jouw normaal van ${lo} tot ${hi} ms. Je lichaam is normaal hersteld.`, doen: 'Je kan trainen zoals gepland, ook een zwaardere training als die op je plan staat.' }
     }
     case 'rhr': {
       if (c.v == null) return null
@@ -145,21 +145,21 @@ function judge (id, c) {
       const d = c.v - avg, up = streak(c.series, x => x >= avg + 5)
       if (d >= 5) return { tone: 'w', kort: up >= 2 ? `${up} dagen duidelijk hoger: rust` : 'Duidelijk hoger: rustig aan', nu: `${c.v} bpm is ${Math.round(d)} slagen boven je normaal van ${Math.round(avg)} bpm.`, doen: 'Train vandaag rustig of neem rust. Drink voldoende en slaap goed. Blijft ze hoog of voel je je ziek, dan niet trainen.' }
       if (d >= 3) return { tone: 'w', kort: 'Iets hoger: let op je herstel', nu: `${c.v} bpm is ${Math.round(d)} slagen boven je normaal van ${Math.round(avg)} bpm.`, doen: 'Nog geen reden om je plan om te gooien. Kijk of je HRV en slaap ook minder zijn; dan rustiger.' }
-      return { tone: 'ok', kort: '', nu: `${c.v} bpm ligt dicht bij je normaal van ${Math.round(avg)} bpm.`, doen: 'Geen actie nodig.' }
+      return { tone: 'ok', kort: '', nu: `${c.v} bpm ligt dicht bij je normaal van ${Math.round(avg)} bpm. Een verschil van een paar slagen is gewone schommeling.`, doen: 'Je kan trainen zoals gepland. Je rusthartslag geeft vandaag geen teken van vermoeidheid.' }
     }
     case 'sleep': {
       if (c.v == null) return null
       const n = ownNormal(c.series)
       const rel = n ? ` Je gemiddelde is ${Math.round(n.mean)}.` : ''
       if (c.v < 60) return { tone: 'w', kort: 'Matige nacht: houd het licht', nu: `Slaapscore ${c.v}: matig.${rel}`, doen: 'Houd de training vandaag licht en ga vroeger slapen. Vermijd laat op de avond nog zwaar te trainen.' }
-      if (c.v < 80) return { tone: 'ok', kort: '', nu: `Slaapscore ${c.v}: goed.${rel}`, doen: 'Geen actie nodig.' }
+      if (c.v < 80) return { tone: 'ok', kort: '', nu: `Slaapscore ${c.v}: goed.${rel}`, doen: 'Je sliep goed genoeg om normaal te trainen. Wil je beter scoren, ga dan iets vroeger slapen of beperk schermen voor het slapengaan.' }
       return { tone: 'ok', kort: 'Klaar voor een zware training', nu: `Slaapscore ${c.v}: uitstekend.${rel}`, doen: 'Goede dag voor een zwaardere training, als de rest ook meezit.' }
     }
     case 'bb': {
       if (c.v == null) return null
       const low = streak(c.series, x => x < 50)
       if (c.v < 50) return { tone: 'w', kort: low >= 3 ? `${low} dagen half leeg: meer rust` : 'Weinig opgeladen: rustig aan', nu: `Je Body Battery kwam vannacht maar tot ${c.v}.${low >= 3 ? ` Al ${low} dagen onder 50.` : ''}`, doen: 'Kies een lichte training of rust, en plan een vroege nacht.' }
-      return { tone: 'ok', kort: '', nu: `Je Body Battery kwam vannacht tot ${c.v}.`, doen: 'Geen actie nodig.' }
+      return { tone: 'ok', kort: '', nu: `Je Body Battery kwam vannacht tot ${c.v}: meer dan half vol.`, doen: 'Je bent voldoende opgeladen om te trainen zoals gepland.' }
     }
     case 'load_ratio': {
       if (c.v == null) return null
@@ -186,12 +186,12 @@ function judge (id, c) {
     case 'cad_bike': {
       if (c.v == null) return null
       if (c.v < 70) return { tone: 'w', kort: 'Laag: schakel lichter', nu: `${c.v} omwentelingen per minuut is laag voor een gewone rit.`, doen: 'Schakel lichter en trap sneller rond; dat spaart je knieën en spieren. Bergop of in een tijdrit is laag wel normaal.' }
-      return { tone: 'ok', kort: '', nu: `${c.v} omwentelingen per minuut.`, doen: 'Geen actie nodig.' }
+      return { tone: 'ok', kort: '', nu: `${c.v} omwentelingen per minuut: een gangbare trapfrequentie.`, doen: 'Je hoeft niets te veranderen. Draai je bergop veel trager, schakel dan iets lichter.' }
     }
     case 'cad_run': {
       if (c.v == null) return null
       if (c.v < 155) return { tone: 'b', kort: 'Eerder laag', nu: `${c.v} stappen per minuut ligt aan de lage kant.`, doen: 'Probeer geleidelijk iets kortere, snellere passen (5% meer per keer). Bij rustig lopen is een lagere frequentie normaal.' }
-      return { tone: 'ok', kort: '', nu: `${c.v} stappen per minuut.`, doen: 'Geen actie nodig.' }
+      return { tone: 'ok', kort: '', nu: `${c.v} stappen per minuut: een gangbare pasfrequentie.`, doen: 'Je hoeft niets te veranderen.' }
     }
     case 'efficiency': return c.text ? { kort: '', nu: c.text, doen: 'Volg de trend over enkele weken; één sessie zegt weinig.' } : null
     case 'zones': {
@@ -207,7 +207,7 @@ function judge (id, c) {
       const p = Math.round(c.info.pct * 100)
       if (c.info.pct >= 1) return { tone: 'w', kort: 'Vervangen', nu: `${p}% van je grens bereikt.`, doen: 'Vervang dit onderdeel. Wacht je te lang, dan slijten andere onderdelen mee.' }
       if (c.info.pct >= 0.85) return { tone: 'w', kort: 'Bijna op: plan vervanging', nu: `${p}% van je grens bereikt.`, doen: 'Bestel alvast een nieuw onderdeel en controleer het bij je volgende onderhoud.' }
-      return { tone: 'ok', kort: '', nu: `${p}% van je grens bereikt.`, doen: 'Geen actie nodig.' }
+      return { tone: 'ok', kort: '', nu: `${p}% van de grens die je instelde.`, doen: 'Dit onderdeel heeft nog marge. Je hoeft nu niets te doen.' }
     }
     default: return { kort: '', nu: '', doen: '' }
   }

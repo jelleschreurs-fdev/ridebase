@@ -31,12 +31,14 @@ const tiles = computed(() => {
 // grote grafiek per cijfer: 14 dagen, met je normaal als vlak of lijn
 function metricOf (t) {
   const r = rec.value, ser = { hrv: r.hrv_series, rhr: r.rhr_series, sleep: r.sleep_score_series, bb: r.bb_max_series }[t.id] || []
-  const band = t.id === 'hrv' && r.hrv_low ? [r.hrv_low, r.hrv_high] : null
-  const refs = t.id === 'rhr' && r.rhr_avg != null ? [{ v: r.rhr_avg, label: `gem. ${Math.round(r.rhr_avg)}` }, { v: r.rhr_avg + 5, label: '+5' }]
-    : t.id === 'sleep' ? [{ v: 80, label: '80' }, { v: 60, label: '60' }] : t.id === 'bb' ? [{ v: 50, label: '50' }] : []
-  const cap = { hrv: 'Laatste 14 nachten. Het groene vlak is jouw normaal.', rhr: 'Laatste 14 nachten. De lijnen tonen je gemiddelde en 5 slagen erboven.',
-    sleep: 'Laatste 14 nachten. Boven 80 uitstekend, onder 60 matig.', bb: 'Hoogste stand per dag, laatste 14 dagen. Onder 50 is weinig opgeladen.' }[t.id]
-  return { item: t.ins, value: t.v, unit: t.u, chart: ser.length > 1 ? { kind: 'line', values: ser, labels: dayLabels(ser.length, store.body?.to), band, refs, caption: cap, aria: `${t.k}, laatste 14 dagen` } : null }
+  const a = r.rhr_avg
+  const band = t.id === 'hrv' && r.hrv_low ? [r.hrv_low, r.hrv_high] : t.id === 'rhr' && a != null ? [a - 3, a + 3]
+    : t.id === 'sleep' ? [60, 100] : t.id === 'bb' ? [50, 100] : null
+  const bandLabel = { hrv: 'jouw normaal', rhr: 'jouw normaal (±3 slagen)', sleep: 'goed (60 of meer)', bb: 'goed opgeladen (50 of meer)' }[t.id]
+  const warn = t.id === 'rhr' && a != null ? [{ v: a + 5, label: '+5', legend: '5 slagen boven normaal: opletten' }]
+    : t.id === 'sleep' ? [{ v: 60, label: '60', legend: 'onder 60: matige nacht' }] : t.id === 'bb' ? [{ v: 50, label: '50', legend: 'onder 50: weinig opgeladen' }] : []
+  const cap = { hrv: 'Laatste 14 nachten.', rhr: 'Laatste 14 nachten.', sleep: 'Laatste 14 nachten.', bb: 'Hoogste stand per dag, laatste 14 dagen.' }[t.id]
+  return { item: t.ins, value: t.v, unit: t.u, chart: ser.length > 1 ? { kind: 'line', values: ser, labels: dayLabels(ser.length, store.body?.to), band, bandLabel, warn, nowLabel: 'vannacht', caption: cap, aria: `${t.k}, laatste 14 dagen` } : null }
 }
 const big = computed(() => { const t = tiles.value.find(x => x.id === focus.value); return t?.ins ? metricOf(t) : null })
 const rest = computed(() => big.value ? tiles.value.filter(x => x.id !== focus.value) : tiles.value)

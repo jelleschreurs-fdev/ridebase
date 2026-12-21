@@ -13,7 +13,7 @@ function metricOf (id) {
   const x = b.value, ratio = id === 'load_ratio'
   return { item: ins.value[id],
     value: ratio ? fmtR(x.ratio) : x.acute, unit: ratio ? '' : 'laatste 7 dagen',
-    chart: { kind: 'bars', values: x.series.map(d => d.load + d.missing), labels: x.series.map(d => day(d.date)), hot: x.series.length - 7,
+    chart: { kind: 'bars', values: x.series.map(d => d.load + d.missing), labels: x.series.map(d => day(d.date)), hot: x.series.length - 7, nowLabel: 'deze week (laatste 7 dagen)', dataLabel: 'de 3 weken ervoor',
       caption: ratio ? 'Belasting per dag over 4 weken. Blauw is deze week, die Ridebase vergelijkt met het gemiddelde van de 4 weken.' : 'Belasting per dag over 4 weken; blauw is deze week. Ontbrekende ritten zijn meegeteld als schatting.', aria: 'Belasting per dag, 28 dagen' },
   }
 }
