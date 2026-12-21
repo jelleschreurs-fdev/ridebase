@@ -791,3 +791,24 @@ ol.steps li + li { margin-top: 4px; }
   .mc-val { font-size: 24px; }
   .mc-line { stroke-width: 3; }
 }
+
+/* ---------- tegels: overal identiek opgebouwd, elke regel op dezelfde hoogte ----------
+   rij 1: naam · status · ⓘ op één lijn   rij 2: getal met eenheid op de basislijn
+   rij 3: lijntje (mag licht onder het getal schuiven)   onderaan: de zin, in elke tegel op dezelfde hoogte */
+.card .tile { display: flex; flex-direction: column; gap: 2px; }
+.card .tile .k { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; height: 20px; padding-right: 0;
+  white-space: nowrap; min-width: 0; font-size: 13px; }
+.card .tile .k .st { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+.card .tile .k > .info-btn { position: static; margin: 0 -3px 0 0; flex: none; }
+.card .tile .k:not(:has(.st)) > .info-btn { margin-left: auto; }
+.card .tile .v { line-height: 1.1; white-space: nowrap; display: flex; align-items: baseline; }
+.card .tile > svg { margin-top: -6px; }
+.card .tile .duid { margin-top: auto; padding-top: 8px; font-size: 12px; line-height: 1.35; }
+.card .tile .duid .dot { width: 7px; height: 7px; margin-top: 4px; }
+@media (max-width: 760px) {
+  /* gsm: zelfde rij, de status als bolletje (de tekst staat in de uitleg) */
+  .card .tile .k { flex-direction: row; align-items: center; padding-right: 0; }
+  .card .tile .k .st { font-size: 0; gap: 0; }
+  .card .tile .k > .info-btn { position: static; margin: 0 -3px 0 0; }
+  .card .tile { position: static; }
+}

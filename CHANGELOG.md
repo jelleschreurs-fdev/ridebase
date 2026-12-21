@@ -2,6 +2,13 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.42 (2026-12-22)
+
+### Gewijzigd
+- Alle tegels zijn identiek opgebouwd, met elke regel op dezelfde hoogte: naam, status en ⓘ op één lijn; het getal met zijn eenheid (ms, bpm, max, uren) op één basislijn; het lijntje mag licht onder het getal schuiven; de zin ('Train zoals gepland', 'Klaar voor een zware training') onderaan, in elke tegel op dezelfde hoogte en kleiner.
+- 'HRV vannacht' heet nu 'HRV', zodat de kopregel niet meer breekt.
+- Op gsm toont de kopregel de status als bolletje naast de ⓘ; de volledige status staat in de uitleg en wordt voorgelezen door een schermlezer.
+
 ## 0.2.41 (2026-12-22)
 
 ### Gewijzigd

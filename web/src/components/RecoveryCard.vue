@@ -21,7 +21,7 @@ function spark (vals, band) {
 const tiles = computed(() => {
   const r = rec.value; if (!r) return []
   return [
-    { id: 'hrv', ctx: { v: r.hrv, lo: r.hrv_low, hi: r.hrv_high, series: r.hrv_series }, k: 'HRV vannacht', v: r.hrv, u: 'ms', s: r.hrv == null || !r.hrv_low ? null : r.hrv < r.hrv_low ? ['Onder je bereik', 'w'] : r.hrv > r.hrv_high ? ['Boven je bereik', 'b'] : ['In je bereik', 'ok'],
+    { id: 'hrv', ctx: { v: r.hrv, lo: r.hrv_low, hi: r.hrv_high, series: r.hrv_series }, k: 'HRV', v: r.hrv, u: 'ms', s: r.hrv == null || !r.hrv_low ? null : r.hrv < r.hrv_low ? ['Onder je bereik', 'w'] : r.hrv > r.hrv_high ? ['Boven je bereik', 'b'] : ['In je bereik', 'ok'],
       sp: spark(r.hrv_series, r.hrv_low ? [r.hrv_low, r.hrv_high] : null) },
     { id: 'rhr', ctx: { v: r.rhr, avg: r.rhr_avg, series: r.rhr_series }, k: 'Rusthartslag', v: r.rhr, u: 'bpm', s: r.rhr == null || r.rhr_avg == null ? null : r.rhr >= r.rhr_avg + 3 ? ['Hoger dan normaal', 'w'] : ['Normaal', 'ok'], sp: spark(r.rhr_series) },
     { id: 'sleep', ctx: { v: r.sleep_score, series: r.sleep_score_series }, k: 'Slaapscore', v: r.sleep_score, u: r.sleep_s ? fmtDur(r.sleep_s) : '', s: r.sleep_score == null ? null : r.sleep_score < 60 ? ['Matig', 'w'] : r.sleep_score < 80 ? ['Goed', 'ok'] : ['Uitstekend', 'ok'], sp: spark(r.sleep_score_series) },
