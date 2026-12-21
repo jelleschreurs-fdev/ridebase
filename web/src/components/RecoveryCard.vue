@@ -48,5 +48,6 @@ const openItem = computed(() => tiles.value.find(t => t.id === open.value)?.ins 
       </div>
     </div>
     <ExplainPanel v-if="openItem" id="rec-explain" :item="openItem" @close="open = null" />
+    <div v-if="rec && $slots.foot" class="card-sec"><slot name="foot" /></div>
   </section>
 </template>

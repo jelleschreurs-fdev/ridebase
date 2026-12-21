@@ -46,7 +46,7 @@ const day = d => new Date(d).toLocaleDateString('nl-BE', { day: 'numeric', month
       <div class="legend"><span><i style="background:var(--cobalt)"></i>deze week</span><span><i style="background:var(--ink);opacity:.8"></i>vorige weken</span>
         <span v-if="b.missing.length"><i style="background:repeating-linear-gradient(-45deg,var(--add) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--add)"></i>ontbreekt in Garmin (schatting)</span></div>
       </template>
-      <div v-if="b.ratio != null" class="gauge">
+      <div v-if="b.ratio != null" class="gauge load-sec">
         <div class="gauge-top"><span>Deze week tegenover het gemiddelde van 4 weken
           <InfoBtn v-if="ins.load_ratio" label="Verhouding van je belasting" :open="shown === 'load_ratio'" controls="load-explain" @toggle="tog('load_ratio')" /></span><b>{{ fmtR(b.ratio) }}<span v-if="moved" style="color:var(--add)"> wordt {{ fmtR(b.ratio_full) }}</span></b></div>
         <div class="track"><span class="band" :style="{ left: scale(0.8) + '%', right: (100 - scale(1.3)) + '%' }"></span>
@@ -56,7 +56,7 @@ const day = d => new Date(d).toLocaleDateString('nl-BE', { day: 'numeric', month
         <p v-if="ins.load_ratio?.kort" class="duid"><span class="dot" :class="ins.load_ratio.tone"></span>{{ ins.load_ratio.kort }}</p>
       </div>
       <ExplainPanel v-if="openItem" id="load-explain" :item="openItem" @close="shown = null" />
-      <ul v-if="b.notes.length" class="notes"><li v-for="n in notes" :key="n.text"><span class="dot" :class="n.level === 'warn' ? 'w' : 'b'"></span><span>{{ n.text }}</span></li></ul>
+      <ul v-if="b.notes.length" class="notes load-sec"><li v-for="n in notes" :key="n.text"><span class="dot" :class="n.level === 'warn' ? 'w' : 'b'"></span><span>{{ n.text }}</span></li></ul>
       <MoreToggle v-if="narrow" :open="open" more="Verloop van 4 weken" less="Minder tonen" @toggle="open = !open" />
     </div>
   </section>

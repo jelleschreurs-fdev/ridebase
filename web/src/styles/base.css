@@ -680,3 +680,17 @@ ol.steps li + li { margin-top: 4px; }
   .tile .k > .info-btn { position: absolute; top: 9px; right: 9px; margin: 0; }
   .tile .k:has(.info-btn) .st { margin-left: 0; }
 }
+
+/* ---------- geen kaarten in kaarten: tegels en delen zijn vlakken binnen één kaart, met dunne lijnen ---------- */
+.card .tiles { gap: 0; padding: 8px 6px 6px; }
+.card .tile { background: none; border: 0; border-radius: 0; padding: 12px 14px 12px; }
+.card .tiles > .tile:nth-child(odd):not(:last-child) { border-right: 1px solid var(--line); }
+.card .tiles > .tile:nth-child(n+3) { border-top: 1px solid var(--line); }
+.explain { margin: 0 20px; padding: 14px 0 16px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.ride-zones .explain, .wear .explain { margin: 8px 0 0; padding: 10px 0 0; }
+.card-sec { border-top: 1px solid var(--line); margin: 0 20px; padding: 4px 0 4px; }
+.card-sec .kv, .card-sec .zone-floors { padding: 6px 0 14px; }
+.card-sec .card-more { padding: 6px 0 8px; }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 12px 0 0; font-size: 13px; font-weight: 600; }
+.sec-h span { color: var(--muted); font-weight: 400; font-size: 12.5px; }
+.load-sec { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 16px; }

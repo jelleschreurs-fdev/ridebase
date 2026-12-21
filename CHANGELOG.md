@@ -2,6 +2,12 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.37 (2026-12-21)
+
+### Gewijzigd
+- Geen kaarten meer in kaarten. Tegels zijn vlakken binnen hun kaart, gescheiden door dunne lijnen (Herstel, Deze rit/loopsessie); het uitlegpaneel is een deel van de kaart in plaats van een kader erin.
+- Lichaam bestaat uit twee hele blokken: Herstel bevat nu ook Jouw bereik en de hartslagzones (op gsm achter één knop), Belasting deze week is één geheel met cijfer en verloop, de verhouding, en de opmerkingen, gescheiden door lijnen.
+
 ## 0.2.36 (2026-12-21)
 
 ### Toegevoegd
