@@ -799,7 +799,7 @@ ol.steps li + li { margin-top: 4px; }
 .card .tile .k { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; height: 20px; padding-right: 0;
   white-space: nowrap; min-width: 0; font-size: 13px; }
 .card .tile .k .st { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
-.card .tile .k > .info-btn { position: static; margin: 0 -3px 0 0; flex: none; }
+.card .tile .k > .info-btn { position: relative; margin: 0 -3px 0 0; flex: none; }   /* relative: het raakvlak (::after) blijft rond de knop */
 .card .tile .k:not(:has(.st)) > .info-btn { margin-left: auto; }
 .card .tile .v { line-height: 1.1; white-space: nowrap; display: flex; align-items: baseline; }
 .card .tile > svg { margin-top: -6px; }
@@ -809,6 +809,6 @@ ol.steps li + li { margin-top: 4px; }
   /* gsm: zelfde rij, de status als bolletje (de tekst staat in de uitleg) */
   .card .tile .k { flex-direction: row; align-items: center; padding-right: 0; }
   .card .tile .k .st { font-size: 0; gap: 0; }
-  .card .tile .k > .info-btn { position: static; margin: 0 -3px 0 0; }
+  .card .tile .k > .info-btn { position: relative; margin: 0 -3px 0 0; }
   .card .tile { position: static; }
 }

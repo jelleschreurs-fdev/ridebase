@@ -2,6 +2,11 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.43 (2026-12-22)
+
+### Opgelost
+- Wisselen tussen tegels werkte niet: het onzichtbare raakvlak van de ⓘ-knop van de laatste tegel lag over de hele kaart, waardoor elke klik op die tegel belandde. Je kon daardoor niet sluiten en niet elk cijfer openen. Het raakvlak blijft nu rond de knop. Nagelopen op computer en gsm: elk cijfer openen, wisselen, sluiten, in Herstel, Belasting, Deze rit en de hartslagzones.
+
 ## 0.2.42 (2026-12-22)
 
 ### Gewijzigd
