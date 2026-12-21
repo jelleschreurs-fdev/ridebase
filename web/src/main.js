@@ -29,4 +29,11 @@ const routes = [
 ]
 const router = createRouter({ history: createWebHistory(), routes, scrollBehavior: () => ({ top: 0 }) })
 router.afterEach(to => { document.title = to.meta?.label ? `${to.meta.label} · Ridebase` : 'Ridebase' })
-createApp(App).use(router).mount('#app')
+const app = createApp(App)
+// Online-modus (ADR 0009): alleen in een build met VITE_RIDEBASE_ONLINE=1; anders valt deze code weg uit de bundel.
+// De router komt pas na installOnline, zodat de eerste navigatie al langs de login-bewaking gaat.
+if (import.meta.env.VITE_RIDEBASE_ONLINE === '1') {
+  import('./online/setup.js').then(m => { m.installOnline(app, router); app.use(router).mount('#app') })
+} else {
+  app.use(router).mount('#app')
+}

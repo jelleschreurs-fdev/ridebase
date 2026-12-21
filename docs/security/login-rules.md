@@ -1,6 +1,6 @@
 # Loginregels: Ridebase
 
-Laatst bijgewerkt: 2026-12-16 · Aanleiding: keuzes online-modus (ADR 0009)
+Laatst bijgewerkt: 2026-12-21 · Aanleiding: login in de frontend (0.2.35)
 
 ## Vandaag: geen accounts
 
@@ -34,6 +34,7 @@ Gekozen in [ADR 0009](../adr/0009-online-modus-auth0-en-eigen-backend.md):
 - **Isolatie:** elke query via `UserData` (`server/ridebase_server/repo.py`) met verplichte `user_id`; getest met twee accounts (`test_users_cannot_see_or_touch_each_others_data`). Vreemde data geeft 404, niet 403, zodat het bestaan ervan niet uitlekt.
 - **Tokencontrole:** alleen RS256 met de sleutel uit de JWKS van de tenant; `alg: none`, HS256, verkeerde issuer of audience en verlopen tokens worden geweigerd (getest) en gelogd.
 - **Sessies:** geen cookies op de eigen server. De frontend gebruikt de Auth0 SPA SDK: toegangstoken in het geheugen, refresh tokens met rotatie, uitloggen via Auth0. De API krijgt het token als `Authorization: Bearer`; daardoor is CSRF niet van toepassing, CORS staat alleen de ingestelde origins toe.
+- **Frontend (0.2.35):** `@auth0/auth0-vue` met Universal Login en PKCE (S256); tokens in het geheugen (`cacheLocation: 'memory'`), refresh tokens met rotatie zonder iframe-terugval; alle routes behalve `/login` bewaakt, ook de eerste navigatie; na het inloggen alleen terug naar interne paden (geen open redirect); API-verzoeken zonder cookies (`credentials: 'omit'`). De online-code zit alleen in een online-build.
 - **Rate limiting** op inloggen en herstel via Auth0; op de API zelf nog **open** (bij de hoster of een reverse proxy).
 - **Rollen:** gebruiker, beheerder. Gebruikers zien alleen hun eigen data, tenzij ze iets expliciet delen.
 - **Publieke routes:** alleen de landingspagina, de privacyverklaring en de inlogflow.

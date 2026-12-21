@@ -2,6 +2,19 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+## 0.2.35 (2026-12-21)
+
+### Toegevoegd
+- Online-modus in de frontend, standaard uit (ADR 0009). Alleen een build met `VITE_RIDEBASE_ONLINE=1` (`npx vite build --mode online`) bevat hem; de lokale app is ongewijzigd en bevat geen Auth0-code.
+  - Inloggen via Auth0 met Google, Apple of e-mail; alle pagina's behalve `/login` vragen een sessie.
+  - Pagina Account: gegevens downloaden (export), uitloggen, account wissen na het typen van WISSEN.
+  - Tokens alleen in het geheugen, refresh tokens met rotatie, PKCE; na het inloggen alleen terug naar interne paden.
+- Backend `server/` 0.1.0 (Auth0-tokencontrole, MySQL, isolatie per gebruiker, auditlog).
+
+### Beveiliging
+- Ontwikkelafhankelijkheden bijgewerkt (vite 6.4.6, cross-spawn, semver): `npm audit` geeft 0.
+- Drie lagen tegen gelekte geheimen: `.gitignore`, pre-commit-hook, gitleaks op GitHub.
+
 ## 0.2.34 (2026-12-06)
 
 ### Gewijzigd

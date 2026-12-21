@@ -23,5 +23,6 @@ ridebase/static/app/models/*.glb
 *.p12
 .env.*
 !.env.example
+!*.example
 *.db
 *.sqlite

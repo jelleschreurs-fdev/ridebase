@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { store, load } from '../store.js'
 import { useRouter } from 'vue-router'
 import { SELECTABLE, plural } from '../lib/format.js'
+import { ONLINE } from '../online/config.js'
 
 const nav = useRouter().options.routes.filter(r => r.meta?.label)
 const conn = computed(() => {
@@ -34,6 +35,7 @@ const badge = name => name === 'sync' ? nNew.value : name === 'materiaal' ? nDue
       <button class="btn refresh" :class="{ busy: store.loading }" type="button" :disabled="store.loading" :title="store.loading ? 'Laden…' : 'Vernieuwen'" @click="load()">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3h-3" /></svg><span class="conn-t">{{ store.loading ? 'Laden…' : 'Vernieuwen' }}</span>
       </button>
+      <router-link v-if="ONLINE" to="/account" class="btn acc" title="Account">Account</router-link>
       <button class="btn conn" type="button" :title="conn.title" :aria-label="conn.title" @click="store.dialog = { kind: 'connect' }"><span class="dot" :class="conn.dot"></span><span class="conn-t" aria-hidden="true">{{ conn.text }}</span></button>
     </div>
   </header>

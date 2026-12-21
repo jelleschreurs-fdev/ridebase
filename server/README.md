@@ -2,7 +2,7 @@
 
 Backend voor Ridebase als dienst voor meerdere gebruikers. Beslissingen: [ADR 0009](../docs/adr/0009-online-modus-auth0-en-eigen-backend.md). Regels: [docs/security](../docs/security/). De lokale app gebruikt deze map niet en blijft werken zoals voorheen.
 
-**Stand 0.1.0:** skelet. Accounts via Auth0, fietsen per gebruiker, export en wissen van het account, auditlog met hashketen. Nog geen ritten, geen Garmin-koppeling, geen hosting, geen frontend-login.
+**Stand 0.1.0:** skelet. Accounts via Auth0, fietsen per gebruiker, export en wissen van het account, auditlog met hashketen. Nog geen ritten, geen Garmin-koppeling, geen hosting. De frontend heeft een login en een accountpagina (online-modus); de overige pagina's lezen online nog geen data.
 
 ## Hoe het werkt
 
@@ -36,6 +36,17 @@ uvicorn ridebase_server.main:app --port 8800
 `alembic` en `uvicorn` lezen de instellingen uit de omgeving. Zet ze in PowerShell met `Get-Content .env | ForEach-Object { if ($_ -match '^([^#=]+)=(.*)$') { Set-Item "env:$($matches[1])" $matches[2] } }`, of gebruik een `.env`-extensie in je editor.
 
 Geen Docker? Je WAMP-MySQL kan ook: maak een database `ridebase` en een eigen gebruiker met rechten alleen op die database, en pas `DATABASE_URL` aan (poort 3306).
+
+## Frontend in online-modus
+
+```powershell
+cd H:\ridebase\web
+copy .env.online.example .env.online   # invullen: Auth0-domein, Client ID, audience, API-adres
+npx vite --mode online                 # ontwikkelen op http://localhost:5173
+npx vite build --mode online --outDir dist-online   # bouwen voor hosting
+```
+
+`.env.online` bevat alleen publieke waarden (ze komen in de browser terecht) en staat toch in `.gitignore`. Zet `RIDEBASE_ORIGINS=http://localhost:5173` in `server/.env`, zodat de server de frontend toelaat.
 
 ## Wat jij nog moet doen
 
