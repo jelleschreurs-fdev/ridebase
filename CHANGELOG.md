@@ -5,6 +5,12 @@ Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoo
 
 
 
+
+## 0.2.47
+- Inzoomen: klik je op een tegel die in de overzichtsgrafiek staat, dan blijft het dezelfde grafiek. De andere lijnen vervagen, de gekozen lijn schuift naar zijn eigen waarden en het normale bereik en de waarschuwingsgrens komen erbij. "Alles tonen" zoomt weer uit.
+- Adviezen staan niet meer in de tegels maar als apart blok "Advies" onder de tegels; klik op een advies om dat cijfer te openen.
+- Grafiekovergangen pas na de eerste meting (geen schuivende lijnen bij het laden); respecteert "beperkte beweging".
+
 ## 0.2.46
 - Belasting en Deze rit gebruiken nu ook `MetricBoard`: grafiek bovenaan, tegels eronder, uitleg onderaan.
 - Belasting: overzicht = belasting per dag over 4 weken (met geschatte ontbrekende ritten gearceerd); tegels "Laatste 7 dagen" en "Tegenover 4 weken" (meter met gezond bereik).

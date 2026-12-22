@@ -850,17 +850,30 @@ ol.steps li + li { margin-top: 4px; }
 @media (max-width: 760px) { .card .tiles.mb-tiles { grid-template-columns: 1fr 1fr; } }
 
 /* overzichtsgrafiek: vier reeksen, elk een eigen kleur; bij hover op een tegel licht die lijn op */
-.mc-multi { --s0: #6E56CF; --s1: #C2416E; --s2: #1F8FA8; --s3: #8B7A1E; }
-:root[data-theme="dark"] .mc-multi, .dark .mc-multi { --s0: #A893F0; --s1: #EE7FA6; --s2: #5CC6DC; --s3: #CDBB55; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mc-multi { --s0: #A893F0; --s1: #EE7FA6; --s2: #5CC6DC; --s3: #CDBB55; } }
+.mchart { --s0: #6E56CF; --s1: #C2416E; --s2: #1F8FA8; --s3: #8B7A1E; }
+:root[data-theme="dark"] .mchart { --s0: #A893F0; --s1: #EE7FA6; --s2: #5CC6DC; --s3: #CDBB55; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mchart { --s0: #A893F0; --s1: #EE7FA6; --s2: #5CC6DC; --s3: #CDBB55; } }
 .mc-ser { --c: var(--s0); }
 .mc-ser.s1 { --c: var(--s1); } .mc-ser.s2 { --c: var(--s2); } .mc-ser.s3 { --c: var(--s3); }
-.mc-sline { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; transition: opacity .15s, stroke-width .15s; }
+.mc-sline { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; transition: opacity .3s, stroke-width .15s; }
+.mchart.ready .mc-sline { transition: d .45s ease, opacity .3s, stroke-width .15s; }
+.mc-ser { transition: opacity .3s ease; }
+.mc-ser.off { opacity: 0; pointer-events: none; }
+.mc-multi.zoom .mc-ser.on .mc-sline { stroke-width: 2.5; }
+.mc-spt { fill: var(--c); animation: mc-in .35s .25s both; }
+.mc-spt.last { fill: var(--cobalt); stroke: var(--solid); stroke-width: 2; }
+.mchart.ready .mc-send { transition: cx .45s ease, cy .45s ease; }
+.mc-fade { opacity: 0; transition: opacity .3s ease; }
+.mc-fade.in { opacity: 1; }
+.mc-multi .mc-val, .mc-multi .mc-warn, .mc-multi .mc-lbl.warn { animation: mc-in .35s .25s both; }
+@keyframes mc-in { from { opacity: 0; } to { opacity: 1; } }
+.mc-legend i.data.s0 { background: var(--s0); } .mc-legend i.data.s1 { background: var(--s1); }
+.mc-legend i.data.s2 { background: var(--s2); } .mc-legend i.data.s3 { background: var(--s3); }
 .mc-send { fill: var(--c); stroke: var(--solid); stroke-width: 2; }
 .mc-slbl { font: 600 12px var(--font, system-ui); fill: var(--c); }
 .mc-multi.lit .mc-ser:not(.on) { opacity: .22; }
 .mc-multi.lit .mc-ser.on .mc-sline { stroke-width: 3; }
-@media (prefers-reduced-motion: reduce) { .mc-sline { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mc-sline, .mchart.ready .mc-sline, .mc-ser, .mchart.ready .mc-send, .mc-fade { transition: none; } .mc-spt, .mc-multi .mc-val, .mc-multi .mc-warn, .mc-multi .mc-lbl.warn { animation: none; } }
 
 /* smalle tegel (bv. 4 naast elkaar): status op een eigen regel onder de naam, zodat niets wordt afgekapt */
 .card .mtile { container-type: inline-size; }
@@ -886,3 +899,16 @@ ol.steps li + li { margin-top: 4px; }
 .mc-gaxis { position: relative; height: 18px; margin-top: 6px; font: 500 11.5px var(--mono, monospace); color: var(--muted); }
 .mc-gaxis span { position: absolute; transform: translateX(-50%); }
 .stack { display: grid; gap: 20px; max-width: 980px; }
+
+/* MetricBoard: adviezen als apart blok onder de tegels */
+.mb-advice { padding: 14px var(--pad) 16px; border-top: 1px solid var(--line); }
+.mb-advice-h { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+.mb-advice ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.mb-advice button { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; width: calc(100% + 20px);
+  padding: 8px 10px; margin: 0 -10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.mb-advice button .dot { flex: none; align-self: center; }
+.mb-advice button b { font-weight: 600; min-width: 110px; }
+.mb-advice button span:last-child { flex: 1 1 240px; }
+.mb-advice li.on button { background: color-mix(in srgb, var(--cobalt) 9%, transparent); }
+@media (hover: hover) { .mb-advice button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } }
+@media (max-width: 760px) { .mb-advice button b { min-width: 0; } .mb-advice button span:last-child { flex-basis: 100%; padding-left: 17px; } }

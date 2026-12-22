@@ -8,11 +8,13 @@ import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue'
 const props = defineProps({ chart: { type: Object, required: true } })
 const L = 8, R = 56, T = 14, B = 28
 // svg-eenheden = pixels: de breedte volgt de figuur, zodat tekst overal even groot blijft (geen opschalen op breed, geen krimpen op gsm)
-const dim = reactive({ w: 600, h: 220 }), fig = ref(null)
+const dim = reactive({ w: 600, h: 220 }), fig = ref(null), ready = ref(false)
 let ro = null
 onMounted(() => {
   const set = () => { const w = fig.value?.clientWidth || 600; dim.w = Math.max(280, Math.round(w)); dim.h = w < 480 ? 180 : 220 }
-  set(); if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(set); ro.observe(fig.value) }
+  // overgangen pas aanzetten na de eerste meting, anders 'zoomt' elke grafiek bij het laden van 600px naar de echte breedte
+  set(); requestAnimationFrame(() => requestAnimationFrame(() => { ready.value = true }))
+  if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(set); ro.observe(fig.value) }
 })
 onBeforeUnmount(() => ro?.disconnect())
 
@@ -57,33 +59,58 @@ const legend = computed(() => {
     out.push({ k: 'good', t: c.bandLabel || 'gezond bereik' }, { k: 'now', t: c.nowLabel || 'nu' })
     if (c.next != null) out.push({ k: 'goodbar', t: c.nextLabel || 'na uploaden' })
   }
-  if (c.kind === 'multi') out.push({ k: 'ref', t: c.zeroLabel || 'je normaal' })
+  if (c.kind === 'multi' && c.focus) {
+    const k = (c.series || []).findIndex(x => x.id === c.focus.id) % 4
+    out.push({ k: `data s${k}`, t: c.focus.dataLabel || 'gemeten' }, { k: 'now', t: c.focus.nowLabel || 'nu' })
+    if (c.focus.band) out.push({ k: 'good', t: c.focus.bandLabel || 'jouw normaal' })
+    for (const w of c.focus.warn || []) out.push({ k: 'warn', t: w.legend || w.label })
+  } else if (c.kind === 'multi') out.push({ k: 'ref', t: c.zeroLabel || 'je normaal' })
   if (c.kind === 'zones') out.push({ k: 'goodbar', t: 'rustig: je basis' }, { k: 'databar', t: 'stevig' }, { k: 'warnbar', t: 'zwaar: vraagt herstel' })
   return out
 })
-// meerdere reeksen op één as; elke reeks krijgt een eigen kleur en een label aan het eind van de lijn
+// meerdere reeksen op één as; elke reeks krijgt een eigen kleur en een label aan het eind van de lijn.
+// chart.focus = { id, values, band, bandLabel, warn, fmt, nowLabel }: inzoomen op één reeks in zijn eigen eenheid;
+// de andere reeksen vervagen en de lijn schuift (via een CSS-overgang op het pad) naar zijn echte waarden.
 const multi = computed(() => {
   const W = dim.w, H = dim.h
   const c = props.chart; if (c.kind !== 'multi') return null
   const ser = (c.series || []).filter(x => x.values?.some(v => v != null))
   const all = ser.flatMap(x => x.values.filter(v => v != null))
   if (!all.length) return null
-  const m = Math.max(5, ...all.map(Math.abs)) * 1.15, lo = -m, hi = m, R2 = 124
+  const m = Math.max(5, ...all.map(Math.abs)) * 1.15, R2 = 124
   const n = Math.max(...ser.map(x => x.values.length))
   const x = i => L + (n === 1 ? 0 : i / (n - 1)) * (W - L - R2)
-  const y = val => T + (1 - (val - lo) / (hi - lo)) * (H - T - B)
+  const yr = val => T + (1 - (val + m) / (2 * m)) * (H - T - B)
+  const f = c.focus && ser.some(sr => sr.id === c.focus.id) && c.focus.values?.some(v => v != null) ? c.focus : null
+  let yf = null, fmt = v => Math.round(v)
+  if (f) {
+    const ok = f.values.filter(v => v != null)
+    const extra = [...(f.band || []), ...(f.warn || []).map(w => w.v)].filter(v => v != null)
+    let lo = Math.min(...ok, ...extra), hi = Math.max(...ok, ...extra)
+    const pad = (hi - lo || Math.abs(hi) || 1) * 0.12; lo -= pad; hi += pad
+    yf = val => T + (1 - (val - lo) / (hi - lo)) * (H - T - B)
+    if (f.fmt) fmt = f.fmt
+  }
+  const path = (vals, y) => {
+    let d = '', pen = false, last = null; const pts = []
+    vals.forEach((val, i) => { if (val == null) { pen = false; return } const p = { x: x(i), y: y(val), val, i }; d += (pen ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); pen = true; last = p; pts.push(p) })
+    return { d, last, pts }
+  }
   const lines = ser.map((sr, k) => {
-    let d = '', pen = false, last = null
-    sr.values.forEach((val, i) => { if (val == null) { pen = false; return } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(val).toFixed(1); pen = true; last = { x: x(i), y: y(val), val } })
-    return { id: sr.id, label: sr.label, k: k % 4, d, last }
+    const on = f && sr.id === f.id
+    const p = on ? path(f.values, yf) : path(sr.values, yr)
+    return { id: sr.id, label: sr.label, k: k % 4, on, off: f && !on, ...p }
   })
-  // eindlabels niet over elkaar: minstens 15px uit elkaar
-  const ends = lines.filter(l => l.last).sort((a, b) => a.last.y - b.last.y)
+  const ends = lines.filter(l => l.last && !l.off).sort((a, b) => a.last.y - b.last.y)
   for (let i = 1; i < ends.length; i++) ends[i].ly = Math.max(ends[i].last.y, (ends[i - 1].ly ?? ends[i - 1].last.y) + 15)
   for (const e of ends) e.ly = Math.min(e.ly ?? e.last.y, H - B - 2)
   const labels = c.labels || []
   const ticks = [0, Math.floor((n - 1) / 2), n - 1].filter((t, i, a) => a.indexOf(t) === i && labels[t]).map(t => ({ x: x(t), t: labels[t] }))
-  return { lines, ticks, zero: y(0), top: y(m * 0.8), bot: y(-m * 0.8), R2, xEnd: W - R2 }
+  return {
+    lines, ticks, zero: yr(0), top: yr(m * 0.8), bot: yr(-m * 0.8), R2, xEnd: W - R2, focus: !!f, fmt,
+    band: f?.band ? { y: yf(f.band[1]), h: yf(f.band[0]) - yf(f.band[1]), lo: fmt(f.band[0]), hi: fmt(f.band[1]) } : null,
+    warn: (f?.warn || []).map(w => ({ y: yf(w.v), label: w.label })),
+  }
 })
 const gauge = computed(() => {
   const c = props.chart; if (c.kind !== 'gauge' || c.value == null) return null
@@ -104,7 +131,7 @@ const bars = computed(() => {
 </script>
 
 <template>
-  <figure ref="fig" class="mchart">
+  <figure ref="fig" class="mchart" :class="{ ready }">
     <svg v-if="line" :viewBox="`0 0 ${dim.w} ${dim.h}`" role="img" :aria-label="chart.aria || 'Verloop'">
       <rect v-if="line.band" class="mc-band" :x="L" :width="dim.w - L - R" :y="line.band.y" :height="line.band.h" />
       <text v-if="line.band" class="mc-lbl" :x="dim.w - R + 6" :y="line.band.y + 4">{{ line.band.hi }}</text>
@@ -122,15 +149,31 @@ const bars = computed(() => {
       <text class="mc-val" :x="line.last.x - 8" :y="line.last.y - 10" text-anchor="end">{{ line.fmt(line.last.val) }}</text>
       <text v-for="t in line.ticks" :key="t.x" class="mc-lbl" :x="t.x" :y="dim.h - 8" :text-anchor="t.x < 40 ? 'start' : t.x > dim.w - R - 40 ? 'end' : 'middle'">{{ t.t }}</text>
     </svg>
-    <svg v-else-if="multi" :viewBox="`0 0 ${dim.w} ${dim.h}`" role="img" :aria-label="chart.aria || 'Overzicht'" class="mc-multi" :class="{ lit: chart.hi }">
-      <line class="mc-ref" :x1="L" :x2="multi.xEnd" :y1="multi.zero" :y2="multi.zero" />
-      <text class="mc-lbl" :x="L" :y="multi.top">{{ chart.upLabel || 'beter dan normaal' }}</text>
-      <text class="mc-lbl" :x="L" :y="multi.bot + 10">{{ chart.downLabel || 'minder dan normaal' }}</text>
-      <g v-for="l in multi.lines" :key="l.id" class="mc-ser" :class="[`s${l.k}`, { on: chart.hi === l.id }]">
-        <path class="mc-sline" :d="l.d" />
-        <template v-if="l.last">
+    <svg v-else-if="multi" :viewBox="`0 0 ${dim.w} ${dim.h}`" role="img" :aria-label="chart.focus?.aria || chart.aria || 'Overzicht'"
+      class="mc-multi" :class="{ lit: chart.hi && !multi.focus, zoom: multi.focus }">
+      <rect class="mc-band mc-fade" :class="{ in: multi.band }" :x="L" :width="multi.xEnd - L" :y="multi.band?.y ?? multi.zero" :height="multi.band?.h ?? 0" />
+      <template v-if="multi.band">
+        <text class="mc-lbl" :x="multi.xEnd + 8" :y="multi.band.y + 4">{{ multi.band.hi }}</text>
+        <text class="mc-lbl" :x="multi.xEnd + 8" :y="multi.band.y + multi.band.h + 4">{{ multi.band.lo }}</text>
+      </template>
+      <g v-for="w in multi.warn" :key="'w' + w.label">
+        <line class="mc-warn" :x1="L" :x2="multi.xEnd" :y1="w.y" :y2="w.y" />
+        <text class="mc-lbl warn" :x="multi.xEnd + 8" :y="w.y + 4">{{ w.label }}</text>
+      </g>
+      <g class="mc-fade" :class="{ in: !multi.focus }">
+        <line class="mc-ref" :x1="L" :x2="multi.xEnd" :y1="multi.zero" :y2="multi.zero" />
+        <text class="mc-lbl" :x="L" :y="multi.top">{{ chart.upLabel || 'beter dan normaal' }}</text>
+        <text class="mc-lbl" :x="L" :y="multi.bot + 10">{{ chart.downLabel || 'minder dan normaal' }}</text>
+      </g>
+      <g v-for="l in multi.lines" :key="l.id" class="mc-ser" :class="[`s${l.k}`, { on: chart.hi === l.id || l.on, off: l.off }]">
+        <path class="mc-sline" :style="{ d: `path('${l.d}')` }" />
+        <template v-if="l.on">
+          <circle v-for="p in l.pts" :key="p.i" class="mc-spt" :class="{ last: p === l.last }" :cx="p.x" :cy="p.y" :r="p === l.last ? 5 : 2.5" />
+          <text class="mc-val" :x="l.last.x - 8" :y="l.last.y - 10" text-anchor="end">{{ multi.fmt(l.last.val) }}</text>
+        </template>
+        <template v-else-if="l.last">
           <circle class="mc-send" :cx="l.last.x" :cy="l.last.y" r="4" />
-          <text class="mc-slbl" :x="l.last.x + 10" :y="l.ly + 4">{{ l.label }}</text>
+          <text v-if="!l.off" class="mc-slbl" :x="l.last.x + 10" :y="l.ly + 4">{{ l.label }}</text>
         </template>
       </g>
       <text v-for="t in multi.ticks" :key="t.x" class="mc-lbl" :x="t.x" :y="dim.h - 8" :text-anchor="t.x < 40 ? 'start' : t.x > multi.xEnd - 40 ? 'end' : 'middle'">{{ t.t }}</text>
@@ -164,6 +207,7 @@ const bars = computed(() => {
     <ul v-if="legend.length" class="mc-legend" aria-label="Legende">
       <li v-for="l in legend" :key="l.k + l.t"><i :class="l.k" aria-hidden="true"></i>{{ l.t }}</li>
     </ul>
-    <figcaption v-if="chart.caption && (line || bars || multi || gauge || !['line', 'multi', 'gauge', 'bars'].includes(chart.kind))">{{ chart.caption }}</figcaption>
+    <figcaption v-if="multi && chart.focus?.caption">{{ chart.focus.caption }}</figcaption>
+    <figcaption v-else-if="chart.caption && (line || bars || multi || gauge || !['line', 'multi', 'gauge', 'bars'].includes(chart.kind))">{{ chart.caption }}</figcaption>
   </figure>
 </template>

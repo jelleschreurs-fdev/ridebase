@@ -21,7 +21,16 @@ const props = defineProps({
 const sel = defineModel('selected', { type: String, default: null })
 const hov = ref(null)
 const cur = computed(() => [...props.tiles, ...props.extras].find(t => t.id === sel.value && (t.chart || t.ins)) || null)
-const chart = computed(() => cur.value ? cur.value.chart : props.overview && { ...props.overview, hi: hov.value })
+// inzoomen: staat het gekozen cijfer als reeks in het overzicht, dan blijft het dezelfde grafiek en zoomt die in
+// (andere lijnen vervagen, de lijn schuift naar zijn eigen waarden). Anders de eigen grafiek van het cijfer.
+const zooms = computed(() => !!cur.value?.chart && props.overview?.kind === 'multi' && cur.value.chart.kind === 'line' && props.overview.series.some(x => x.id === cur.value.id))
+const chart = computed(() => {
+  if (zooms.value) return { ...props.overview, focus: { ...cur.value.chart, id: cur.value.id } }
+  return cur.value ? cur.value.chart : props.overview && { ...props.overview, hi: hov.value }
+})
+const chartKey = computed(() => (zooms.value || !cur.value ? 'all' : sel.value))
+// adviezen staan als apart blok onder de tegels, niet meer in de tegels zelf
+const advice = computed(() => props.tiles.filter(t => t.ins?.kort))
 const isExtra = computed(() => !!cur.value && !props.tiles.includes(cur.value))
 const tog = id => { sel.value = sel.value === id ? null : id }
 watch(() => [...props.tiles, ...props.extras].map(t => t.id).join(), () => {
@@ -41,13 +50,23 @@ const uid = `mb-${Math.random().toString(36).slice(2, 8)}`
         <button v-if="cur" type="button" class="btn ghost mb-back" @click="sel = null">{{ overview ? 'Alles tonen' : 'Sluiten' }}</button>
       </div>
       <p v-if="isExtra && cur.ins?.kort" class="duid big"><StatusDot :tone="cur.ins.tone" :text="cur.ins.kort" /></p>
-      <MetricChart v-if="chart" :key="sel || 'all'" :chart="chart" />
+      <MetricChart v-if="chart" :key="chartKey" :chart="chart" />
     </section>
     <div class="tiles mb-tiles" :style="{ '--n': Math.min(tiles.length, 4) }" role="group" aria-label="Cijfers">
-      <MetricTile v-for="t in tiles" :key="t.id" :label="t.k" :value="t.v" :unit="t.u" :status="t.s" :advice="t.ins"
+      <MetricTile v-for="t in tiles" :key="t.id" :label="t.k" :value="t.v" :unit="t.u" :status="t.s"
         :info="!!(t.chart || t.ins?.wat)" :open="sel === t.id" @toggle="tog(t.id)"
         @mouseenter="hov = t.id" @mouseleave="hov = null" @focusin="hov = t.id" @focusout="hov = null" />
     </div>
+    <section v-if="advice.length" class="mb-advice" aria-label="Advies">
+      <h3 class="mb-advice-h">Advies</h3>
+      <ul>
+        <li v-for="t in advice" :key="t.id" :class="{ on: sel === t.id }">
+          <button type="button" :aria-pressed="sel === t.id" @click="tog(t.id)">
+            <StatusDot :tone="t.ins.tone" /><b>{{ t.k }}</b><span>{{ t.ins.kort }}</span>
+          </button>
+        </li>
+      </ul>
+    </section>
     <div v-if="cur?.ins" class="mb-info"><MetricInfo :item="cur.ins" /></div>
   </div>
 </template>
