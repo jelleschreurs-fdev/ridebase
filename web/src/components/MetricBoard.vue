@@ -11,6 +11,7 @@ import MetricTile from './MetricTile.vue'
 import MetricInfo from './MetricInfo.vue'
 import StatusDot from './StatusDot.vue'
 import AdviceList from './AdviceList.vue'
+import { statusWord } from '../lib/insight.js'
 
 const props = defineProps({
   tiles: { type: Array, required: true },
@@ -30,8 +31,8 @@ const chart = computed(() => {
   if (zooms.value) return { ...props.overview, focus: { ...cur.value.chart, id: cur.value.id } }
   return cur.value ? cur.value.chart : props.overview && { ...props.overview, hi: hov.value }
 })
-// kleur per cijfer als het overzicht meerdere lijnen heeft: de tegels werken dan ook als legende
-const swatch = id => props.overview?.kind === 'multi' ? props.overview.series.findIndex(x => x.id === id) : -1
+// tegels tonen een algemene status (Goed / Normaal / Let op) met een gekleurd bolletje; welk cijfer het is, zegt de naam
+const st = s => (s ? [statusWord(s[1]), s[1]] : null)
 // met meer dan twee tegels ernaast wordt de grafiek hoger, zodat de gestapelde tegels geen leeg vak eronder laten
 const chartSide = computed(() => chart.value && props.side ? { ...chart.value, side: true, tall: props.tiles.length > 2 } : chart.value)
 const chartKey = computed(() => (zooms.value || !cur.value ? 'all' : sel.value))
@@ -59,14 +60,14 @@ const uid = `mb-${Math.random().toString(36).slice(2, 8)}`
       <div class="mb-plot" :class="{ 'has-side': side }">
         <MetricChart v-if="chart" :key="chartKey" :chart="chartSide" />
         <div v-if="side" class="mb-side" role="group" aria-label="Cijfers">
-          <MetricTile v-for="t in tiles" :key="t.id" :compact="tiles.length > 2" :label="t.k" :value="t.v" :unit="t.u" :status="t.s" :swatch="swatch(t.id)"
+          <MetricTile v-for="t in tiles" :key="t.id" :compact="tiles.length > 2" :label="t.k" :value="t.v" :unit="t.u" :status="st(t.s)"
             :info="!!(t.chart || t.ins?.wat)" :open="sel === t.id" @toggle="tog(t.id)"
             @mouseenter="hov = t.id" @mouseleave="hov = null" @focusin="hov = t.id" @focusout="hov = null" />
         </div>
       </div>
     </section>
     <div v-if="!side" class="tiles mb-tiles" :style="{ '--n': Math.min(tiles.length, 4) }" role="group" aria-label="Cijfers">
-      <MetricTile v-for="t in tiles" :key="t.id" :label="t.k" :value="t.v" :unit="t.u" :status="t.s"
+      <MetricTile v-for="t in tiles" :key="t.id" :label="t.k" :value="t.v" :unit="t.u" :status="st(t.s)"
         :info="!!(t.chart || t.ins?.wat)" :open="sel === t.id" @toggle="tog(t.id)"
         @mouseenter="hov = t.id" @mouseleave="hov = null" @focusin="hov = t.id" @focusout="hov = null" />
     </div>

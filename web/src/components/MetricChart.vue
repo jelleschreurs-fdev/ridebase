@@ -159,7 +159,7 @@ const bars = computed(() => {
 </script>
 
 <template>
-  <figure ref="fig" class="mchart" :class="{ ready }">
+  <figure ref="fig" class="mchart" :class="[{ ready }, `k-${chart.kind}`]">
     <svg v-if="line" :viewBox="`0 0 ${dim.w} ${dim.h}`" role="img" :aria-label="chart.aria || 'Verloop'">
       <rect v-if="line.band" class="mc-band" :x="L" :width="dim.w - L - gut" :y="line.band.y" :height="line.band.h" />
       <text v-if="line.band" class="mc-lbl" :x="dim.w - gut + 6" :y="line.band.y + 4">{{ line.band.hi }}</text>

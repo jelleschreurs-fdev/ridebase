@@ -14,6 +14,11 @@ Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoo
 
 
 
+
+## 0.2.56
+- Tegels in een bord tonen een algemene status met gekleurd bolletje: Goed (groen), Normaal (blauw), Let op (oranje). Zelfde woorden voor elk cijfer; de details staan in het advies en de uitleg. Geen kleurbol per cijfer meer in de tegels (de legende onder de grafiek blijft).
+- Belasting: de meter "Tegenover 4 weken" staat verticaal gecentreerd naast de tegels.
+
 ## 0.2.55
 - Inzoomen: een bandlabel dat op de waarde van vannacht zou vallen, wordt weggelaten.
 - Tegels naast de grafiek: een lange status loopt over een tweede regel in plaats van afgekapt te worden.

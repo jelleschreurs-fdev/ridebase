@@ -220,3 +220,11 @@ export function insight (id, ctx = {}) {
   if (!j) return null
   return { id, titel: info.titel, wat: info.wat, opletten: info.opletten, tone: j.tone || 'n', kort: j.kort || '', nu: j.nu || '', doen: j.doen || '' }
 }
+
+// Algemene status voor een tegel, gelijk voor elk cijfer: de kleur zegt het, het woord past overal.
+// ok = groen, b/mid = blauw (neutraal), w/bad/hot = oranje.
+export function statusWord (tone) {
+  if (tone === 'ok' || tone === 'good') return 'Goed'
+  if (tone === 'w' || tone === 'bad' || tone === 'hot') return 'Let op'
+  return 'Normaal'
+}

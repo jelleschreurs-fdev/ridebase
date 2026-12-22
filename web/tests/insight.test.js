@@ -86,3 +86,14 @@ describe('rit, loop en materiaal', () => {
     }
   })
 })
+
+import { statusWord } from '../src/lib/insight.js'
+describe('statusWord', () => {
+  it('geeft één woord per kleur, gelijk voor elk cijfer', () => {
+    expect(statusWord('ok')).toBe('Goed')
+    expect(statusWord('w')).toBe('Let op')
+    expect(statusWord('bad')).toBe('Let op')
+    expect(statusWord('b')).toBe('Normaal')
+    expect(statusWord(undefined)).toBe('Normaal')
+  })
+})

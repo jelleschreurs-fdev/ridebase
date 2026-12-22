@@ -969,3 +969,8 @@ button.advice-row { cursor: pointer; }
 .mb-side .mt-head { height: auto; min-height: 20px; align-items: start; }
 .mb-side .mt-status { white-space: normal; overflow: visible; text-align: right; line-height: 16px; padding-top: 2px; }
 .mb-side .mt-st-t { overflow: visible; text-overflow: clip; }
+
+/* meter (gauge) naast tegels: verticaal gecentreerd in de hoogte van de rij in plaats van bovenaan */
+@container (min-width: 530px) {
+  .mb-plot.has-side > .mchart.k-gauge { align-self: stretch; display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
+}
