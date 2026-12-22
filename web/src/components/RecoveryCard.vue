@@ -35,12 +35,12 @@ const overview = computed(() => {
   const series = [
     { id: 'hrv', label: 'HRV', values: relSeries(r.hrv_series) },
     { id: 'rhr', label: 'Rusthartslag', values: relSeries(r.rhr_series) },
-    { id: 'sleep', label: 'Slaap', values: relSeries(r.sleep_score_series) },
+    { id: 'sleep', label: 'Slaapscore', values: relSeries(r.sleep_score_series) },
     { id: 'bb', label: 'Body Battery', values: relSeries(r.bb_max_series) },
   ].filter(x => x.values)
   if (!series.length) return null
   const n = Math.max(...series.map(x => x.values.length))
-  return { kind: 'multi', series, labels: dayLabels(n, store.body?.to), zeroLabel: 'je eigen gemiddelde (14 dagen)',
+  return { kind: 'multi', series, labels: dayLabels(n, store.body?.to), zeroLabel: 'gemiddelde per cijfer (14 d)',
     aria: 'HRV, rusthartslag, slaap en Body Battery tegenover je eigen gemiddelde, laatste 14 dagen' }
 })
 </script>
@@ -50,7 +50,7 @@ const overview = computed(() => {
     <CardHead title="Herstel" hid="rec-h" sub="laatste 14 dagen" />
     <div v-if="!rec" class="body-empty">HRV, rusthartslag, slaap en Body Battery komen uit de Garmin Personal API.
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
-    <MetricBoard v-if="rec" side :tiles="tiles" :overview="overview" overview-sub="elk cijfer tegenover je eigen gemiddelde van 14 dagen" />
+    <MetricBoard v-if="rec" side :tiles="tiles" :overview="overview" overview-sub="elk cijfer t.o.v. zijn eigen gemiddelde" />
     <div v-if="rec && $slots.foot" class="card-sec"><slot name="foot" /></div>
   </section>
 </template>

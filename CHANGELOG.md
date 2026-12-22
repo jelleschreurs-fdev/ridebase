@@ -12,6 +12,11 @@ Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoo
 
 
 
+
+## 0.2.54
+- Overzicht: algemene legende met een gekleurde bol per cijfer; de tegels gebruiken dezelfde bollen. De status staat in die tegels als gekleurde tekst (geen twee bollen in één tegel).
+- Gemiddelde-lijn beter zichtbaar en duidelijker benoemd: "gemiddelde per cijfer (14 d)". Korter: "elk cijfer t.o.v. zijn eigen gemiddelde", "boven/onder gemiddelde".
+
 ## 0.2.53
 - Herstel krijgt dezelfde opbouw als Belasting: grafiek 3/4, tegels gestapeld rechts 1/4. Een kleurstreepje bij elke tegel = de kleur van zijn lijn (de tegels zijn ook de legende); grafiek hoger zodat er geen leeg vak onder de grafiek ontstaat.
 - 24 px lucht tussen grafiek en tegels; 20 px onder de grafiek voor het advies begint.

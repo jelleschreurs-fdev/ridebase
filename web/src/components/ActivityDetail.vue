@@ -49,7 +49,7 @@ const overview = computed(() => {
   const ser = tiles.value.filter(t => t.hist).map(t => ({ id: t.id, label: t.k, values: relSeries(t.hist.values) })).filter(x => x.values)
   if (ser.length < 1) return null
   const h = tiles.value.find(t => t.hist).hist
-  return { kind: 'multi', series: ser, labels: h.dates.map(dlabel), zeroLabel: `gemiddelde van deze ${many.value}`,
+  return { kind: 'multi', series: ser, labels: h.dates.map(dlabel), zeroLabel: `gemiddelde per cijfer (vorige ${many.value})`,
     caption: `Je vorige ${many.value} met ongeveer dezelfde afstand; het laatste punt is deze ${what.value}.`,
     aria: `Evolutie over je vorige ${many.value}` }
 })
@@ -103,7 +103,7 @@ const dotOf = a => a === 'due' ? 'w due' : a === 'soon' ? 'w' : 'ok'
       <section v-if="T.tiles.length" class="card" aria-labelledby="det-h">
         <CardHead :title="`Deze ${what}`" hid="det-h" :sub="T.ok ? `gemiddeld, tegenover je vorige ${plural(T.n, what, many)}` : 'gemiddeld'" />
         <MetricBoard v-model:selected="focus" :tiles="boardTiles" :extras="extras" :overview="overview"
-          overview-title="Tegenover je vorige sessies" overview-sub="elk cijfer tegenover het gemiddelde van je vorige sessies" />
+          overview-title="Tegenover je vorige sessies" overview-sub="elk cijfer t.o.v. zijn gemiddelde over je vorige sessies" />
         <p v-if="hint" class="det-note">{{ hint }}
           <InfoBtn label="Afstand per hartslag" :open="focus === 'efficiency'" @toggle="tog('efficiency')" /></p>
         <p v-else-if="!T.ok" class="det-note">Nog geen eerdere {{ many }} met ongeveer dezelfde afstand in deze periode. Vanaf twee zie je hier of je sneller of zuiniger werd; kies bovenaan een langere periode om verder terug te kijken.</p>

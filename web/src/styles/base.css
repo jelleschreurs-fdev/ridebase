@@ -716,6 +716,7 @@ ol.steps li + li { margin-top: 4px; }
 .mchart figcaption { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
 .mc-band { fill: color-mix(in srgb, var(--add) 16%, transparent); }
 .mc-ref { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 4 4; }
+.mc-multi .mc-ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 5; opacity: .8; }
 .mc-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .mc-dot { fill: var(--ink); }
 .mc-dot.last { fill: var(--cobalt); stroke: var(--solid); stroke-width: 2; }
@@ -951,8 +952,15 @@ button.advice-row { cursor: pointer; }
 /* lucht: onder de grafiek voor het advies begint, en tussen grafiek en tegels ernaast */
 .mb-chart { padding-bottom: 20px; }
 @container (min-width: 530px) { .mb-side { padding-left: 20px; } }
-.mt-sw { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin: 0 7px 3px 0; vertical-align: middle; background: var(--s0); }
+.mt-sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 8px 2px 0; vertical-align: middle; background: var(--s0); }
 .mt-sw.s1 { background: var(--s1); } .mt-sw.s2 { background: var(--s2); } .mt-sw.s3 { background: var(--s3); }
 .mboard { --s0: #6E56CF; --s1: #C2416E; --s2: #1F8FA8; --s3: #8B7A1E; }
 :root[data-theme="dark"] .mboard { --s0: #A893F0; --s1: #EE7FA6; --s2: #5CC6DC; --s3: #CDBB55; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mboard { --s0: #A893F0; --s1: #EE7FA6; --s2: #5CC6DC; --s3: #CDBB55; } }
+
+/* algemene legende van het overzicht: gekleurde bol per cijfer; gemiddelde-lijn duidelijker */
+.mc-legend i.sdot { width: 9px; height: 9px; border-radius: 50%; background: var(--s0); }
+.mc-legend i.sdot.s1 { background: var(--s1); } .mc-legend i.sdot.s2 { background: var(--s2); } .mc-legend i.sdot.s3 { background: var(--s3); }
+.mc-legend i.ref { border-top: 1.5px dashed var(--muted); }
+/* status als gekleurde tekst in een tegel met een kleurbol (geen twee bollen in één tegel) */
+.mt-st-t.tone-ok { color: var(--add); } .mt-st-t.tone-w, .mt-st-t.tone-bad { color: var(--warn); } .mt-st-t.tone-b { color: var(--cobalt); }

@@ -67,7 +67,10 @@ const legend = computed(() => {
     if (c.next != null) out.push({ k: 'goodbar', t: c.nextLabel || 'na uploaden' })
   }
   if (c.kind === 'multi') {
-    out.push({ k: 'ref', t: c.zeroLabel || 'je normaal' })
+    // algemene legende: een gekleurde bol per cijfer, dan de gemiddelde-lijn
+    const ser = (c.series || []).map((x, k) => ({ ...x, k: k % 4 }))
+    for (const x of c.focus ? ser.filter(x => x.id === c.focus.id) : ser) out.push({ k: `sdot s${x.k}`, t: x.label })
+    out.push({ k: 'ref', t: c.zeroLabel || 'gemiddelde' })
     if (c.focus) {
       out.push({ k: 'now', t: c.focus.nowLabel || 'nu' })
       if (c.focus.band) out.push({ k: 'good', t: c.focus.bandLabel || 'jouw normaal' })
@@ -174,8 +177,8 @@ const bars = computed(() => {
       <defs><clipPath :id="`clip-${uid}`"><rect :x="0" :y="T" :width="multi.xEnd + 6" :height="multi.plotH" /></clipPath></defs>
       <rect class="mc-band mc-fade" :class="{ in: multi.band }" :x="L" :width="multi.xEnd - L" :y="multi.band?.y ?? multi.zero" :height="multi.band?.h ?? 0" />
       <line class="mc-ref" :x1="L" :x2="multi.xEnd" :y1="multi.zero" :y2="multi.zero" />
-      <text class="mc-lbl" :x="L" :y="multi.top">{{ chart.upLabel || 'boven je gemiddelde' }}</text>
-      <text class="mc-lbl" :x="L" :y="multi.bot">{{ chart.downLabel || 'onder je gemiddelde' }}</text>
+      <text class="mc-lbl" :x="L" :y="multi.top">{{ chart.upLabel || 'boven gemiddelde' }}</text>
+      <text class="mc-lbl" :x="L" :y="multi.bot">{{ chart.downLabel || 'onder gemiddelde' }}</text>
       <template v-if="multi.band">
         <text class="mc-lbl mc-in" :x="sideOn ? multi.xEnd - 4 : multi.xEnd + 10" :y="sideOn ? multi.band.hiY + 14 : multi.band.hiY + 4" :text-anchor="sideOn ? 'end' : 'start'">{{ multi.band.hi }}</text>
         <text class="mc-lbl mc-in" :x="sideOn ? multi.xEnd - 4 : multi.xEnd + 10" :y="sideOn ? multi.band.loY - 6 : multi.band.loY + 4" :text-anchor="sideOn ? 'end' : 'start'">{{ multi.band.lo }}</text>
