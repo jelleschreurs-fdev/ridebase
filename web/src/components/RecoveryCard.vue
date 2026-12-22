@@ -29,19 +29,18 @@ function metricOf (t) {
     : t.id === 'sleep' ? [{ v: 60, label: '60', legend: 'onder 60: matige nacht' }] : t.id === 'bb' ? [{ v: 50, label: '50', legend: 'onder 50: weinig opgeladen' }] : []
   return { item: t.ins, value: t.v, unit: t.u, chart: ser.length > 1 ? { kind: 'line', values: ser, labels: dayLabels(ser.length, store.body?.to), band, bandLabel, warn, nowLabel: 'vannacht', aria: `${t.k}, laatste 14 dagen` } : null }
 }
-// overzicht: alle vier op één as, als afwijking van je eigen gemiddelde over 14 dagen; omhoog = beter
+// overzicht: alle vier op één as, als afwijking van je eigen gemiddelde over 14 dagen; hoger = hogere waarde (rusthartslag niet omgekeerd)
 const overview = computed(() => {
   const r = rec.value; if (!r) return null
   const series = [
     { id: 'hrv', label: 'HRV', values: relSeries(r.hrv_series) },
-    { id: 'rhr', label: 'Rusthartslag', values: relSeries(r.rhr_series, { invert: true }), invert: true },
+    { id: 'rhr', label: 'Rusthartslag', values: relSeries(r.rhr_series) },
     { id: 'sleep', label: 'Slaap', values: relSeries(r.sleep_score_series) },
     { id: 'bb', label: 'Body Battery', values: relSeries(r.bb_max_series) },
   ].filter(x => x.values)
   if (!series.length) return null
   const n = Math.max(...series.map(x => x.values.length))
   return { kind: 'multi', series, labels: dayLabels(n, store.body?.to), zeroLabel: 'je eigen gemiddelde (14 dagen)',
-    caption: 'Rusthartslag staat omgekeerd: lager dan normaal is beter, dus die lijn gaat dan omhoog.',
     aria: 'HRV, rusthartslag, slaap en Body Battery tegenover je eigen gemiddelde, laatste 14 dagen' }
 })
 </script>
@@ -51,7 +50,7 @@ const overview = computed(() => {
     <CardHead title="Herstel" hid="rec-h" sub="laatste 14 dagen" />
     <div v-if="!rec" class="body-empty">HRV, rusthartslag, slaap en Body Battery komen uit de Garmin Personal API.
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
-    <MetricBoard v-if="rec" :tiles="tiles" :overview="overview" overview-sub="hoger in de grafiek is beter hersteld" />
+    <MetricBoard v-if="rec" :tiles="tiles" :overview="overview" overview-sub="elk cijfer tegenover je eigen gemiddelde van 14 dagen" />
     <div v-if="rec && $slots.foot" class="card-sec"><slot name="foot" /></div>
   </section>
 </template>

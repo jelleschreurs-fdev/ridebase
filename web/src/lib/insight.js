@@ -35,7 +35,7 @@ const INFO = {
   },
   rhr: {
     titel: 'Rusthartslag',
-    wat: 'Je laagste hartslag in rust, gemeten tijdens de nacht. Ze daalt langzaam als je conditie beter wordt. Dag op dag schommelt ze een paar slagen.',
+    wat: 'Je laagste hartslag in rust, gemeten tijdens de nacht. Hier is lager beter: ze daalt langzaam als je conditie beter wordt. Dag op dag schommelt ze een paar slagen.',
     opletten: 'Meerdere dagen 5 slagen of meer boven je normaal wijst vaak op vermoeidheid, een beginnende verkoudheid, warmte, alcohol of te weinig slaap. Voel je je ziek of heb je koorts: niet intensief trainen.',
   },
   sleep: {

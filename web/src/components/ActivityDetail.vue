@@ -44,13 +44,13 @@ const extras = computed(() => {
   if (zi) out.push({ id: 'zones', k: 'Hartslagzones', ins: zi, chart: { kind: 'zones', caption: 'Zone 1–2 rustig, zone 3 stevig, zone 4–5 zwaar.', items: z.map(x => ({ label: `Zone ${x.i + 1}`, pct: x.pct, tone: x.i <= 1 ? 'good' : x.i === 2 ? 'mid' : 'hot' })) } })
   return out
 })
-// overzicht: tempo of snelheid en hartslag over je vorige sessies, tegenover hun gemiddelde; omhoog = beter
+// overzicht: tempo of snelheid en hartslag over je vorige sessies, tegenover hun gemiddelde; hoger = hogere waarde
 const overview = computed(() => {
-  const ser = tiles.value.filter(t => t.hist).map(t => ({ id: t.id, label: t.k, values: relSeries(t.hist.values, { invert: t.id === 'pace' || t.id === 'hr' }), invert: t.id === 'pace' || t.id === 'hr' })).filter(x => x.values)
+  const ser = tiles.value.filter(t => t.hist).map(t => ({ id: t.id, label: t.k, values: relSeries(t.hist.values) })).filter(x => x.values)
   if (ser.length < 1) return null
   const h = tiles.value.find(t => t.hist).hist
   return { kind: 'multi', series: ser, labels: h.dates.map(dlabel), zeroLabel: `gemiddelde van deze ${many.value}`,
-    caption: `Je vorige ${many.value} met ongeveer dezelfde afstand; het laatste punt is deze ${what.value}.${ser.some(x => x.id === 'hr') ? ' Hartslag staat omgekeerd: lager bij hetzelfde tempo is beter.' : ''}`,
+    caption: `Je vorige ${many.value} met ongeveer dezelfde afstand; het laatste punt is deze ${what.value}.`,
     aria: `Evolutie over je vorige ${many.value}` }
 })
 watch(() => r.value?.key, () => { focus.value = null })
@@ -103,7 +103,7 @@ const dotOf = a => a === 'due' ? 'w due' : a === 'soon' ? 'w' : 'ok'
       <section v-if="T.tiles.length" class="card" aria-labelledby="det-h">
         <CardHead :title="`Deze ${what}`" hid="det-h" :sub="T.ok ? `gemiddeld, tegenover je vorige ${plural(T.n, what, many)}` : 'gemiddeld'" />
         <MetricBoard v-model:selected="focus" :tiles="boardTiles" :extras="extras" :overview="overview"
-          overview-title="Tegenover je vorige sessies" overview-sub="hoger in de grafiek is beter" />
+          overview-title="Tegenover je vorige sessies" overview-sub="elk cijfer tegenover het gemiddelde van je vorige sessies" />
         <p v-if="hint" class="det-note">{{ hint }}
           <InfoBtn label="Afstand per hartslag" :open="focus === 'efficiency'" @toggle="tog('efficiency')" /></p>
         <p v-else-if="!T.ok" class="det-note">Nog geen eerdere {{ many }} met ongeveer dezelfde afstand in deze periode. Vanaf twee zie je hier of je sneller of zuiniger werd; kies bovenaan een langere periode om verder terug te kijken.</p>

@@ -6,7 +6,10 @@
 // 'multi' (series [{id,label,values}] op één gedeelde as, labels, zero + zeroLabel, unit, hi: id om uit te lichten, upLabel/downLabel).
 import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue'
 const props = defineProps({ chart: { type: Object, required: true } })
-const L = 8, R = 56, T = 14, B = 28
+const L = 8, T = 14, B = 28
+// één vaste rechterrand (goot) voor elke soort grafiek, zodat het tekenvlak overal even breed is als in het overzicht;
+// in de goot staan de labels (band, grens, eindlabels). Smaller op gsm.
+const gutter = w => (w < 480 ? 92 : 124)
 // svg-eenheden = pixels: de breedte volgt de figuur, zodat tekst overal even groot blijft (geen opschalen op breed, geen krimpen op gsm)
 const dim = reactive({ w: 600, h: 220 }), fig = ref(null), ready = ref(false)
 let ro = null
@@ -17,9 +20,10 @@ onMounted(() => {
   if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(set); ro.observe(fig.value) }
 })
 onBeforeUnmount(() => ro?.disconnect())
+const gut = computed(() => gutter(dim.w))
 
 const line = computed(() => {
-  const W = dim.w, H = dim.h
+  const W = dim.w, H = dim.h, R = gutter(W)
   const c = props.chart; if (c.kind !== 'line') return null
   const v = c.values.map(x => (x == null || !isFinite(x) ? null : x)), ok = v.filter(x => x != null)
   if (ok.length < 2) return null
@@ -70,18 +74,18 @@ const legend = computed(() => {
   if (c.kind === 'zones') out.push({ k: 'goodbar', t: 'rustig: je basis' }, { k: 'databar', t: 'stevig' }, { k: 'warnbar', t: 'zwaar: vraagt herstel' })
   return out
 })
-// meerdere reeksen op één as (afwijking van ieders eigen gemiddelde, %); elke reeks een eigen kleur en een eindlabel.
+// meerdere reeksen op één as (afwijking van ieders eigen gemiddelde, %; hoger = hogere waarde, niets omgekeerd); elke reeks een eigen kleur en een eindlabel.
 // chart.focus = { id, values (echte waarden), band, bandLabel, warn, fmt, nowLabel }: inzoomen in DEZELFDE grafiek.
 // Het assenstelsel blijft hetzelfde, alleen het bereik van de y-as krimpt rond de gekozen lijn. Alle lijnen schuiven mee
 // (CSS-overgang op het pad), de andere vervagen en vallen buiten beeld waar ze te ver afwijken. Band, grens en
 // waarden worden omgerekend naar dezelfde schaal en tonen rechts hun echte eenheid.
 const multi = computed(() => {
-  const W = dim.w, H = dim.h
+  const W = dim.w, H = dim.h, R = gutter(W)
   const c = props.chart; if (c.kind !== 'multi') return null
   const ser = (c.series || []).filter(x => x.values?.some(v => v != null))
   const all = ser.flatMap(x => x.values.filter(v => v != null))
   if (!all.length) return null
-  const R2 = 124, n = Math.max(...ser.map(x => x.values.length))
+  const R2 = R, n = Math.max(...ser.map(x => x.values.length))
   const x = i => L + (n === 1 ? 0 : i / (n - 1)) * (W - L - R2)
   const fs = c.focus && ser.find(sr => sr.id === c.focus.id)
   const raw = fs && c.focus.values?.filter(v => v != null)
@@ -134,7 +138,7 @@ const gauge = computed(() => {
 })
 const uid = Math.random().toString(36).slice(2, 8)
 const bars = computed(() => {
-  const W = dim.w, H = dim.h
+  const W = dim.w, H = dim.h, R = gutter(W)
   const c = props.chart; if (c.kind !== 'bars') return null
   const ex = c.extra || []
   const max = Math.max(...c.values.map((v, i) => v + (ex[i] || 0)), 1), n = c.values.length, bw = (W - L - R) / n, sc = (H - T - B) / max
@@ -146,29 +150,29 @@ const bars = computed(() => {
 <template>
   <figure ref="fig" class="mchart" :class="{ ready }">
     <svg v-if="line" :viewBox="`0 0 ${dim.w} ${dim.h}`" role="img" :aria-label="chart.aria || 'Verloop'">
-      <rect v-if="line.band" class="mc-band" :x="L" :width="dim.w - L - R" :y="line.band.y" :height="line.band.h" />
-      <text v-if="line.band" class="mc-lbl" :x="dim.w - R + 6" :y="line.band.y + 4">{{ line.band.hi }}</text>
-      <text v-if="line.band" class="mc-lbl" :x="dim.w - R + 6" :y="line.band.y + line.band.h + 4">{{ line.band.lo }}</text>
+      <rect v-if="line.band" class="mc-band" :x="L" :width="dim.w - L - gut" :y="line.band.y" :height="line.band.h" />
+      <text v-if="line.band" class="mc-lbl" :x="dim.w - gut + 6" :y="line.band.y + 4">{{ line.band.hi }}</text>
+      <text v-if="line.band" class="mc-lbl" :x="dim.w - gut + 6" :y="line.band.y + line.band.h + 4">{{ line.band.lo }}</text>
       <g v-for="r in line.refs" :key="r.label">
-        <line class="mc-ref" :x1="L" :x2="dim.w - R" :y1="r.y" :y2="r.y" />
-        <text class="mc-lbl" :x="dim.w - R + 6" :y="r.y + 4">{{ r.label }}</text>
+        <line class="mc-ref" :x1="L" :x2="dim.w - gut" :y1="r.y" :y2="r.y" />
+        <text class="mc-lbl" :x="dim.w - gut + 6" :y="r.y + 4">{{ r.label }}</text>
       </g>
       <g v-for="r in line.warn" :key="'w' + r.label">
-        <line class="mc-warn" :x1="L" :x2="dim.w - R" :y1="r.y" :y2="r.y" />
-        <text class="mc-lbl warn" :x="dim.w - R + 6" :y="r.y + 4">{{ r.label }}</text>
+        <line class="mc-warn" :x1="L" :x2="dim.w - gut" :y1="r.y" :y2="r.y" />
+        <text class="mc-lbl warn" :x="dim.w - gut + 6" :y="r.y + 4">{{ r.label }}</text>
       </g>
       <path class="mc-line" :d="line.d" />
       <circle v-for="p in line.pts" :key="p.i" class="mc-dot" :class="{ last: p === line.last }" :cx="p.x" :cy="p.y" :r="p === line.last ? 5 : 2.5" />
       <text class="mc-val" :x="line.last.x - 8" :y="line.last.y - 10" text-anchor="end">{{ line.fmt(line.last.val) }}</text>
-      <text v-for="t in line.ticks" :key="t.x" class="mc-lbl" :x="t.x" :y="dim.h - 8" :text-anchor="t.x < 40 ? 'start' : t.x > dim.w - R - 40 ? 'end' : 'middle'">{{ t.t }}</text>
+      <text v-for="t in line.ticks" :key="t.x" class="mc-lbl" :x="t.x" :y="dim.h - 8" :text-anchor="t.x < 40 ? 'start' : t.x > dim.w - gut - 40 ? 'end' : 'middle'">{{ t.t }}</text>
     </svg>
     <svg v-else-if="multi" :viewBox="`0 0 ${dim.w} ${dim.h}`" role="img" :aria-label="chart.focus?.aria || chart.aria || 'Overzicht'"
       class="mc-multi" :class="{ lit: chart.hi && !multi.focus, zoom: multi.focus }">
       <defs><clipPath :id="`clip-${uid}`"><rect :x="0" :y="T" :width="multi.xEnd + 6" :height="multi.plotH" /></clipPath></defs>
       <rect class="mc-band mc-fade" :class="{ in: multi.band }" :x="L" :width="multi.xEnd - L" :y="multi.band?.y ?? multi.zero" :height="multi.band?.h ?? 0" />
       <line class="mc-ref" :x1="L" :x2="multi.xEnd" :y1="multi.zero" :y2="multi.zero" />
-      <text class="mc-lbl" :x="L" :y="multi.top">{{ chart.upLabel || 'beter dan normaal' }}</text>
-      <text class="mc-lbl" :x="L" :y="multi.bot">{{ chart.downLabel || 'minder dan normaal' }}</text>
+      <text class="mc-lbl" :x="L" :y="multi.top">{{ chart.upLabel || 'boven je gemiddelde' }}</text>
+      <text class="mc-lbl" :x="L" :y="multi.bot">{{ chart.downLabel || 'onder je gemiddelde' }}</text>
       <template v-if="multi.band">
         <text class="mc-lbl mc-in" :x="multi.xEnd + 10" :y="multi.band.hiY + 4">{{ multi.band.hi }}</text>
         <text class="mc-lbl mc-in" :x="multi.xEnd + 10" :y="multi.band.loY + 4">{{ multi.band.lo }}</text>
@@ -198,10 +202,10 @@ const bars = computed(() => {
         <rect class="mc-bar" :class="{ hot: b.hot }" :x="b.x" :width="b.w" :y="dim.h - B - b.h" :height="Math.max(b.h, 1.5)" rx="2" />
         <rect v-if="b.eh" class="mc-extra" :x="b.x" :width="b.w" :y="dim.h - B - b.h - b.eh" :height="b.eh" rx="2" :fill="`url(#hatch-${uid})`" />
       </template>
-      <text class="mc-lbl" :x="dim.w - R + 6" :y="T + 4">{{ bars.max }}</text>
+      <text class="mc-lbl" :x="dim.w - gut + 6" :y="T + 4">{{ bars.max }}</text>
       <text v-for="t in bars.ticks" :key="t.x" class="mc-lbl" :x="t.x" :y="dim.h - 8" :text-anchor="t.x < 40 ? 'start' : 'end'">{{ t.t }}</text>
     </svg>
-    <div v-else-if="gauge" class="mc-gauge" role="img" :aria-label="chart.aria || `Waarde ${gauge.val}`">
+    <div v-else-if="gauge" class="mc-gauge" :style="{ paddingRight: gut + 'px', paddingLeft: L + 'px' }" role="img" :aria-label="chart.aria || `Waarde ${gauge.val}`">
       <div class="mc-gval"><b>{{ gauge.val }}</b><span v-if="gauge.nextVal" class="mc-gnext">wordt {{ gauge.nextVal }}</span></div>
       <div class="mc-gtrack">
         <span v-if="gauge.band" class="mc-gband" :style="{ left: gauge.band[0] + '%', right: (100 - gauge.band[1]) + '%' }"></span>
@@ -210,7 +214,7 @@ const bars = computed(() => {
       </div>
       <div class="mc-gaxis"><span v-for="t in gauge.ticks" :key="t.t" :style="{ left: t.left + '%' }">{{ t.t }}</span></div>
     </div>
-    <div v-else-if="chart.kind === 'zones'" class="mc-zones" role="img" :aria-label="chart.aria || 'Tijd per zone'">
+    <div v-else-if="chart.kind === 'zones'" class="mc-zones" :style="{ paddingRight: gut + 'px', paddingLeft: L + 'px' }" role="img" :aria-label="chart.aria || 'Tijd per zone'">
       <div v-for="z in chart.items" :key="z.label" class="mc-zone"><span>{{ z.label }}</span>
         <div class="mc-track"><i :class="z.tone" :style="{ width: Math.max(z.pct, 0.5) + '%' }"></i></div><b>{{ z.pct }}%</b></div>
     </div>

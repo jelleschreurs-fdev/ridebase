@@ -920,3 +920,10 @@ ol.steps li + li { margin-top: 4px; }
 .mb-info .mf-info { border-top: 0; padding-top: 0; }
 .mb-info { padding-top: 16px; }
 .mb-back { margin-right: -8px; }
+
+/* lucht onderaan elke kaart: het laatste blok raakt nooit de rand */
+.card > .card-sec:last-child { padding-bottom: 20px; }
+.card > .mboard:last-child .mb-info, .card > .mboard:last-child > :last-child { padding-bottom: var(--pad); }
+.card-notes { border-top: 1px solid var(--line); padding-top: 14px; }
+.card-notes .notes { margin-top: 0; gap: 10px; }
+.card-notes .mb-advice-h { margin-bottom: 10px; }

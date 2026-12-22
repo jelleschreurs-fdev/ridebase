@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ridebase"
-version = "0.2.48"
+version = "0.2.49"
 description = "Training, lichaam en materiaal op één plek, bovenop mywhoosh-sync."
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }

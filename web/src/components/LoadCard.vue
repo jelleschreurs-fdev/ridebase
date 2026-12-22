@@ -49,7 +49,8 @@ const notes = computed(() => !narrow.value || open.value ? b.value.notes : [b.va
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
     <template v-else>
       <MetricBoard :tiles="tiles" :overview="overview" overview-title="Per dag, laatste 4 weken" />
-      <div v-if="b.notes.length" class="card-sec">
+      <div v-if="b.notes.length" class="card-sec card-notes">
+        <h3 class="mb-advice-h">Opmerkingen</h3>
         <ul class="notes"><li v-for="n in notes" :key="n.text"><StatusDot :tone="n.level === 'warn' ? 'w' : 'b'" /><span>{{ n.text }}</span></li></ul>
         <MoreToggle v-if="narrow && b.notes.length > 1" :open="open" more="Alle opmerkingen" less="Minder tonen" @toggle="open = !open" />
       </div>

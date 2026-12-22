@@ -7,6 +7,12 @@ Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoo
 
 
 
+
+## 0.2.49
+- Alle grafieken even breed als het overzicht: één vaste rechterrand voor lijnen, staven, meter en zones.
+- Rusthartslag staat niet meer omgekeerd: hoger in de grafiek is een hogere waarde. As-labels zijn nu "boven/onder je gemiddelde"; de uitleg van rusthartslag zegt dat lager beter is. Zelfde voor tempo en hartslag bij Deze rit.
+- Belasting: opmerkingen als eigen blok met titel en lucht onderaan; elke kaart krijgt onderaan dezelfde ruimte.
+
 ## 0.2.48
 - Echt inzoomen: het assenstelsel blijft hetzelfde, alleen het bereik van de y-as krimpt rond het gekozen cijfer. Alle lijnen schuiven mee; de andere blijven zichtbaar maar vervaagd en vallen buiten beeld waar ze te ver afwijken. Band, waarschuwingsgrens en waarde tonen rechts hun echte eenheid (ook correct bij omgekeerde reeksen zoals rusthartslag).
 - Geen dubbele uitleg meer onder de grafiek ("Laatste 14 nachten", "Hoogste stand per dag…"): de kaartkop zegt dat al.
