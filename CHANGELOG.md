@@ -11,6 +11,13 @@ Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoo
 
 
 
+
+## 0.2.53
+- Herstel krijgt dezelfde opbouw als Belasting: grafiek 3/4, tegels gestapeld rechts 1/4. Een kleurstreepje bij elke tegel = de kleur van zijn lijn (de tegels zijn ook de legende); grafiek hoger zodat er geen leeg vak onder de grafiek ontstaat.
+- 24 px lucht tussen grafiek en tegels; 20 px onder de grafiek voor het advies begint.
+- Nieuw herbruikbaar component `AdviceList` voor "Advies" en "Opmerkingen" (zelfde opbouw en ruimte); op gsm loopt de zin onder de naam.
+- CSS-fout (losse accolade) uit 0.2.51 hersteld.
+
 ## 0.2.52
 - Belasting: grafiek en tegels in een verhouding 3/4 en 1/4 (met scheidingslijn); tegels weer op normale grootte.
 

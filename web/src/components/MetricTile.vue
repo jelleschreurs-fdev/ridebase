@@ -14,7 +14,8 @@ defineProps({
   advice: { type: Object, default: null },     // { kort, tone } uit lib/insight.js
   info: Boolean,                               // tegel is klikbaar naar uitleg en verloop
   open: Boolean,
-  compact: Boolean,                            // kleinere versie, bv. in de rechterstrook naast een grafiek
+  compact: Boolean,
+  swatch: { type: Number, default: -1 },        // kleur van de lijn in de overzichtsgrafiek (0–3), -1 = geen                            // kleinere versie, bv. in de rechterstrook naast een grafiek
 })
 const emit = defineEmits(['toggle'])
 function key (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); emit('toggle') } }
@@ -26,7 +27,7 @@ function key (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault();
     :aria-label="info ? `${label}: ${value ?? 'geen waarde'}${unit ? ' ' + unit : ''}${status ? ', ' + status[0] : ''}. Uitleg en verloop` : null"
     @click="info && $emit('toggle')" @keydown="info && key($event)">
     <div class="mt-head">
-      <span class="mt-label">{{ label }}</span>
+      <span class="mt-label"><i v-if="swatch >= 0" class="mt-sw" :class="`s${swatch % 4}`" aria-hidden="true"></i>{{ label }}</span>
       <span class="mt-status"><template v-if="status"><StatusDot :tone="status[1]" /><span class="mt-st-t">{{ status[0] }}</span></template></span>
       <svg v-if="info" class="mt-hint" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <circle cx="8" cy="8" r="6.5" /><path d="M8 7.2v4M8 4.6v.2" stroke-linecap="round" /></svg>

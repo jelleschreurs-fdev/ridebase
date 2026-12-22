@@ -8,7 +8,7 @@ import { insight } from '../lib/insight.js'
 import MoreToggle from './MoreToggle.vue'
 import MetricBoard from './MetricBoard.vue'
 import CardHead from './CardHead.vue'
-import StatusDot from './StatusDot.vue'
+import AdviceList from './AdviceList.vue'
 
 const b = computed(() => store.body)
 const hasLoad = computed(() => b.value?.series.some(x => x.load || x.missing))
@@ -51,10 +51,9 @@ const notes = computed(() => !narrow.value || open.value ? b.value.notes : [b.va
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
     <template v-else>
       <MetricBoard side :tiles="tiles" :overview="overview" overview-title="Per dag, laatste 4 weken" />
-      <div v-if="b.notes.length" class="card-sec card-notes">
-        <h3 class="mb-advice-h">Opmerkingen</h3>
-        <ul class="notes"><li v-for="n in notes" :key="n.text"><StatusDot :tone="n.level === 'warn' ? 'w' : 'b'" /><span>{{ n.text }}</span></li></ul>
-        <MoreToggle v-if="narrow && b.notes.length > 1" :open="open" more="Alle opmerkingen" less="Minder tonen" @toggle="open = !open" />
+      <div v-if="b.notes.length" class="card-notes">
+        <AdviceList title="Opmerkingen" :items="notes.map(n => ({ tone: n.level === 'warn' ? 'w' : 'b', text: n.text }))" />
+        <div v-if="narrow && b.notes.length > 1" class="card-more"><MoreToggle :open="open" more="Alle opmerkingen" less="Minder tonen" @toggle="open = !open" /></div>
       </div>
     </template>
   </section>

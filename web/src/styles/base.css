@@ -903,18 +903,20 @@ ol.steps li + li { margin-top: 4px; }
 .mc-gaxis span { position: absolute; transform: translateX(-50%); }
 .stack { display: grid; gap: 20px; max-width: 980px; }
 
-/* MetricBoard: adviezen als apart blok onder de tegels */
-.mb-advice { padding: 14px var(--pad) 16px; border-top: 1px solid var(--line); }
-.mb-advice-h { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
-.mb-advice ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.mb-advice button { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; width: calc(100% + 20px);
-  padding: 8px 10px; margin: 0 -10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-.mb-advice button .dot { flex: none; align-self: center; }
-.mb-advice button b { font-weight: 600; min-width: 110px; }
-.mb-advice button span:last-child { flex: 1 1 240px; }
-.mb-advice li.on button { background: color-mix(in srgb, var(--cobalt) 9%, transparent); }
-@media (hover: hover) { .mb-advice button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } }
-@media (max-width: 760px) { .mb-advice button b { min-width: 0; } .mb-advice button span:last-child { flex-basis: 100%; padding-left: 17px; } }
+/* AdviceList: advies en opmerkingen onder een bord, zelfde opbouw overal */
+.advice { padding: 16px var(--pad) 18px; border-top: 1px solid var(--line); }
+.advice-h { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+.advice ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.advice-row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; width: calc(100% + 20px);
+  padding: 8px 10px; margin: 0 -10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 14px; line-height: 1.45; text-align: left; }
+button.advice-row { cursor: pointer; }
+.advice-row .dot { flex: none; align-self: flex-start; margin-top: .5em; }
+.advice-row b { font-weight: 600; min-width: 110px; }
+.advice-row span:last-child { flex: 1 1 240px; }
+.advice li.on .advice-row { background: color-mix(in srgb, var(--cobalt) 9%, transparent); }
+@media (hover: hover) { button.advice-row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } }
+@media (max-width: 760px) { .advice-row b { min-width: 0; } .advice-row b + span:last-child { flex-basis: 100%; padding-left: 17px; } }
+.card-notes .card-more { padding: 0 var(--pad) 12px; }
 
 /* MetricBoard: één lijn tussen advies en uitleg; "Alles tonen" lijnt rechts uit met de kaartinhoud */
 .mb-info .mf-info { border-top: 0; padding-top: 0; }
@@ -924,11 +926,8 @@ ol.steps li + li { margin-top: 4px; }
 /* lucht onderaan elke kaart: het laatste blok raakt nooit de rand */
 .card > .card-sec:last-child { padding-bottom: var(--pad); }
 .card > .mboard:last-child .mb-info, .card > .mboard:last-child > :last-child { padding-bottom: var(--pad); }
-.card-notes { border-top: 1px solid var(--line); padding-top: 14px; }
-.card-notes .notes { margin-top: 0; gap: 10px; }
-.card-notes .mb-advice-h { margin-bottom: 10px; }
 
-/* MetricBoard side: tegels gestapeld in de rechterstrook van de grafiek (zelfde breedte als die strook: 124px) */
+/* MetricBoard side: tegels gestapeld in de rechterstrook van de grafiek (1/4 van de breedte) */
 .mboard { container-type: inline-size; }
 .mb-plot { position: relative; }
 .mb-side { display: grid; grid-template-columns: 1fr 1fr; margin: 12px calc(-1 * (var(--pad) - 14px)) 0; }
@@ -948,4 +947,12 @@ ol.steps li + li { margin-top: 4px; }
   .mb-plot.has-side .mc-legend, .mb-plot.has-side figcaption { padding-right: calc(25% + 8px); }
   .mb-side .mtile + .mtile { border-top: 1px solid var(--line); }
 }
-}
+
+/* lucht: onder de grafiek voor het advies begint, en tussen grafiek en tegels ernaast */
+.mb-chart { padding-bottom: 20px; }
+@container (min-width: 530px) { .mb-side { padding-left: 20px; } }
+.mt-sw { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin: 0 7px 3px 0; vertical-align: middle; background: var(--s0); }
+.mt-sw.s1 { background: var(--s1); } .mt-sw.s2 { background: var(--s2); } .mt-sw.s3 { background: var(--s3); }
+.mboard { --s0: #6E56CF; --s1: #C2416E; --s2: #1F8FA8; --s3: #8B7A1E; }
+:root[data-theme="dark"] .mboard { --s0: #A893F0; --s1: #EE7FA6; --s2: #5CC6DC; --s3: #CDBB55; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mboard { --s0: #A893F0; --s1: #EE7FA6; --s2: #5CC6DC; --s3: #CDBB55; } }

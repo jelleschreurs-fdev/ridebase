@@ -9,12 +9,13 @@ const props = defineProps({ chart: { type: Object, required: true } })
 const L = 8, T = 14, B = 28
 // één vaste rechterrand (goot) voor elke soort grafiek, zodat het tekenvlak overal even breed is als in het overzicht;
 // in de goot staan de labels (band, grens, eindlabels). Smaller op gsm.
-const gutter = (w, side = false) => (side && w >= 480 ? Math.round(w * 0.25) : w < 480 ? 92 : 124)
+// met tegels ernaast (side): 1/4 van de breedte plus 24px lucht tussen grafiek en tegels
+const gutter = (w, side = false) => (side && w >= 480 ? Math.round(w * 0.25) + 24 : w < 480 ? 92 : 124)
 // svg-eenheden = pixels: de breedte volgt de figuur, zodat tekst overal even groot blijft (geen opschalen op breed, geen krimpen op gsm)
 const dim = reactive({ w: 600, h: 220 }), fig = ref(null), ready = ref(false)
 let ro = null
 onMounted(() => {
-  const set = () => { const w = fig.value?.clientWidth || 600; dim.w = Math.max(280, Math.round(w)); dim.h = w < 480 ? 180 : 220 }
+  const set = () => { const w = fig.value?.clientWidth || 600; dim.w = Math.max(280, Math.round(w)); dim.h = w < 480 ? 180 : props.chart.tall ? 280 : 220 }
   // overgangen pas aanzetten na de eerste meting, anders 'zoomt' elke grafiek bij het laden van 600px naar de echte breedte
   set(); requestAnimationFrame(() => requestAnimationFrame(() => { ready.value = true }))
   if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(set); ro.observe(fig.value) }
@@ -176,12 +177,12 @@ const bars = computed(() => {
       <text class="mc-lbl" :x="L" :y="multi.top">{{ chart.upLabel || 'boven je gemiddelde' }}</text>
       <text class="mc-lbl" :x="L" :y="multi.bot">{{ chart.downLabel || 'onder je gemiddelde' }}</text>
       <template v-if="multi.band">
-        <text class="mc-lbl mc-in" :x="multi.xEnd + 10" :y="multi.band.hiY + 4">{{ multi.band.hi }}</text>
-        <text class="mc-lbl mc-in" :x="multi.xEnd + 10" :y="multi.band.loY + 4">{{ multi.band.lo }}</text>
+        <text class="mc-lbl mc-in" :x="sideOn ? multi.xEnd - 4 : multi.xEnd + 10" :y="sideOn ? multi.band.hiY + 14 : multi.band.hiY + 4" :text-anchor="sideOn ? 'end' : 'start'">{{ multi.band.hi }}</text>
+        <text class="mc-lbl mc-in" :x="sideOn ? multi.xEnd - 4 : multi.xEnd + 10" :y="sideOn ? multi.band.loY - 6 : multi.band.loY + 4" :text-anchor="sideOn ? 'end' : 'start'">{{ multi.band.lo }}</text>
       </template>
       <g v-for="w in multi.warn" :key="'w' + w.label" class="mc-in">
         <line class="mc-warn" :x1="L" :x2="multi.xEnd" :y1="w.y" :y2="w.y" />
-        <text class="mc-lbl warn" :x="multi.xEnd + 10" :y="w.y + 4">{{ w.label }}</text>
+        <text class="mc-lbl warn" :x="sideOn ? multi.xEnd - 4 : multi.xEnd + 10" :y="sideOn ? w.y - 5 : w.y + 4" :text-anchor="sideOn ? 'end' : 'start'">{{ w.label }}</text>
       </g>
       <g :clip-path="`url(#clip-${uid})`">
         <g v-for="l in multi.lines" :key="l.id" class="mc-ser" :class="[`s${l.k}`, { on: chart.hi === l.id || l.on, off: l.off }]">
@@ -194,7 +195,7 @@ const bars = computed(() => {
       </g>
       <template v-for="l in multi.lines" :key="'lbl' + l.id">
         <text v-if="l.on && l.last?.raw != null" class="mc-val mc-in" :x="l.last.x - 8" :y="l.last.y - 10" text-anchor="end">{{ multi.fmt(l.last.raw) }}</text>
-        <text v-if="l.last && !l.off && !multi.band" class="mc-slbl" :class="`s${l.k}`" :x="l.last.x + 10" :y="l.ly + 4">{{ l.label }}</text>
+        <text v-if="l.last && !l.off && !multi.band && !sideOn" class="mc-slbl" :class="`s${l.k}`" :x="l.last.x + 10" :y="l.ly + 4">{{ l.label }}</text>
       </template>
       <text v-for="t in multi.ticks" :key="t.x" class="mc-lbl" :x="t.x" :y="dim.h - 8" :text-anchor="t.x < 40 ? 'start' : t.x > multi.xEnd - 40 ? 'end' : 'middle'">{{ t.t }}</text>
     </svg>

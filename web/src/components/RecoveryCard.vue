@@ -50,7 +50,7 @@ const overview = computed(() => {
     <CardHead title="Herstel" hid="rec-h" sub="laatste 14 dagen" />
     <div v-if="!rec" class="body-empty">HRV, rusthartslag, slaap en Body Battery komen uit de Garmin Personal API.
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
-    <MetricBoard v-if="rec" :tiles="tiles" :overview="overview" overview-sub="elk cijfer tegenover je eigen gemiddelde van 14 dagen" />
+    <MetricBoard v-if="rec" side :tiles="tiles" :overview="overview" overview-sub="elk cijfer tegenover je eigen gemiddelde van 14 dagen" />
     <div v-if="rec && $slots.foot" class="card-sec"><slot name="foot" /></div>
   </section>
 </template>

@@ -10,6 +10,7 @@ import MetricChart from './MetricChart.vue'
 import MetricTile from './MetricTile.vue'
 import MetricInfo from './MetricInfo.vue'
 import StatusDot from './StatusDot.vue'
+import AdviceList from './AdviceList.vue'
 
 const props = defineProps({
   tiles: { type: Array, required: true },
@@ -29,7 +30,10 @@ const chart = computed(() => {
   if (zooms.value) return { ...props.overview, focus: { ...cur.value.chart, id: cur.value.id } }
   return cur.value ? cur.value.chart : props.overview && { ...props.overview, hi: hov.value }
 })
-const chartSide = computed(() => chart.value && props.side ? { ...chart.value, side: true } : chart.value)
+// kleur per cijfer als het overzicht meerdere lijnen heeft: de tegels werken dan ook als legende
+const swatch = id => props.overview?.kind === 'multi' ? props.overview.series.findIndex(x => x.id === id) : -1
+// met meer dan twee tegels ernaast wordt de grafiek hoger, zodat de gestapelde tegels geen leeg vak eronder laten
+const chartSide = computed(() => chart.value && props.side ? { ...chart.value, side: true, tall: props.tiles.length > 2 } : chart.value)
 const chartKey = computed(() => (zooms.value || !cur.value ? 'all' : sel.value))
 // adviezen staan als apart blok onder de tegels, niet meer in de tegels zelf
 const advice = computed(() => props.tiles.filter(t => t.ins?.kort))
@@ -55,8 +59,9 @@ const uid = `mb-${Math.random().toString(36).slice(2, 8)}`
       <div class="mb-plot" :class="{ 'has-side': side }">
         <MetricChart v-if="chart" :key="chartKey" :chart="chartSide" />
         <div v-if="side" class="mb-side" role="group" aria-label="Cijfers">
-          <MetricTile v-for="t in tiles" :key="t.id" :label="t.k" :value="t.v" :unit="t.u" :status="t.s"
-            :info="!!(t.chart || t.ins?.wat)" :open="sel === t.id" @toggle="tog(t.id)" />
+          <MetricTile v-for="t in tiles" :key="t.id" :compact="tiles.length > 2" :label="t.k" :value="t.v" :unit="t.u" :status="t.s" :swatch="swatch(t.id)"
+            :info="!!(t.chart || t.ins?.wat)" :open="sel === t.id" @toggle="tog(t.id)"
+            @mouseenter="hov = t.id" @mouseleave="hov = null" @focusin="hov = t.id" @focusout="hov = null" />
         </div>
       </div>
     </section>
@@ -65,16 +70,9 @@ const uid = `mb-${Math.random().toString(36).slice(2, 8)}`
         :info="!!(t.chart || t.ins?.wat)" :open="sel === t.id" @toggle="tog(t.id)"
         @mouseenter="hov = t.id" @mouseleave="hov = null" @focusin="hov = t.id" @focusout="hov = null" />
     </div>
-    <section v-if="advice.length" class="mb-advice" aria-label="Advies">
-      <h3 class="mb-advice-h">Advies</h3>
-      <ul>
-        <li v-for="t in advice" :key="t.id" :class="{ on: sel === t.id }">
-          <button type="button" :aria-pressed="sel === t.id" @click="tog(t.id)">
-            <StatusDot :tone="t.ins.tone" /><b>{{ t.k }}</b><span>{{ t.ins.kort }}</span>
-          </button>
-        </li>
-      </ul>
-    </section>
+    <AdviceList title="Advies" selectable :selected="sel" @pick="tog"
+      :items="advice.map(t => ({ id: t.id, tone: t.ins.tone, label: t.k, text: t.ins.kort }))" />
+    <slot name="after" />
     <div v-if="cur?.ins" class="mb-info"><MetricInfo :item="cur.ins" /></div>
   </div>
 </template>
