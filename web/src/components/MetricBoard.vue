@@ -55,7 +55,7 @@ const uid = `mb-${Math.random().toString(36).slice(2, 8)}`
       <div class="mb-plot" :class="{ 'has-side': side }">
         <MetricChart v-if="chart" :key="chartKey" :chart="chartSide" />
         <div v-if="side" class="mb-side" role="group" aria-label="Cijfers">
-          <MetricTile v-for="t in tiles" :key="t.id" compact :label="t.k" :value="t.v" :unit="t.u" :status="t.s"
+          <MetricTile v-for="t in tiles" :key="t.id" :label="t.k" :value="t.v" :unit="t.u" :status="t.s"
             :info="!!(t.chart || t.ins?.wat)" :open="sel === t.id" @toggle="tog(t.id)" />
         </div>
       </div>

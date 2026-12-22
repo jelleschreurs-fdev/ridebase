@@ -10,6 +10,10 @@ Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoo
 
 
 
+
+## 0.2.52
+- Belasting: grafiek en tegels in een verhouding 3/4 en 1/4 (met scheidingslijn); tegels weer op normale grootte.
+
 ## 0.2.51
 - Belasting: "Laatste 7 dagen" en "Tegenover 4 weken" staan gestapeld in de rechterstrook naast de grafiek (124 px, zelfde breedte als de labelstrook bij Herstel); de rij tegels eronder valt weg. Op gsm staan ze nog onder de grafiek.
 - "+x na uploaden" staat nu als advies onder de grafiek in plaats van in de tegel.

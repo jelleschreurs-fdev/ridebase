@@ -9,7 +9,7 @@ const props = defineProps({ chart: { type: Object, required: true } })
 const L = 8, T = 14, B = 28
 // één vaste rechterrand (goot) voor elke soort grafiek, zodat het tekenvlak overal even breed is als in het overzicht;
 // in de goot staan de labels (band, grens, eindlabels). Smaller op gsm.
-const gutter = w => (w < 480 ? 92 : 124)
+const gutter = (w, side = false) => (side && w >= 480 ? Math.round(w * 0.25) : w < 480 ? 92 : 124)
 // svg-eenheden = pixels: de breedte volgt de figuur, zodat tekst overal even groot blijft (geen opschalen op breed, geen krimpen op gsm)
 const dim = reactive({ w: 600, h: 220 }), fig = ref(null), ready = ref(false)
 let ro = null
@@ -20,12 +20,12 @@ onMounted(() => {
   if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(set); ro.observe(fig.value) }
 })
 onBeforeUnmount(() => ro?.disconnect())
-const gut = computed(() => gutter(dim.w))
-// staan er tegels in de rechterstrook (MetricBoard side, vanaf 480px tekenbreedte), dan blijft de strook vrij van labels
+const gut = computed(() => gutter(dim.w, !!props.chart.side))
+// staan er tegels in de rechterstrook (MetricBoard side, vanaf 480px tekenbreedte), dan is die strook 1/4 van de breedte en vrij van labels
 const sideOn = computed(() => !!props.chart.side && dim.w >= 480)
 
 const line = computed(() => {
-  const W = dim.w, H = dim.h, R = gutter(W)
+  const W = dim.w, H = dim.h, R = gutter(W, !!props.chart.side)
   const c = props.chart; if (c.kind !== 'line') return null
   const v = c.values.map(x => (x == null || !isFinite(x) ? null : x)), ok = v.filter(x => x != null)
   if (ok.length < 2) return null
@@ -82,7 +82,7 @@ const legend = computed(() => {
 // (CSS-overgang op het pad), de andere vervagen en vallen buiten beeld waar ze te ver afwijken. Band, grens en
 // waarden worden omgerekend naar dezelfde schaal en tonen rechts hun echte eenheid.
 const multi = computed(() => {
-  const W = dim.w, H = dim.h, R = gutter(W)
+  const W = dim.w, H = dim.h, R = gutter(W, !!props.chart.side)
   const c = props.chart; if (c.kind !== 'multi') return null
   const ser = (c.series || []).filter(x => x.values?.some(v => v != null))
   const all = ser.flatMap(x => x.values.filter(v => v != null))
@@ -140,7 +140,7 @@ const gauge = computed(() => {
 })
 const uid = Math.random().toString(36).slice(2, 8)
 const bars = computed(() => {
-  const W = dim.w, H = dim.h, R = gutter(W)
+  const W = dim.w, H = dim.h, R = gutter(W, !!props.chart.side)
   const c = props.chart; if (c.kind !== 'bars') return null
   const ex = c.extra || []
   const max = Math.max(...c.values.map((v, i) => v + (ex[i] || 0)), 1), n = c.values.length, bw = (W - L - R) / n, sc = (H - T - B) / max
