@@ -15,6 +15,12 @@ Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoo
 
 
 
+
+## 0.2.57
+- Overzichtsgrafiek in een rijkere stijl: vloeiende lijnen die exact door elk punt gaan zonder over te schieten (monotone interpolatie, `lib/smooth.js` met tests), zachte kleurvlakken tot de gemiddelde-lijn die in elkaar overvloeien (overlay: multiply in licht, screen in donker), en een zachte halo rond het laatste punt.
+- De gemiddelde-lijn is een kleurverloop van de vier cijfers (ook in de legende).
+- Hover of inzoomen licht het vlak van dat cijfer sterker op; de andere vervagen.
+
 ## 0.2.56
 - Tegels in een bord tonen een algemene status met gekleurd bolletje: Goed (groen), Normaal (blauw), Let op (oranje). Zelfde woorden voor elk cijfer; de details staan in het advies en de uitleg. Geen kleurbol per cijfer meer in de tegels (de legende onder de grafiek blijft).
 - Belasting: de meter "Tegenover 4 weken" staat verticaal gecentreerd naast de tegels.

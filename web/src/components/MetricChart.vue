@@ -5,6 +5,7 @@
 // 'gauge' (value, band [lo,hi], min, max, fmt, next: waarde na uploaden, bandLabel),
 // 'multi' (series [{id,label,values}] op één gedeelde as, labels, zero + zeroLabel, unit, hi: id om uit te lichten, upLabel/downLabel).
 import { computed, reactive, ref, onMounted, onBeforeUnmount } from 'vue'
+import { smoothPath, areaPath, runs } from '../lib/smooth.js'
 const props = defineProps({ chart: { type: Object, required: true } })
 const L = 8, T = 14, B = 28
 // één vaste rechterrand (goot) voor elke soort grafiek, zodat het tekenvlak overal even breed is als in het overzicht;
@@ -112,15 +113,14 @@ const multi = computed(() => {
     const m = Math.max(5, ...all.map(Math.abs)) * 1.15; lo = -m; hi = m
   }
   const y = val => T + (1 - (val - lo) / (hi - lo)) * (H - T - B)
+  const zeroY = y(0)
   const lines = ser.map((sr, k) => {
-    let d = '', pen = false, last = null; const pts = []
-    sr.values.forEach((val, i) => {
-      if (val == null) { pen = false; return }
-      const p = { x: x(i), y: y(val), i, raw: f && sr.id === f.id ? f.values[i] : null }
-      d += (pen ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); pen = true; last = p; pts.push(p)
-    })
+    const all = sr.values.map((val, i) => (val == null ? null : { x: x(i), y: y(val), i, raw: f && sr.id === f.id ? f.values[i] : null }))
+    const pts = all.filter(Boolean), parts = runs(all)
     const on = !!f && sr.id === f.id
-    return { id: sr.id, label: sr.label, k: k % 4, on, off: !!f && !on, d, last, pts }
+    // vloeiende lijn (gaat door elk punt, schiet niet over) en een zacht vlak tot de gemiddelde-lijn
+    return { id: sr.id, label: sr.label, k: k % 4, on, off: !!f && !on, last: pts[pts.length - 1] || null, pts,
+      d: parts.map(smoothPath).join(''), area: parts.map(r => areaPath(r, zeroY)).join('') }
   })
   const ends = lines.filter(l => l.last && !l.off).sort((a, b) => a.last.y - b.last.y)
   for (let i = 1; i < ends.length; i++) ends[i].ly = Math.max(ends[i].last.y, (ends[i - 1].ly ?? ends[i - 1].last.y) + 15)
@@ -179,9 +179,18 @@ const bars = computed(() => {
     </svg>
     <svg v-else-if="multi" :viewBox="`0 0 ${dim.w} ${dim.h}`" role="img" :aria-label="chart.focus?.aria || chart.aria || 'Overzicht'"
       class="mc-multi" :class="{ lit: chart.hi && !multi.focus, zoom: multi.focus }">
-      <defs><clipPath :id="`clip-${uid}`"><rect :x="0" :y="T" :width="multi.xEnd + 6" :height="multi.plotH" /></clipPath></defs>
+      <defs>
+        <clipPath :id="`clip-${uid}`"><rect :x="0" :y="T" :width="multi.xEnd + 6" :height="multi.plotH" /></clipPath>
+        <!-- gemiddelde-lijn: een mengeling van de kleuren van alle cijfers -->
+        <linearGradient :id="`avg-${uid}`" gradientUnits="userSpaceOnUse" :x1="L" :x2="multi.xEnd" y1="0" y2="0">
+          <stop offset="0" class="mc-gs0" /><stop offset=".33" class="mc-gs1" /><stop offset=".66" class="mc-gs2" /><stop offset="1" class="mc-gs3" />
+        </linearGradient>
+      </defs>
       <rect class="mc-band mc-fade" :class="{ in: multi.band }" :x="L" :width="multi.xEnd - L" :y="multi.band?.y ?? multi.zero" :height="multi.band?.h ?? 0" />
-      <line class="mc-ref" :x1="L" :x2="multi.xEnd" :y1="multi.zero" :y2="multi.zero" />
+      <g :clip-path="`url(#clip-${uid})`" class="mc-areas">
+        <path v-for="l in multi.lines" :key="'a' + l.id" class="mc-area" :class="[`s${l.k}`, { on: chart.hi === l.id || l.on, off: l.off }]" :style="{ d: `path('${l.area || 'M0 0'}')` }" />
+      </g>
+      <line class="mc-ref mc-avg" :x1="L" :x2="multi.xEnd" :y1="multi.zero" :y2="multi.zero" :stroke="`url(#avg-${uid})`" />
       <text class="mc-lbl" :x="L" :y="multi.top">{{ chart.upLabel || 'boven gemiddelde' }}</text>
       <text class="mc-lbl" :x="L" :y="multi.bot">{{ chart.downLabel || 'onder gemiddelde' }}</text>
       <template v-if="multi.band">
@@ -198,7 +207,10 @@ const bars = computed(() => {
           <template v-if="l.on">
             <circle v-for="p in l.pts" :key="p.i" class="mc-spt" :class="{ last: p === l.last }" :cx="p.x" :cy="p.y" :r="p === l.last ? 5 : 2.5" />
           </template>
-          <circle v-else-if="l.last" class="mc-send" :cx="l.last.x" :cy="l.last.y" r="4" />
+          <template v-else-if="l.last">
+            <circle class="mc-halo" :cx="l.last.x" :cy="l.last.y" r="9" />
+            <circle class="mc-send" :cx="l.last.x" :cy="l.last.y" r="4" />
+          </template>
         </g>
       </g>
       <template v-for="l in multi.lines" :key="'lbl' + l.id">

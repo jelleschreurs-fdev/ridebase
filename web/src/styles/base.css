@@ -974,3 +974,23 @@ button.advice-row { cursor: pointer; }
 @container (min-width: 530px) {
   .mb-plot.has-side > .mchart.k-gauge { align-self: stretch; display: flex; flex-direction: column; justify-content: center; min-height: 100%; }
 }
+
+/* ---------- overzichtsgrafiek, high-end: vloeiende lijnen, zachte vlakken die in elkaar overvloeien,
+   gemiddelde-lijn als kleurverloop van alle cijfers, zachte halo rond het laatste punt ---------- */
+.mc-gs0 { stop-color: var(--s0); } .mc-gs1 { stop-color: var(--s1); } .mc-gs2 { stop-color: var(--s2); } .mc-gs3 { stop-color: var(--s3); }
+.mc-multi .mc-avg { stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .95; }
+.mc-area { fill: var(--c); opacity: .07; mix-blend-mode: multiply; transition: opacity .25s ease; }
+.mc-area.s1 { --c: var(--s1); } .mc-area.s2 { --c: var(--s2); } .mc-area.s3 { --c: var(--s3); } .mc-area { --c: var(--s0); }
+.mc-area.s1, .mc-area.s2, .mc-area.s3 { fill: var(--c); }
+.mchart.ready .mc-area { transition: d .3s cubic-bezier(.4, 0, .2, 1), opacity .25s ease; }
+.mc-multi.lit .mc-area:not(.on) { opacity: .02; }
+.mc-multi.lit .mc-area.on, .mc-multi.zoom .mc-area.on { opacity: .16; }
+.mc-multi.zoom .mc-area.off { opacity: 0; }
+:root[data-theme="dark"] .mc-area { mix-blend-mode: screen; opacity: .1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mc-area { mix-blend-mode: screen; opacity: .1; } }
+.mc-sline { stroke-width: 2.25; }
+.mc-halo { fill: var(--c); opacity: .18; }
+.mchart.ready .mc-halo { transition: cx .3s cubic-bezier(.4, 0, .2, 1), cy .3s cubic-bezier(.4, 0, .2, 1); }
+.mc-legend i.ref { height: 2px; border: 0; background: linear-gradient(90deg, var(--s0), var(--s1), var(--s2), var(--s3));
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 7px); mask: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 7px); }
+@media (prefers-reduced-motion: reduce) { .mchart.ready .mc-area, .mchart.ready .mc-halo { transition: none; } }
