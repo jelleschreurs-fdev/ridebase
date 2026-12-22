@@ -858,14 +858,17 @@ ol.steps li + li { margin-top: 4px; }
 .mc-sline { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; transition: opacity .3s, stroke-width .15s; }
 .mchart.ready .mc-sline { transition: d .45s ease, opacity .3s, stroke-width .15s; }
 .mc-ser { transition: opacity .3s ease; }
-.mc-ser.off { opacity: 0; pointer-events: none; }
+.mc-ser.off { opacity: .16; pointer-events: none; }
 .mc-multi.zoom .mc-ser.on .mc-sline { stroke-width: 2.5; }
 .mc-spt { fill: var(--c); animation: mc-in .35s .25s both; }
 .mc-spt.last { fill: var(--cobalt); stroke: var(--solid); stroke-width: 2; }
 .mchart.ready .mc-send { transition: cx .45s ease, cy .45s ease; }
 .mc-fade { opacity: 0; transition: opacity .3s ease; }
 .mc-fade.in { opacity: 1; }
-.mc-multi .mc-val, .mc-multi .mc-warn, .mc-multi .mc-lbl.warn { animation: mc-in .35s .25s both; }
+.mc-multi .mc-in { animation: mc-in .35s .3s both; }
+.mc-slbl.s0 { fill: var(--s0); } .mc-slbl.s1 { fill: var(--s1); } .mc-slbl.s2 { fill: var(--s2); } .mc-slbl.s3 { fill: var(--s3); }
+.mc-multi .mc-ref { transition: none; }
+.mchart.ready .mc-band { transition: y .45s ease, height .45s ease, opacity .3s ease; }
 @keyframes mc-in { from { opacity: 0; } to { opacity: 1; } }
 .mc-legend i.data.s0 { background: var(--s0); } .mc-legend i.data.s1 { background: var(--s1); }
 .mc-legend i.data.s2 { background: var(--s2); } .mc-legend i.data.s3 { background: var(--s3); }
@@ -873,7 +876,7 @@ ol.steps li + li { margin-top: 4px; }
 .mc-slbl { font: 600 12px var(--font, system-ui); fill: var(--c); }
 .mc-multi.lit .mc-ser:not(.on) { opacity: .22; }
 .mc-multi.lit .mc-ser.on .mc-sline { stroke-width: 3; }
-@media (prefers-reduced-motion: reduce) { .mc-sline, .mchart.ready .mc-sline, .mc-ser, .mchart.ready .mc-send, .mc-fade { transition: none; } .mc-spt, .mc-multi .mc-val, .mc-multi .mc-warn, .mc-multi .mc-lbl.warn { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mc-sline, .mchart.ready .mc-sline, .mc-ser, .mchart.ready .mc-send, .mc-fade { transition: none; } .mc-spt, .mc-multi .mc-in { animation: none; } .mchart.ready .mc-band { transition: none; } }
 
 /* smalle tegel (bv. 4 naast elkaar): status op een eigen regel onder de naam, zodat niets wordt afgekapt */
 .card .mtile { container-type: inline-size; }
@@ -912,3 +915,8 @@ ol.steps li + li { margin-top: 4px; }
 .mb-advice li.on button { background: color-mix(in srgb, var(--cobalt) 9%, transparent); }
 @media (hover: hover) { .mb-advice button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); } }
 @media (max-width: 760px) { .mb-advice button b { min-width: 0; } .mb-advice button span:last-child { flex-basis: 100%; padding-left: 17px; } }
+
+/* MetricBoard: één lijn tussen advies en uitleg; "Alles tonen" lijnt rechts uit met de kaartinhoud */
+.mb-info .mf-info { border-top: 0; padding-top: 0; }
+.mb-info { padding-top: 16px; }
+.mb-back { margin-right: -8px; }

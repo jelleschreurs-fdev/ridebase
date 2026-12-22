@@ -59,57 +59,70 @@ const legend = computed(() => {
     out.push({ k: 'good', t: c.bandLabel || 'gezond bereik' }, { k: 'now', t: c.nowLabel || 'nu' })
     if (c.next != null) out.push({ k: 'goodbar', t: c.nextLabel || 'na uploaden' })
   }
-  if (c.kind === 'multi' && c.focus) {
-    const k = (c.series || []).findIndex(x => x.id === c.focus.id) % 4
-    out.push({ k: `data s${k}`, t: c.focus.dataLabel || 'gemeten' }, { k: 'now', t: c.focus.nowLabel || 'nu' })
-    if (c.focus.band) out.push({ k: 'good', t: c.focus.bandLabel || 'jouw normaal' })
-    for (const w of c.focus.warn || []) out.push({ k: 'warn', t: w.legend || w.label })
-  } else if (c.kind === 'multi') out.push({ k: 'ref', t: c.zeroLabel || 'je normaal' })
+  if (c.kind === 'multi') {
+    out.push({ k: 'ref', t: c.zeroLabel || 'je normaal' })
+    if (c.focus) {
+      out.push({ k: 'now', t: c.focus.nowLabel || 'nu' })
+      if (c.focus.band) out.push({ k: 'good', t: c.focus.bandLabel || 'jouw normaal' })
+      for (const w of c.focus.warn || []) out.push({ k: 'warn', t: w.legend || w.label })
+    }
+  }
   if (c.kind === 'zones') out.push({ k: 'goodbar', t: 'rustig: je basis' }, { k: 'databar', t: 'stevig' }, { k: 'warnbar', t: 'zwaar: vraagt herstel' })
   return out
 })
-// meerdere reeksen op één as; elke reeks krijgt een eigen kleur en een label aan het eind van de lijn.
-// chart.focus = { id, values, band, bandLabel, warn, fmt, nowLabel }: inzoomen op één reeks in zijn eigen eenheid;
-// de andere reeksen vervagen en de lijn schuift (via een CSS-overgang op het pad) naar zijn echte waarden.
+// meerdere reeksen op één as (afwijking van ieders eigen gemiddelde, %); elke reeks een eigen kleur en een eindlabel.
+// chart.focus = { id, values (echte waarden), band, bandLabel, warn, fmt, nowLabel }: inzoomen in DEZELFDE grafiek.
+// Het assenstelsel blijft hetzelfde, alleen het bereik van de y-as krimpt rond de gekozen lijn. Alle lijnen schuiven mee
+// (CSS-overgang op het pad), de andere vervagen en vallen buiten beeld waar ze te ver afwijken. Band, grens en
+// waarden worden omgerekend naar dezelfde schaal en tonen rechts hun echte eenheid.
 const multi = computed(() => {
   const W = dim.w, H = dim.h
   const c = props.chart; if (c.kind !== 'multi') return null
   const ser = (c.series || []).filter(x => x.values?.some(v => v != null))
   const all = ser.flatMap(x => x.values.filter(v => v != null))
   if (!all.length) return null
-  const m = Math.max(5, ...all.map(Math.abs)) * 1.15, R2 = 124
-  const n = Math.max(...ser.map(x => x.values.length))
+  const R2 = 124, n = Math.max(...ser.map(x => x.values.length))
   const x = i => L + (n === 1 ? 0 : i / (n - 1)) * (W - L - R2)
-  const yr = val => T + (1 - (val + m) / (2 * m)) * (H - T - B)
-  const f = c.focus && ser.some(sr => sr.id === c.focus.id) && c.focus.values?.some(v => v != null) ? c.focus : null
-  let yf = null, fmt = v => Math.round(v)
+  const fs = c.focus && ser.find(sr => sr.id === c.focus.id)
+  const raw = fs && c.focus.values?.filter(v => v != null)
+  const f = fs && raw?.length >= 2 ? c.focus : null
+  // omrekenen echte waarde -> % van het eigen gemiddelde, zoals de reeks zelf
+  let toRel = null, fmt = v => Math.round(v)
   if (f) {
-    const ok = f.values.filter(v => v != null)
-    const extra = [...(f.band || []), ...(f.warn || []).map(w => w.v)].filter(v => v != null)
-    let lo = Math.min(...ok, ...extra), hi = Math.max(...ok, ...extra)
-    const pad = (hi - lo || Math.abs(hi) || 1) * 0.12; lo -= pad; hi += pad
-    yf = val => T + (1 - (val - lo) / (hi - lo)) * (H - T - B)
+    const avg = raw.reduce((p, q) => p + q, 0) / raw.length, sign = fs.invert ? -1 : 1
+    toRel = v => ((v - avg) / avg) * 100 * sign
     if (f.fmt) fmt = f.fmt
   }
-  const path = (vals, y) => {
-    let d = '', pen = false, last = null; const pts = []
-    vals.forEach((val, i) => { if (val == null) { pen = false; return } const p = { x: x(i), y: y(val), val, i }; d += (pen ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); pen = true; last = p; pts.push(p) })
-    return { d, last, pts }
+  let lo, hi
+  if (f) {
+    const pts = [...fs.values.filter(v => v != null), ...(f.band || []).map(toRel), ...(f.warn || []).map(w => toRel(w.v))]
+    lo = Math.min(...pts); hi = Math.max(...pts)
+    const pad = (hi - lo || 1) * 0.14; lo -= pad; hi += pad
+  } else {
+    const m = Math.max(5, ...all.map(Math.abs)) * 1.15; lo = -m; hi = m
   }
+  const y = val => T + (1 - (val - lo) / (hi - lo)) * (H - T - B)
   const lines = ser.map((sr, k) => {
-    const on = f && sr.id === f.id
-    const p = on ? path(f.values, yf) : path(sr.values, yr)
-    return { id: sr.id, label: sr.label, k: k % 4, on, off: f && !on, ...p }
+    let d = '', pen = false, last = null; const pts = []
+    sr.values.forEach((val, i) => {
+      if (val == null) { pen = false; return }
+      const p = { x: x(i), y: y(val), i, raw: f && sr.id === f.id ? f.values[i] : null }
+      d += (pen ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); pen = true; last = p; pts.push(p)
+    })
+    const on = !!f && sr.id === f.id
+    return { id: sr.id, label: sr.label, k: k % 4, on, off: !!f && !on, d, last, pts }
   })
   const ends = lines.filter(l => l.last && !l.off).sort((a, b) => a.last.y - b.last.y)
   for (let i = 1; i < ends.length; i++) ends[i].ly = Math.max(ends[i].last.y, (ends[i - 1].ly ?? ends[i - 1].last.y) + 15)
   for (const e of ends) e.ly = Math.min(e.ly ?? e.last.y, H - B - 2)
   const labels = c.labels || []
   const ticks = [0, Math.floor((n - 1) / 2), n - 1].filter((t, i, a) => a.indexOf(t) === i && labels[t]).map(t => ({ x: x(t), t: labels[t] }))
+  // band: label hoort bij de rand waar die waarde echt ligt (bij een omgekeerde reeks staat de laagste waarde bovenaan)
+  const bandE = f?.band ? f.band.map(v => ({ v, y: y(toRel(v)) })).sort((p, q) => p.y - q.y) : null
   return {
-    lines, ticks, zero: yr(0), top: yr(m * 0.8), bot: yr(-m * 0.8), R2, xEnd: W - R2, focus: !!f, fmt,
-    band: f?.band ? { y: yf(f.band[1]), h: yf(f.band[0]) - yf(f.band[1]), lo: fmt(f.band[0]), hi: fmt(f.band[1]) } : null,
-    warn: (f?.warn || []).map(w => ({ y: yf(w.v), label: w.label })),
+    lines, ticks, zero: y(0), top: T + 12, bot: H - B - 6, R2, xEnd: W - R2, focus: !!f, fmt, plotH: H - T - B,
+    band: bandE ? { y: bandE[0].y, h: bandE[1].y - bandE[0].y, hiY: bandE[0].y, loY: bandE[1].y, hi: fmt(bandE[0].v), lo: fmt(bandE[1].v) } : null,
+    warn: (f?.warn || []).map(w => ({ y: y(toRel(w.v)), label: w.label })),
   }
 })
 const gauge = computed(() => {
@@ -151,31 +164,32 @@ const bars = computed(() => {
     </svg>
     <svg v-else-if="multi" :viewBox="`0 0 ${dim.w} ${dim.h}`" role="img" :aria-label="chart.focus?.aria || chart.aria || 'Overzicht'"
       class="mc-multi" :class="{ lit: chart.hi && !multi.focus, zoom: multi.focus }">
+      <defs><clipPath :id="`clip-${uid}`"><rect :x="0" :y="T" :width="multi.xEnd + 6" :height="multi.plotH" /></clipPath></defs>
       <rect class="mc-band mc-fade" :class="{ in: multi.band }" :x="L" :width="multi.xEnd - L" :y="multi.band?.y ?? multi.zero" :height="multi.band?.h ?? 0" />
+      <line class="mc-ref" :x1="L" :x2="multi.xEnd" :y1="multi.zero" :y2="multi.zero" />
+      <text class="mc-lbl" :x="L" :y="multi.top">{{ chart.upLabel || 'beter dan normaal' }}</text>
+      <text class="mc-lbl" :x="L" :y="multi.bot">{{ chart.downLabel || 'minder dan normaal' }}</text>
       <template v-if="multi.band">
-        <text class="mc-lbl" :x="multi.xEnd + 8" :y="multi.band.y + 4">{{ multi.band.hi }}</text>
-        <text class="mc-lbl" :x="multi.xEnd + 8" :y="multi.band.y + multi.band.h + 4">{{ multi.band.lo }}</text>
+        <text class="mc-lbl mc-in" :x="multi.xEnd + 10" :y="multi.band.hiY + 4">{{ multi.band.hi }}</text>
+        <text class="mc-lbl mc-in" :x="multi.xEnd + 10" :y="multi.band.loY + 4">{{ multi.band.lo }}</text>
       </template>
-      <g v-for="w in multi.warn" :key="'w' + w.label">
+      <g v-for="w in multi.warn" :key="'w' + w.label" class="mc-in">
         <line class="mc-warn" :x1="L" :x2="multi.xEnd" :y1="w.y" :y2="w.y" />
-        <text class="mc-lbl warn" :x="multi.xEnd + 8" :y="w.y + 4">{{ w.label }}</text>
+        <text class="mc-lbl warn" :x="multi.xEnd + 10" :y="w.y + 4">{{ w.label }}</text>
       </g>
-      <g class="mc-fade" :class="{ in: !multi.focus }">
-        <line class="mc-ref" :x1="L" :x2="multi.xEnd" :y1="multi.zero" :y2="multi.zero" />
-        <text class="mc-lbl" :x="L" :y="multi.top">{{ chart.upLabel || 'beter dan normaal' }}</text>
-        <text class="mc-lbl" :x="L" :y="multi.bot + 10">{{ chart.downLabel || 'minder dan normaal' }}</text>
+      <g :clip-path="`url(#clip-${uid})`">
+        <g v-for="l in multi.lines" :key="l.id" class="mc-ser" :class="[`s${l.k}`, { on: chart.hi === l.id || l.on, off: l.off }]">
+          <path class="mc-sline" :style="{ d: `path('${l.d}')` }" />
+          <template v-if="l.on">
+            <circle v-for="p in l.pts" :key="p.i" class="mc-spt" :class="{ last: p === l.last }" :cx="p.x" :cy="p.y" :r="p === l.last ? 5 : 2.5" />
+          </template>
+          <circle v-else-if="l.last" class="mc-send" :cx="l.last.x" :cy="l.last.y" r="4" />
+        </g>
       </g>
-      <g v-for="l in multi.lines" :key="l.id" class="mc-ser" :class="[`s${l.k}`, { on: chart.hi === l.id || l.on, off: l.off }]">
-        <path class="mc-sline" :style="{ d: `path('${l.d}')` }" />
-        <template v-if="l.on">
-          <circle v-for="p in l.pts" :key="p.i" class="mc-spt" :class="{ last: p === l.last }" :cx="p.x" :cy="p.y" :r="p === l.last ? 5 : 2.5" />
-          <text class="mc-val" :x="l.last.x - 8" :y="l.last.y - 10" text-anchor="end">{{ multi.fmt(l.last.val) }}</text>
-        </template>
-        <template v-else-if="l.last">
-          <circle class="mc-send" :cx="l.last.x" :cy="l.last.y" r="4" />
-          <text v-if="!l.off" class="mc-slbl" :x="l.last.x + 10" :y="l.ly + 4">{{ l.label }}</text>
-        </template>
-      </g>
+      <template v-for="l in multi.lines" :key="'lbl' + l.id">
+        <text v-if="l.on && l.last?.raw != null" class="mc-val mc-in" :x="l.last.x - 8" :y="l.last.y - 10" text-anchor="end">{{ multi.fmt(l.last.raw) }}</text>
+        <text v-if="l.last && !l.off && !multi.band" class="mc-slbl" :class="`s${l.k}`" :x="l.last.x + 10" :y="l.ly + 4">{{ l.label }}</text>
+      </template>
       <text v-for="t in multi.ticks" :key="t.x" class="mc-lbl" :x="t.x" :y="dim.h - 8" :text-anchor="t.x < 40 ? 'start' : t.x > multi.xEnd - 40 ? 'end' : 'middle'">{{ t.t }}</text>
     </svg>
     <svg v-else-if="bars" :viewBox="`0 0 ${dim.w} ${dim.h}`" role="img" :aria-label="chart.aria || 'Verloop'">
@@ -207,7 +221,6 @@ const bars = computed(() => {
     <ul v-if="legend.length" class="mc-legend" aria-label="Legende">
       <li v-for="l in legend" :key="l.k + l.t"><i :class="l.k" aria-hidden="true"></i>{{ l.t }}</li>
     </ul>
-    <figcaption v-if="multi && chart.focus?.caption">{{ chart.focus.caption }}</figcaption>
-    <figcaption v-else-if="chart.caption && (line || bars || multi || gauge || !['line', 'multi', 'gauge', 'bars'].includes(chart.kind))">{{ chart.caption }}</figcaption>
+    <figcaption v-if="chart.caption && (line || bars || multi || gauge || !['line', 'multi', 'gauge', 'bars'].includes(chart.kind))">{{ chart.caption }}</figcaption>
   </figure>
 </template>

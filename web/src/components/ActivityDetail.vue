@@ -46,7 +46,7 @@ const extras = computed(() => {
 })
 // overzicht: tempo of snelheid en hartslag over je vorige sessies, tegenover hun gemiddelde; omhoog = beter
 const overview = computed(() => {
-  const ser = tiles.value.filter(t => t.hist).map(t => ({ id: t.id, label: t.k, values: relSeries(t.hist.values, { invert: t.id === 'pace' || t.id === 'hr' }) })).filter(x => x.values)
+  const ser = tiles.value.filter(t => t.hist).map(t => ({ id: t.id, label: t.k, values: relSeries(t.hist.values, { invert: t.id === 'pace' || t.id === 'hr' }), invert: t.id === 'pace' || t.id === 'hr' })).filter(x => x.values)
   if (ser.length < 1) return null
   const h = tiles.value.find(t => t.hist).hist
   return { kind: 'multi', series: ser, labels: h.dates.map(dlabel), zeroLabel: `gemiddelde van deze ${many.value}`,

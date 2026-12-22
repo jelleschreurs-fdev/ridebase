@@ -27,15 +27,14 @@ function metricOf (t) {
   const bandLabel = { hrv: 'jouw normaal', rhr: 'jouw normaal (±3 slagen)', sleep: 'goed (60 of meer)', bb: 'goed opgeladen (50 of meer)' }[t.id]
   const warn = t.id === 'rhr' && a != null ? [{ v: a + 5, label: '+5', legend: '5 slagen boven normaal: opletten' }]
     : t.id === 'sleep' ? [{ v: 60, label: '60', legend: 'onder 60: matige nacht' }] : t.id === 'bb' ? [{ v: 50, label: '50', legend: 'onder 50: weinig opgeladen' }] : []
-  const cap = { hrv: 'Laatste 14 nachten.', rhr: 'Laatste 14 nachten.', sleep: 'Laatste 14 nachten.', bb: 'Hoogste stand per dag, laatste 14 dagen.' }[t.id]
-  return { item: t.ins, value: t.v, unit: t.u, chart: ser.length > 1 ? { kind: 'line', values: ser, labels: dayLabels(ser.length, store.body?.to), band, bandLabel, warn, nowLabel: 'vannacht', caption: cap, aria: `${t.k}, laatste 14 dagen` } : null }
+  return { item: t.ins, value: t.v, unit: t.u, chart: ser.length > 1 ? { kind: 'line', values: ser, labels: dayLabels(ser.length, store.body?.to), band, bandLabel, warn, nowLabel: 'vannacht', aria: `${t.k}, laatste 14 dagen` } : null }
 }
 // overzicht: alle vier op één as, als afwijking van je eigen gemiddelde over 14 dagen; omhoog = beter
 const overview = computed(() => {
   const r = rec.value; if (!r) return null
   const series = [
     { id: 'hrv', label: 'HRV', values: relSeries(r.hrv_series) },
-    { id: 'rhr', label: 'Rusthartslag', values: relSeries(r.rhr_series, { invert: true }) },
+    { id: 'rhr', label: 'Rusthartslag', values: relSeries(r.rhr_series, { invert: true }), invert: true },
     { id: 'sleep', label: 'Slaap', values: relSeries(r.sleep_score_series) },
     { id: 'bb', label: 'Body Battery', values: relSeries(r.bb_max_series) },
   ].filter(x => x.values)
