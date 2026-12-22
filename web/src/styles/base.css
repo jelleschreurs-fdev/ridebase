@@ -789,6 +789,8 @@ ol.steps li + li { margin-top: 4px; }
 @media (max-width: 760px) {
   .mc-lbl { font-size: 19px; }
   .mc-val { font-size: 24px; }
+  .mc-slbl { font-size: 17px; }
+  .mc-sline { stroke-width: 3; }
   .mc-line { stroke-width: 3; }
 }
 
@@ -826,7 +828,7 @@ ol.steps li + li { margin-top: 4px; }
 .mt-st-t { overflow: hidden; text-overflow: ellipsis; }
 .mt-hint { display: block; width: 11px; height: 11px; opacity: .5; }
 /* klikbare tegel: desktop toont het via hover, touch via het kleine ⓘ */
-.card .mtile.clickable { cursor: pointer; transition: background-color .15s ease; border-radius: 10px; }
+.card .mtile.clickable { cursor: pointer; transition: background-color .15s ease; }
 .card .mtile.clickable:focus-visible { outline: 2px solid var(--cobalt); outline-offset: -2px; }
 @media (hover: hover) {
   .mt-hint { display: none; }
@@ -842,6 +844,36 @@ ol.steps li + li { margin-top: 4px; }
 .mt-spark rect { fill: color-mix(in srgb, var(--add) 16%, transparent); }
 .mt-advice { display: flex; align-items: flex-start; gap: 6px; margin: 2px 0 0; min-height: calc(2 * 1.35em); font-size: 12px; line-height: 1.35; color: var(--ink); }
 .mt-advice .dot { flex: none; width: 7px; height: 7px; margin-top: .45em; }
-@media (max-width: 760px) {
-  .mt-st-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* gsm: status als bolletje, tekst blijft voor schermlezers */
+
+/* ---------- MetricBoard: één grafiek bovenaan, tegels eronder, uitleg onderaan ---------- */
+.mb-chart { padding: 8px var(--pad) 4px; }
+.mb-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 32px; margin-bottom: 4px; }
+.mb-t { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.mb-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.mb-back { flex: none; }
+.card .tiles.mb-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mb-info { padding: 4px var(--pad) var(--pad); border-top: 1px solid var(--line); }
+.card .mtile.open { background: color-mix(in srgb, var(--cobalt) 9%, transparent); box-shadow: inset 0 2px 0 var(--cobalt); }
+.card .mtile.open .mt-label { color: var(--ink); font-weight: 600; }
+@media (max-width: 760px) { .card .tiles.mb-tiles { grid-template-columns: 1fr 1fr; } }
+
+/* overzichtsgrafiek: vier reeksen, elk een eigen kleur; bij hover op een tegel licht die lijn op */
+.mc-multi { --s0: #6E56CF; --s1: #C2416E; --s2: #1F8FA8; --s3: #8B7A1E; }
+:root[data-theme="dark"] .mc-multi, .dark .mc-multi { --s0: #A893F0; --s1: #EE7FA6; --s2: #5CC6DC; --s3: #CDBB55; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mc-multi { --s0: #A893F0; --s1: #EE7FA6; --s2: #5CC6DC; --s3: #CDBB55; } }
+.mc-ser { --c: var(--s0); }
+.mc-ser.s1 { --c: var(--s1); } .mc-ser.s2 { --c: var(--s2); } .mc-ser.s3 { --c: var(--s3); }
+.mc-sline { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; transition: opacity .15s, stroke-width .15s; }
+.mc-send { fill: var(--c); stroke: var(--solid); stroke-width: 2; }
+.mc-slbl { font: 600 12px var(--font, system-ui); fill: var(--c); }
+.mc-multi.lit .mc-ser:not(.on) { opacity: .22; }
+.mc-multi.lit .mc-ser.on .mc-sline { stroke-width: 3; }
+@media (prefers-reduced-motion: reduce) { .mc-sline { transition: none; } }
+
+/* smalle tegel (bv. 4 naast elkaar): status op een eigen regel onder de naam, zodat niets wordt afgekapt */
+.card .mtile { container-type: inline-size; }
+@container (max-width: 200px) {
+  .mt-head { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 20px 18px; height: 38px; row-gap: 0; }
+  .mt-head .mt-status { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; line-height: 18px; }
+  .mt-head .mt-hint { grid-column: 2; grid-row: 1; }
 }

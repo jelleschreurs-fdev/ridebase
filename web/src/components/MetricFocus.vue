@@ -4,6 +4,7 @@
 import { onMounted, ref } from 'vue'
 import MetricChart from './MetricChart.vue'
 import StatusDot from './StatusDot.vue'
+import MetricInfo from './MetricInfo.vue'
 const props = defineProps({ m: { type: Object, required: true } })
 defineEmits(['close'])
 const root = ref(null)
@@ -25,12 +26,6 @@ void props
     </div>
     <p v-if="m.item.kort" class="duid big"><StatusDot :tone="m.item.tone" />{{ m.item.kort }}</p>
     <MetricChart v-if="m.chart" :chart="m.chart" />
-    <dl class="mf-info">
-      <div v-if="m.item.nu"><dt>Hoe sta je ervoor</dt><dd>{{ m.item.nu }}</dd></div>
-      <div v-if="m.item.doen"><dt>Wat doe je best</dt><dd>{{ m.item.doen }}</dd></div>
-      <div><dt>Wat meet dit cijfer</dt><dd>{{ m.item.wat }}</dd></div>
-      <div><dt>Waar let je op</dt><dd>{{ m.item.opletten }}</dd></div>
-    </dl>
-    <p class="mf-foot">Trainingsadvies op basis van je eigen gegevens, geen medisch advies.</p>
+    <MetricInfo :item="m.item" />
   </section>
 </template>

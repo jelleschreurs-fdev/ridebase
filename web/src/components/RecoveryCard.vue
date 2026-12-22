@@ -1,26 +1,22 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { store, dayLabels } from '../store.js'
 import { fmtDur } from '../lib/format.js'
 import { insight } from '../lib/insight.js'
-import { spark } from '../lib/spark.js'
-import MetricTile from './MetricTile.vue'
-import MetricFocus from './MetricFocus.vue'
+import { relSeries } from '../lib/overview.js'
+import MetricBoard from './MetricBoard.vue'
 import CardHead from './CardHead.vue'
-
-const focus = ref(null)
-
 
 const rec = computed(() => store.body?.recovery)
 const tiles = computed(() => {
   const r = rec.value; if (!r) return []
   return [
     { id: 'hrv', ctx: { v: r.hrv, lo: r.hrv_low, hi: r.hrv_high, series: r.hrv_series }, k: 'HRV', v: r.hrv, u: 'ms', s: r.hrv == null || !r.hrv_low ? null : r.hrv < r.hrv_low ? ['Onder je bereik', 'w'] : r.hrv > r.hrv_high ? ['Boven je bereik', 'b'] : ['In je bereik', 'ok'],
-      sp: spark(r.hrv_series, { band: r.hrv_low ? [r.hrv_low, r.hrv_high] : null }) },
-    { id: 'rhr', ctx: { v: r.rhr, avg: r.rhr_avg, series: r.rhr_series }, k: 'Rusthartslag', v: r.rhr, u: 'bpm', s: r.rhr == null || r.rhr_avg == null ? null : r.rhr >= r.rhr_avg + 3 ? ['Hoger dan normaal', 'w'] : ['Normaal', 'ok'], sp: spark(r.rhr_series) },
-    { id: 'sleep', ctx: { v: r.sleep_score, series: r.sleep_score_series }, k: 'Slaapscore', v: r.sleep_score, u: r.sleep_s ? fmtDur(r.sleep_s) : '', s: r.sleep_score == null ? null : r.sleep_score < 60 ? ['Matig', 'w'] : r.sleep_score < 80 ? ['Goed', 'ok'] : ['Uitstekend', 'ok'], sp: spark(r.sleep_score_series) },
-    { id: 'bb', ctx: { v: r.bb_max, series: r.bb_max_series }, k: 'Body Battery', v: r.bb_max, u: 'max', s: r.bb_max == null ? null : r.bb_max < 50 ? ['Laag opgeladen', 'w'] : ['Opgeladen', 'ok'], sp: spark(r.bb_max_series) },
-  ].map(t => ({ ...t, ins: insight(t.id, t.ctx) }))
+      },
+    { id: 'rhr', ctx: { v: r.rhr, avg: r.rhr_avg, series: r.rhr_series }, k: 'Rusthartslag', v: r.rhr, u: 'bpm', s: r.rhr == null || r.rhr_avg == null ? null : r.rhr >= r.rhr_avg + 3 ? ['Hoger dan normaal', 'w'] : ['Normaal', 'ok'] },
+    { id: 'sleep', ctx: { v: r.sleep_score, series: r.sleep_score_series }, k: 'Slaapscore', v: r.sleep_score, u: r.sleep_s ? fmtDur(r.sleep_s) : '', s: r.sleep_score == null ? null : r.sleep_score < 60 ? ['Matig', 'w'] : r.sleep_score < 80 ? ['Goed', 'ok'] : ['Uitstekend', 'ok'] },
+    { id: 'bb', ctx: { v: r.bb_max, series: r.bb_max_series }, k: 'Body Battery', v: r.bb_max, u: 'max', s: r.bb_max == null ? null : r.bb_max < 50 ? ['Laag opgeladen', 'w'] : ['Opgeladen', 'ok'] },
+  ].map(t => { const x = { ...t, ins: insight(t.id, t.ctx) }; return { ...x, chart: metricOf(x).chart } })
 })
 // grote grafiek per cijfer: 14 dagen, met je normaal als vlak of lijn
 function metricOf (t) {
@@ -34,9 +30,21 @@ function metricOf (t) {
   const cap = { hrv: 'Laatste 14 nachten.', rhr: 'Laatste 14 nachten.', sleep: 'Laatste 14 nachten.', bb: 'Hoogste stand per dag, laatste 14 dagen.' }[t.id]
   return { item: t.ins, value: t.v, unit: t.u, chart: ser.length > 1 ? { kind: 'line', values: ser, labels: dayLabels(ser.length, store.body?.to), band, bandLabel, warn, nowLabel: 'vannacht', caption: cap, aria: `${t.k}, laatste 14 dagen` } : null }
 }
-const big = computed(() => { const t = tiles.value.find(x => x.id === focus.value); return t?.ins ? metricOf(t) : null })
-const rest = computed(() => big.value ? tiles.value.filter(x => x.id !== focus.value) : tiles.value)
-const tog = id => { focus.value = focus.value === id ? null : id }
+// overzicht: alle vier op één as, als afwijking van je eigen gemiddelde over 14 dagen; omhoog = beter
+const overview = computed(() => {
+  const r = rec.value; if (!r) return null
+  const series = [
+    { id: 'hrv', label: 'HRV', values: relSeries(r.hrv_series) },
+    { id: 'rhr', label: 'Rusthartslag', values: relSeries(r.rhr_series, { invert: true }) },
+    { id: 'sleep', label: 'Slaap', values: relSeries(r.sleep_score_series) },
+    { id: 'bb', label: 'Body Battery', values: relSeries(r.bb_max_series) },
+  ].filter(x => x.values)
+  if (!series.length) return null
+  const n = Math.max(...series.map(x => x.values.length))
+  return { kind: 'multi', series, labels: dayLabels(n, store.body?.to), zeroLabel: 'je eigen gemiddelde (14 dagen)',
+    caption: 'Rusthartslag staat omgekeerd: lager dan normaal is beter, dus die lijn gaat dan omhoog.',
+    aria: 'HRV, rusthartslag, slaap en Body Battery tegenover je eigen gemiddelde, laatste 14 dagen' }
+})
 </script>
 
 <template>
@@ -44,11 +52,7 @@ const tog = id => { focus.value = focus.value === id ? null : id }
     <CardHead title="Herstel" hid="rec-h" sub="laatste 14 dagen" />
     <div v-if="!rec" class="body-empty">HRV, rusthartslag, slaap en Body Battery komen uit de Garmin Personal API.
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
-    <MetricFocus v-if="rec && big" :key="focus" :m="big" @close="focus = null" />
-    <div v-if="rec" class="tiles" :class="{ rest: big }" :style="big ? { '--cols': rest.length } : null">
-      <MetricTile v-for="t in rest" :key="t.k" :label="t.k" :value="t.v" :unit="t.u" :status="t.s" :spark="t.sp" :advice="t.ins"
-        :info="!!t.ins" :open="focus === t.id" @toggle="tog(t.id)" />
-    </div>
+    <MetricBoard v-if="rec" :tiles="tiles" :overview="overview" overview-sub="hoger in de grafiek is beter hersteld" />
     <div v-if="rec && $slots.foot" class="card-sec"><slot name="foot" /></div>
   </section>
 </template>

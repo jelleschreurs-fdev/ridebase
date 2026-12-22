@@ -3,6 +3,14 @@
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
 
+
+## 0.2.45
+- Herstel: één grafiek bovenaan met alle vier de cijfers tegenover je eigen gemiddelde (omhoog = beter). Klik op een tegel: de grafiek toont alleen dat cijfer, de uitleg verschijnt onder de tegels. "Alles tonen" of nog eens klikken gaat terug.
+- Hover over een tegel licht zijn lijn in het overzicht op.
+- Hele tegel is klikbaar (toetsenbord: Enter of spatie); op desktop een hoverstate in plaats van een ⓘ, op touch blijft een klein ⓘ als hint.
+- Smalle tegels zetten de status onder de naam in plaats van hem af te kappen.
+- Herbruikbaar: nieuwe componenten `MetricBoard`, `MetricInfo`, `CardHead`, `StatusDot`; `lib/spark.js` en `lib/overview.js` met tests vervangen dubbele code.
+
 ## 0.2.44
 - Eén tegelcomponent (`MetricTile.vue`) voor alle cijfers; Herstel en Deze rit lussen er nu over in plaats van eigen markup.
 - Kopregel van een tegel is een raster: naam, status en ⓘ staan op één lijn, het icoon zit verticaal gecentreerd op de tekst.
