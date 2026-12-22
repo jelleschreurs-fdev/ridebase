@@ -170,7 +170,7 @@ function judge (id, c) {
       return { tone: 'w', kort: 'Te snel opgebouwd: rustdagen inlassen', nu: `${r}: deze week veel zwaarder dan je gewone week.`, doen: 'Las twee rustige dagen in voor je weer zwaar traint. De kans op overbelasting is nu groter.' }
     }
     case 'load_acute':
-      return c.v == null ? null : { kort: '', nu: `${c.v} punten belasting in 7 dagen.`, doen: 'Kijk naar de meter eronder: die vergelijkt met je gewone week.' }
+      return c.v == null ? null : { kort: '', nu: `${c.v} punten belasting in 7 dagen.`, doen: 'Kijk naar de tegel "Tegenover 4 weken": die vergelijkt deze week met je gewone week.' }
     case 'speed': case 'pace': case 'hr': {
       if (!c.s) return { kort: '', nu: 'Nog geen vergelijkbare sessies om mee te vergelijken.', doen: 'Vanaf twee sessies met ongeveer dezelfde afstand zie je hier je evolutie.' }
       const [txt, tone] = c.s

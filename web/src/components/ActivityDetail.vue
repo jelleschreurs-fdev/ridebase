@@ -5,12 +5,11 @@ import { ref, computed, watch } from 'vue'
 import { api, store, focusRows, focusRow, activityDetails } from '../store.js'
 import { detailTiles, detailList, splitBars, sessionGear, story, detailChart } from '../lib/detail.js'
 import DetailChart from './DetailChart.vue'
-import { spark } from '../lib/spark.js'
+import { relSeries } from '../lib/overview.js'
 import { isRun, plural } from '../lib/format.js'
 import { insight } from '../lib/insight.js'
 import InfoBtn from './InfoBtn.vue'
-import MetricFocus from './MetricFocus.vue'
-import MetricTile from './MetricTile.vue'
+import MetricBoard from './MetricBoard.vue'
 import CardHead from './CardHead.vue'
 import StatusDot from './StatusDot.vue'
 
@@ -34,18 +33,26 @@ function metricOf (t) {
     refs: avg != null ? [{ v: avg, label: 'gem.', legend: `gemiddelde van je vorige ${many.value}` }] : [], fmt: t.id === 'pace' ? mmss : (v => Math.round(t.id === 'speed' ? v * 10 : v) / (t.id === 'speed' ? 10 : 1)),
     caption: `Je vorige ${many.value} met ongeveer dezelfde afstand, de laatste is deze.${t.id === 'pace' ? ' Lager is sneller.' : ''}`, aria: `${t.k} over je vorige ${many.value}` } : null }
 }
-// één cijfer groot bovenaan de kaart; de andere tegels eronder naast elkaar
+// MetricBoard: tegels met grafiek per cijfer; zones en de opmerking over afstand per hartslag zijn extra keuzes zonder tegel
 const focus = ref(null), focusZones = ref(null)
 const tog = id => { focus.value = focus.value === id ? null : id }
-const big = computed(() => {
-  if (focus.value === 'efficiency') return hintIns.value ? { item: hintIns.value } : null
-  if (focus.value === 'zones') {
-    const z = focusZones.value, i = z && insight('zones', { zones: z })
-    return i ? { item: i, chart: { kind: 'zones', caption: 'Zone 1–2 rustig, zone 3 stevig, zone 4–5 zwaar.', items: z.map(x => ({ label: `Zone ${x.i + 1}`, pct: x.pct, tone: x.i <= 1 ? 'good' : x.i === 2 ? 'mid' : 'hot' })) } } : null
-  }
-  const t = tiles.value.find(x => x.id === focus.value); return t?.ins ? metricOf(t) : null
+const boardTiles = computed(() => tiles.value.map(t => ({ ...t, chart: t.ins ? metricOf(t).chart : null })))
+const extras = computed(() => {
+  const out = []
+  if (hintIns.value) out.push({ id: 'efficiency', k: 'Afstand per hartslag', ins: hintIns.value })
+  const z = focusZones.value, zi = z && insight('zones', { zones: z })
+  if (zi) out.push({ id: 'zones', k: 'Hartslagzones', ins: zi, chart: { kind: 'zones', caption: 'Zone 1–2 rustig, zone 3 stevig, zone 4–5 zwaar.', items: z.map(x => ({ label: `Zone ${x.i + 1}`, pct: x.pct, tone: x.i <= 1 ? 'good' : x.i === 2 ? 'mid' : 'hot' })) } })
+  return out
 })
-const rest = computed(() => tiles.value.filter(x => x.id !== focus.value))
+// overzicht: tempo of snelheid en hartslag over je vorige sessies, tegenover hun gemiddelde; omhoog = beter
+const overview = computed(() => {
+  const ser = tiles.value.filter(t => t.hist).map(t => ({ id: t.id, label: t.k, values: relSeries(t.hist.values, { invert: t.id === 'pace' || t.id === 'hr' }) })).filter(x => x.values)
+  if (ser.length < 1) return null
+  const h = tiles.value.find(t => t.hist).hist
+  return { kind: 'multi', series: ser, labels: h.dates.map(dlabel), zeroLabel: `gemiddelde van deze ${many.value}`,
+    caption: `Je vorige ${many.value} met ongeveer dezelfde afstand; het laatste punt is deze ${what.value}.${ser.some(x => x.id === 'hr') ? ' Hartslag staat omgekeerd: lager bij hetzelfde tempo is beter.' : ''}`,
+    aria: `Evolutie over je vorige ${many.value}` }
+})
 watch(() => r.value?.key, () => { focus.value = null })
 // de ⓘ bij de zones op de ritkaart (vaste hoogte) maakt de uitleg hier groot
 watch(() => store.zonesFocus, z => { if (!z) return; focusZones.value = z; focus.value = 'zones'; store.zonesFocus = null })
@@ -95,14 +102,10 @@ const dotOf = a => a === 'due' ? 'w due' : a === 'soon' ? 'w' : 'ok'
     <div class="side-col one">
       <section v-if="T.tiles.length" class="card" aria-labelledby="det-h">
         <CardHead :title="`Deze ${what}`" hid="det-h" :sub="T.ok ? `gemiddeld, tegenover je vorige ${plural(T.n, what, many)}` : 'gemiddeld'" />
-        <MetricFocus v-if="big" :key="focus" :m="big" @close="focus = null" />
-        <div class="tiles" :class="{ rest: big }" :style="big ? { '--cols': Math.max(rest.length, 1) } : null">
-          <MetricTile v-for="t in rest" :key="t.k" :label="t.k" :value="t.v" :unit="t.u" :status="t.s"
-            :spark="spark(t.sp, { min: 3, keepGaps: false })" :advice="t.ins" :info="!!t.ins" :open="focus === t.id" @toggle="tog(t.id)" />
-        </div>
+        <MetricBoard v-model:selected="focus" :tiles="boardTiles" :extras="extras" :overview="overview"
+          overview-title="Tegenover je vorige sessies" overview-sub="hoger in de grafiek is beter" />
         <p v-if="hint" class="det-note">{{ hint }}
-          <InfoBtn label="Afstand per hartslag" :open="focus === 'efficiency'" @toggle="tog('efficiency')" /> De lijntjes tonen je vorige {{ many }} met ongeveer dezelfde afstand; hoger is beter.</p>
-        <p v-else-if="T.ok" class="det-note">De lijntjes tonen je vorige {{ many }} met ongeveer dezelfde afstand; hoger is beter.</p>
+          <InfoBtn label="Afstand per hartslag" :open="focus === 'efficiency'" @toggle="tog('efficiency')" /></p>
         <p v-else-if="!T.ok" class="det-note">Nog geen eerdere {{ many }} met ongeveer dezelfde afstand in deze periode. Vanaf twee zie je hier of je sneller of zuiniger werd; kies bovenaan een langere periode om verder terug te kijken.</p>
         <dl v-if="list.length" class="kv">
           <template v-for="[k, v] in list" :key="k"><dt>{{ k }}</dt><dd>{{ v }}</dd></template>

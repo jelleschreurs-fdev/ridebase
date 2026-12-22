@@ -4,6 +4,15 @@ Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoo
 
 
 
+
+## 0.2.46
+- Belasting en Deze rit gebruiken nu ook `MetricBoard`: grafiek bovenaan, tegels eronder, uitleg onderaan.
+- Belasting: overzicht = belasting per dag over 4 weken (met geschatte ontbrekende ritten gearceerd); tegels "Laatste 7 dagen" en "Tegenover 4 weken" (meter met gezond bereik).
+- Deze rit: overzicht = tempo/snelheid en hartslag over je vorige vergelijkbare sessies; zones en "afstand per hartslag" openen in hetzelfde bord.
+- Lichaam: Herstel en Belasting onder elkaar op volle breedte.
+- Grafieken schalen niet meer mee: de breedte volgt de kaart in pixels, tekst blijft overal even groot (gsm-uitzondering vervalt).
+- `MetricChart`: nieuwe soort `gauge`, staven met geschat deel (`extra`).
+
 ## 0.2.45
 - Herstel: één grafiek bovenaan met alle vier de cijfers tegenover je eigen gemiddelde (omhoog = beter). Klik op een tegel: de grafiek toont alleen dat cijfer, de uitleg verschijnt onder de tegels. "Alles tonen" of nog eens klikken gaat terug.
 - Hover over een tegel licht zijn lijn in het overzicht op.

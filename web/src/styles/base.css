@@ -785,14 +785,6 @@ ol.steps li + li { margin-top: 4px; }
 .mc-legend i.goodbar { background: var(--add); }
 .mc-legend i.warnbar { background: var(--warn); }
 
-/* gsm: de grafiek wordt smaller geschaald, dus de labels in svg-eenheden groter zodat ze leesbaar blijven */
-@media (max-width: 760px) {
-  .mc-lbl { font-size: 19px; }
-  .mc-val { font-size: 24px; }
-  .mc-slbl { font-size: 17px; }
-  .mc-sline { stroke-width: 3; }
-  .mc-line { stroke-width: 3; }
-}
 
 /* ---------- tegels: overal identiek opgebouwd, elke regel op dezelfde hoogte ----------
    rij 1: naam · status · ⓘ op één lijn   rij 2: getal met eenheid op de basislijn
@@ -851,7 +843,7 @@ ol.steps li + li { margin-top: 4px; }
 .mb-t { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
 .mb-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
 .mb-back { flex: none; }
-.card .tiles.mb-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card .tiles.mb-tiles { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); }
 .mb-info { padding: 4px var(--pad) var(--pad); border-top: 1px solid var(--line); }
 .card .mtile.open { background: color-mix(in srgb, var(--cobalt) 9%, transparent); box-shadow: inset 0 2px 0 var(--cobalt); }
 .card .mtile.open .mt-label { color: var(--ink); font-weight: 600; }
@@ -877,3 +869,20 @@ ol.steps li + li { margin-top: 4px; }
   .mt-head .mt-status { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; line-height: 18px; }
   .mt-head .mt-hint { grid-column: 2; grid-row: 1; }
 }
+
+/* MetricChart: geschat deel bovenop een staaf, en de meter (gauge) */
+.mc-hatch { fill: var(--add); }
+.mc-extra { stroke: var(--add); stroke-width: 1; }
+.mc-legend i.extra { width: 10px; height: 10px; border-radius: 2px; background: repeating-linear-gradient(-45deg, var(--add) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1px var(--add); }
+.mc-gauge { padding: 8px 0 4px; }
+.mc-gval { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+.mc-gval b { font-weight: 300; font-size: 44px; line-height: 1; letter-spacing: -.02em; }
+.mc-gnext { font-size: 13px; color: var(--add); }
+.mc-gtrack { position: relative; height: 12px; border-radius: 6px; background: var(--line); }
+.mc-gband { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: color-mix(in srgb, var(--add) 40%, transparent); }
+.mc-gm { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 3px solid var(--solid); }
+.mc-gm.now { background: var(--cobalt); }
+.mc-gm.next { background: var(--add); }
+.mc-gaxis { position: relative; height: 18px; margin-top: 6px; font: 500 11.5px var(--mono, monospace); color: var(--muted); }
+.mc-gaxis span { position: absolute; transform: translateX(-50%); }
+.stack { display: grid; gap: 20px; max-width: 980px; }

@@ -15,8 +15,7 @@ const rec = computed(() => store.body?.recovery)
 
 <template>
   <div class="page-head"><h1>Lichaam</h1><p class="desc">Herstel en belasting uit Garmin</p></div>
-  <section class="stage">
-    <div class="side-col one">
+  <section class="stack">
       <RecoveryCard>
         <template v-if="rec || floors" #foot>
           <div v-if="narrow" class="card-more"><MoreToggle :open="openRef" more="Jouw bereik en zones" less="Verbergen" @toggle="openRef = !openRef" /></div>
@@ -33,7 +32,6 @@ const rec = computed(() => store.body?.recovery)
           </template>
         </template>
       </RecoveryCard>
-    </div>
-    <div class="side-col"><LoadCard /></div>
+    <LoadCard />
   </section>
 </template>
