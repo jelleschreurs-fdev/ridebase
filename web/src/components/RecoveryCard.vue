@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { store, dayLabels } from '../store.js'
 import { fmtDur } from '../lib/format.js'
 import { insight } from '../lib/insight.js'
-import InfoBtn from './InfoBtn.vue'
+import MetricTile from './MetricTile.vue'
 import MetricFocus from './MetricFocus.vue'
 
 const focus = ref(null)
@@ -52,16 +52,8 @@ const tog = id => { focus.value = focus.value === id ? null : id }
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
     <MetricFocus v-if="rec && big" :key="focus" :m="big" @close="focus = null" />
     <div v-if="rec" class="tiles" :class="{ rest: big }" :style="big ? { '--cols': rest.length } : null">
-      <div v-for="t in rest" :key="t.k" class="tile" :class="{ empty: t.v == null }">
-        <div class="k">{{ t.k }}<span v-if="t.s" class="st"><span class="dot" :class="t.s[1]"></span>{{ t.s[0] }}</span>
-          <InfoBtn v-if="t.ins" :label="t.k" :open="focus === t.id" @toggle="tog(t.id)" /></div>
-        <div class="v">{{ t.v ?? '–' }}<small v-if="t.v != null && t.u">{{ t.u }}</small></div>
-        <svg v-if="t.sp" :viewBox="`0 0 ${t.sp.W} ${t.sp.H}`" preserveAspectRatio="none" aria-hidden="true">
-          <rect v-if="t.sp.band" x="0" :width="t.sp.W" :y="t.sp.band.y" :height="t.sp.band.h" />
-          <path :d="t.sp.d" vector-effect="non-scaling-stroke" />
-        </svg>
-        <p v-if="t.ins?.kort" class="duid"><span class="dot" :class="t.ins.tone"></span>{{ t.ins.kort }}</p>
-      </div>
+      <MetricTile v-for="t in rest" :key="t.k" :label="t.k" :value="t.v" :unit="t.u" :status="t.s" :spark="t.sp" :advice="t.ins"
+        :info="!!t.ins" :open="focus === t.id" @toggle="tog(t.id)" />
     </div>
     <div v-if="rec && $slots.foot" class="card-sec"><slot name="foot" /></div>
   </section>

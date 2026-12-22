@@ -9,6 +9,7 @@ import { isRun, plural } from '../lib/format.js'
 import { insight } from '../lib/insight.js'
 import InfoBtn from './InfoBtn.vue'
 import MetricFocus from './MetricFocus.vue'
+import MetricTile from './MetricTile.vue'
 
 const r = computed(() => focusRow())
 const run = computed(() => r.value && isRun(r.value))
@@ -101,15 +102,8 @@ const dotOf = a => a === 'due' ? 'w due' : a === 'soon' ? 'w' : 'ok'
           <span class="sub">{{ T.ok ? `gemiddeld, tegenover je vorige ${plural(T.n, what, many)}` : 'gemiddeld' }}</span></div>
         <MetricFocus v-if="big" :key="focus" :m="big" @close="focus = null" />
         <div class="tiles" :class="{ rest: big }" :style="big ? { '--cols': Math.max(rest.length, 1) } : null">
-          <div v-for="t in rest" :key="t.k" class="tile">
-            <div class="k">{{ t.k }}<span v-if="t.s" class="st"><span class="dot" :class="t.s[1]"></span>{{ t.s[0] }}</span>
-              <InfoBtn v-if="t.ins" :label="t.k" :open="focus === t.id" @toggle="tog(t.id)" /></div>
-            <div class="v">{{ t.v }}<small>{{ t.u }}</small></div>
-            <svg v-if="spark(t.sp)" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true">
-              <path :d="spark(t.sp)" vector-effect="non-scaling-stroke" />
-            </svg>
-            <p v-if="t.ins?.kort" class="duid"><span class="dot" :class="t.ins.tone"></span>{{ t.ins.kort }}</p>
-          </div>
+          <MetricTile v-for="t in rest" :key="t.k" :label="t.k" :value="t.v" :unit="t.u" :status="t.s"
+            :spark="spark(t.sp) ? { W: 100, H: 26, d: spark(t.sp) } : null" :advice="t.ins" :info="!!t.ins" :open="focus === t.id" @toggle="tog(t.id)" />
         </div>
         <p v-if="hint" class="det-note">{{ hint }}
           <InfoBtn label="Afstand per hartslag" :open="focus === 'efficiency'" @toggle="tog('efficiency')" /> De lijntjes tonen je vorige {{ many }} met ongeveer dezelfde afstand; hoger is beter.</p>

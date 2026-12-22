@@ -2,6 +2,12 @@
 
 Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoosh-sync ([ADR 0001](docs/adr/0001-bovenop-mywhoosh-sync.md)).
 
+
+## 0.2.44
+- Eén tegelcomponent (`MetricTile.vue`) voor alle cijfers; Herstel en Deze rit lussen er nu over in plaats van eigen markup.
+- Kopregel van een tegel is een raster: naam, status en ⓘ staan op één lijn, het icoon zit verticaal gecentreerd op de tekst.
+- Vaste rijhoogtes (kop, getal, lijntje, zin); regels die geen enkele tegel gebruikt, vallen weg.
+
 ## 0.2.43 (2026-12-22)
 
 ### Opgelost

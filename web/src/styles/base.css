@@ -393,9 +393,9 @@ fieldset.look .chk { height: 30px; }
 .tile .k .st { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
 .tile .v { font-weight: 300; font-size: 36px; line-height: 1.1; letter-spacing: -0.02em; }
 .tile .v small { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 4px; letter-spacing: 0; }
-.tile svg { width: 100%; height: 26px; display: block; }
-.tile svg path { fill: none; stroke: var(--ink); stroke-width: 1.4; opacity: .6; }
-.tile svg rect { fill: color-mix(in srgb, var(--add) 16%, transparent); }
+.tile > svg { width: 100%; height: 26px; display: block; }
+.tile > svg path { fill: none; stroke: var(--ink); stroke-width: 1.4; opacity: .6; }
+.tile > svg rect { fill: color-mix(in srgb, var(--add) 16%, transparent); }
 .tile.empty .v { color: var(--faint); }
 .body-empty { padding: 6px 20px 18px; color: var(--muted); font-size: 14px; }
 
@@ -811,4 +811,29 @@ ol.steps li + li { margin-top: 4px; }
   .card .tile .k .st { font-size: 0; gap: 0; }
   .card .tile .k > .info-btn { position: relative; margin: 0 -3px 0 0; }
   .card .tile { position: static; }
+}
+
+/* ---------- MetricTile: één tegel voor alle cijfers ----------
+   vier rijen met vaste hoogte: kop 20px · getal 40px · lijntje 26px · zin 2 regels */
+.card .mtile { display: flex; flex-direction: column; gap: 4px; }
+.card .mtile > * { flex: none; }
+/* heeft geen enkele tegel in de rij een lijntje of zin, dan valt die regel overal weg (geen lege gaten) */
+.tiles:not(:has(.mt-spark path)) .mt-spark,
+.tiles:not(:has(.mt-advice .dot)) .mt-advice { display: none; }
+.mt-head { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; align-items: center; column-gap: 8px; height: 20px; }
+.mt-label { font-size: 13px; line-height: 20px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-status { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; font-size: 12px; line-height: 20px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.mt-st-t { overflow: hidden; text-overflow: ellipsis; }
+.mt-head .info-btn { display: grid; place-items: center; width: 20px; height: 20px; margin: 0 -4px 0 0; align-self: center; position: relative; }
+.mt-head .info-btn svg { display: block; width: 11px; height: 11px; }
+.mt-value { display: flex; align-items: baseline; height: 40px; font-weight: 300; font-size: 36px; line-height: 40px; letter-spacing: -0.02em; white-space: nowrap; }
+.mt-value small { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 4px; letter-spacing: 0; }
+.mtile.empty .mt-value { color: var(--faint); }
+.mt-spark { width: 100%; height: 26px; display: block; margin-top: -4px; }
+.mt-spark path { fill: none; stroke: var(--ink); stroke-width: 1.4; opacity: .6; }
+.mt-spark rect { fill: color-mix(in srgb, var(--add) 16%, transparent); }
+.mt-advice { display: flex; align-items: flex-start; gap: 6px; margin: 2px 0 0; min-height: calc(2 * 1.35em); font-size: 12px; line-height: 1.35; color: var(--ink); }
+.mt-advice .dot { flex: none; width: 7px; height: 7px; margin-top: .45em; }
+@media (max-width: 760px) {
+  .mt-st-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* gsm: status als bolletje, tekst blijft voor schermlezers */
 }
