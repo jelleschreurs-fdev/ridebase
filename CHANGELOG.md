@@ -8,6 +8,11 @@ Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoo
 
 
 
+
+## 0.2.50
+- Subtielere overgangen: korter (0,3 s) met een zachte curve, vervaagde lijnen blijven beter zichtbaar, geen dikkere lijn bij hover of inzoomen, punten en labels verschijnen sneller en zachter.
+- Belasting: onderaan dezelfde ruimte als opzij (24 px); de dubbele zin "Blauw is deze week" onder de grafiek is weg (de legende zegt het al).
+
 ## 0.2.49
 - Alle grafieken even breed als het overzicht: één vaste rechterrand voor lijnen, staven, meter en zones.
 - Rusthartslag staat niet meer omgekeerd: hoger in de grafiek is een hogere waarde. As-labels zijn nu "boven/onder je gemiddelde"; de uitleg van rusthartslag zegt dat lager beter is. Zelfde voor tempo en hartslag bij Deze rit.

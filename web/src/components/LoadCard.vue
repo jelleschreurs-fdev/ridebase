@@ -24,7 +24,7 @@ const bars = caption => ({
   hot: b.value.series.length - 7, nowLabel: 'deze week (laatste 7 dagen)', dataLabel: 'de 3 weken ervoor', extraLabel: 'ontbreekt in Garmin (schatting)',
   caption, aria: 'Belasting per dag, 28 dagen',
 })
-const overview = computed(() => hasLoad.value ? bars('Blauw is deze week. Gearceerd: ritten die nog niet in Garmin staan, geschat uit je eigen gegevens.') : null)
+const overview = computed(() => hasLoad.value ? bars(b.value.series.some(d => d.missing) ? 'Gearceerd: ritten die nog niet in Garmin staan, geschat uit je eigen gegevens.' : '') : null)
 const tiles = computed(() => {
   const x = b.value; if (!hasLoad.value) return []
   const out = [{ id: 'load_acute', k: 'Laatste 7 dagen', v: x.acute, u: 'punten', s: extra.value > 0 ? [`+${extra.value} na uploaden`, 'b'] : null,

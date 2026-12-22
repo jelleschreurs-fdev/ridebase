@@ -856,26 +856,26 @@ ol.steps li + li { margin-top: 4px; }
 .mc-ser { --c: var(--s0); }
 .mc-ser.s1 { --c: var(--s1); } .mc-ser.s2 { --c: var(--s2); } .mc-ser.s3 { --c: var(--s3); }
 .mc-sline { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; transition: opacity .3s, stroke-width .15s; }
-.mchart.ready .mc-sline { transition: d .45s ease, opacity .3s, stroke-width .15s; }
-.mc-ser { transition: opacity .3s ease; }
-.mc-ser.off { opacity: .16; pointer-events: none; }
-.mc-multi.zoom .mc-ser.on .mc-sline { stroke-width: 2.5; }
-.mc-spt { fill: var(--c); animation: mc-in .35s .25s both; }
+.mchart.ready .mc-sline { transition: d .3s cubic-bezier(.4, 0, .2, 1), opacity .25s ease, stroke-width .2s ease; }
+.mc-ser { transition: opacity .25s ease; }
+.mc-ser.off { opacity: .32; pointer-events: none; }
+.mc-multi.zoom .mc-ser.on .mc-sline { stroke-width: 2.25; }
+.mc-spt { fill: var(--c); animation: mc-in .25s .1s both; }
 .mc-spt.last { fill: var(--cobalt); stroke: var(--solid); stroke-width: 2; }
-.mchart.ready .mc-send { transition: cx .45s ease, cy .45s ease; }
-.mc-fade { opacity: 0; transition: opacity .3s ease; }
+.mchart.ready .mc-send { transition: cx .3s cubic-bezier(.4, 0, .2, 1), cy .3s cubic-bezier(.4, 0, .2, 1); }
+.mc-fade { opacity: 0; transition: opacity .25s ease; }
 .mc-fade.in { opacity: 1; }
-.mc-multi .mc-in { animation: mc-in .35s .3s both; }
+.mc-multi .mc-in { animation: mc-in .25s .1s both; }
 .mc-slbl.s0 { fill: var(--s0); } .mc-slbl.s1 { fill: var(--s1); } .mc-slbl.s2 { fill: var(--s2); } .mc-slbl.s3 { fill: var(--s3); }
 .mc-multi .mc-ref { transition: none; }
-.mchart.ready .mc-band { transition: y .45s ease, height .45s ease, opacity .3s ease; }
+.mchart.ready .mc-band { transition: y .3s cubic-bezier(.4, 0, .2, 1), height .3s cubic-bezier(.4, 0, .2, 1), opacity .25s ease; }
 @keyframes mc-in { from { opacity: 0; } to { opacity: 1; } }
 .mc-legend i.data.s0 { background: var(--s0); } .mc-legend i.data.s1 { background: var(--s1); }
 .mc-legend i.data.s2 { background: var(--s2); } .mc-legend i.data.s3 { background: var(--s3); }
 .mc-send { fill: var(--c); stroke: var(--solid); stroke-width: 2; }
 .mc-slbl { font: 600 12px var(--font, system-ui); fill: var(--c); }
-.mc-multi.lit .mc-ser:not(.on) { opacity: .22; }
-.mc-multi.lit .mc-ser.on .mc-sline { stroke-width: 3; }
+.mc-multi.lit .mc-ser:not(.on) { opacity: .4; }
+.mc-multi.lit .mc-ser.on .mc-sline { stroke-width: 2.25; }
 @media (prefers-reduced-motion: reduce) { .mc-sline, .mchart.ready .mc-sline, .mc-ser, .mchart.ready .mc-send, .mc-fade { transition: none; } .mc-spt, .mc-multi .mc-in { animation: none; } .mchart.ready .mc-band { transition: none; } }
 
 /* smalle tegel (bv. 4 naast elkaar): status op een eigen regel onder de naam, zodat niets wordt afgekapt */
@@ -922,7 +922,7 @@ ol.steps li + li { margin-top: 4px; }
 .mb-back { margin-right: -8px; }
 
 /* lucht onderaan elke kaart: het laatste blok raakt nooit de rand */
-.card > .card-sec:last-child { padding-bottom: 20px; }
+.card > .card-sec:last-child { padding-bottom: var(--pad); }
 .card > .mboard:last-child .mb-info, .card > .mboard:last-child > :last-child { padding-bottom: var(--pad); }
 .card-notes { border-top: 1px solid var(--line); padding-top: 14px; }
 .card-notes .notes { margin-top: 0; gap: 10px; }
