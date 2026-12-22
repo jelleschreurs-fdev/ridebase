@@ -27,8 +27,10 @@ const bars = caption => ({
 const overview = computed(() => hasLoad.value ? bars(b.value.series.some(d => d.missing) ? 'Gearceerd: ritten die nog niet in Garmin staan, geschat uit je eigen gegevens.' : '') : null)
 const tiles = computed(() => {
   const x = b.value; if (!hasLoad.value) return []
-  const out = [{ id: 'load_acute', k: 'Laatste 7 dagen', v: x.acute, u: 'punten', s: extra.value > 0 ? [`+${extra.value} na uploaden`, 'b'] : null,
-    ins: insight('load_acute', { v: x.acute }), chart: bars('Belasting per dag; de laatste 7 dagen (blauw) tellen op tot dit getal.') }]
+  // "+x na uploaden" past niet in de smalle tegel naast de grafiek: dat staat als advies onder de grafiek
+  const acute = insight('load_acute', { v: x.acute })
+  const out = [{ id: 'load_acute', k: 'Laatste 7 dagen', v: x.acute, u: 'punten', s: null,
+    ins: extra.value > 0 ? { ...acute, tone: 'b', kort: `Nog ${extra.value} punten erbij na het uploaden van ontbrekende ritten` } : acute, chart: bars('Belasting per dag; de laatste 7 dagen (blauw) tellen op tot dit getal.') }]
   if (x.ratio != null) out.push({ id: 'load_ratio', k: 'Tegenover 4 weken', v: fmtR(x.ratio), u: '', s: [ratioWord(x.ratio), insight('load_ratio', { v: x.ratio })?.tone || 'ok'],
     ins: insight('load_ratio', { v: x.ratio }),
     chart: { kind: 'gauge', value: x.ratio, next: moved.value ? x.ratio_full : null, band: [0.8, 1.3], min: 0.4, max: 1.8, fmt: fmtR,
@@ -48,7 +50,7 @@ const notes = computed(() => !narrow.value || open.value ? b.value.notes : [b.va
     <div v-else-if="!hasLoad" class="body-empty">Geen trainingsbelasting gevonden. Die komt uit Garmin: koppel de Personal API om ze te zien.
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
     <template v-else>
-      <MetricBoard :tiles="tiles" :overview="overview" overview-title="Per dag, laatste 4 weken" />
+      <MetricBoard side :tiles="tiles" :overview="overview" overview-title="Per dag, laatste 4 weken" />
       <div v-if="b.notes.length" class="card-sec card-notes">
         <h3 class="mb-advice-h">Opmerkingen</h3>
         <ul class="notes"><li v-for="n in notes" :key="n.text"><StatusDot :tone="n.level === 'warn' ? 'w' : 'b'" /><span>{{ n.text }}</span></li></ul>

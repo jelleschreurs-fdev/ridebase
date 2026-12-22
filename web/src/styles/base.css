@@ -927,3 +927,24 @@ ol.steps li + li { margin-top: 4px; }
 .card-notes { border-top: 1px solid var(--line); padding-top: 14px; }
 .card-notes .notes { margin-top: 0; gap: 10px; }
 .card-notes .mb-advice-h { margin-bottom: 10px; }
+
+/* MetricBoard side: tegels gestapeld in de rechterstrook van de grafiek (zelfde breedte als die strook: 124px) */
+.mboard { container-type: inline-size; }
+.mb-plot { position: relative; }
+.mb-side { display: grid; grid-template-columns: 1fr 1fr; margin: 12px calc(-1 * (var(--pad) - 14px)) 0; }
+.card .mtile.compact { padding: 8px 10px; gap: 2px; }
+.card .mtile.compact .mt-value { font-size: 28px; height: 32px; line-height: 32px; }
+.card .mtile.compact .mt-value small { font-size: 12px; }
+/* tegels naast de grafiek hebben geen lijntje of zin: die rijen vallen weg */
+.mb-side .mt-spark, .mb-side .mt-advice { display: none; }
+.card .mtile.compact .mt-label { font-size: 12.5px; white-space: normal; line-height: 16px; }
+.card .mtile.compact .mt-head { height: auto; min-height: 20px; grid-template-rows: auto auto; }
+@container (min-width: 530px) {
+  /* grafiek over de volle breedte, tegels in dezelfde rij bovenop de rechterstrook: de rij is zo hoog als het hoogste van de twee */
+  .mb-plot.has-side { display: grid; grid-template-columns: minmax(0, 1fr) 126px; }
+  .mb-plot.has-side > .mchart { grid-column: 1 / -1; grid-row: 1; }
+  .mb-side { grid-column: 2; grid-row: 1; align-self: start; position: relative; z-index: 1; margin: 0 -10px 0 0; grid-template-columns: 1fr; gap: 0; }
+  .mb-plot.has-side .mc-legend, .mb-plot.has-side figcaption { padding-right: 132px; }
+  .mb-side .mtile + .mtile { border-top: 1px solid var(--line); }
+}
+}

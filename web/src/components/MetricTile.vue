@@ -14,13 +14,14 @@ defineProps({
   advice: { type: Object, default: null },     // { kort, tone } uit lib/insight.js
   info: Boolean,                               // tegel is klikbaar naar uitleg en verloop
   open: Boolean,
+  compact: Boolean,                            // kleinere versie, bv. in de rechterstrook naast een grafiek
 })
 const emit = defineEmits(['toggle'])
 function key (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); emit('toggle') } }
 </script>
 
 <template>
-  <div class="tile mtile" :class="{ empty: value == null, clickable: info, open }"
+  <div class="tile mtile" :class="{ empty: value == null, clickable: info, open, compact }"
     :role="info ? 'button' : null" :tabindex="info ? 0 : null" :aria-expanded="info ? open : null"
     :aria-label="info ? `${label}: ${value ?? 'geen waarde'}${unit ? ' ' + unit : ''}${status ? ', ' + status[0] : ''}. Uitleg en verloop` : null"
     @click="info && $emit('toggle')" @keydown="info && key($event)">

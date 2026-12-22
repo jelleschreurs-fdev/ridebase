@@ -9,6 +9,12 @@ Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoo
 
 
 
+
+## 0.2.51
+- Belasting: "Laatste 7 dagen" en "Tegenover 4 weken" staan gestapeld in de rechterstrook naast de grafiek (124 px, zelfde breedte als de labelstrook bij Herstel); de rij tegels eronder valt weg. Op gsm staan ze nog onder de grafiek.
+- "+x na uploaden" staat nu als advies onder de grafiek in plaats van in de tegel.
+- MetricBoard: nieuwe optie `side`; MetricTile: nieuwe variant `compact`.
+
 ## 0.2.50
 - Subtielere overgangen: korter (0,3 s) met een zachte curve, vervaagde lijnen blijven beter zichtbaar, geen dikkere lijn bij hover of inzoomen, punten en labels verschijnen sneller en zachter.
 - Belasting: onderaan dezelfde ruimte als opzij (24 px); de dubbele zin "Blauw is deze week" onder de grafiek is weg (de legende zegt het al).

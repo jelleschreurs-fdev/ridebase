@@ -21,6 +21,8 @@ onMounted(() => {
 })
 onBeforeUnmount(() => ro?.disconnect())
 const gut = computed(() => gutter(dim.w))
+// staan er tegels in de rechterstrook (MetricBoard side, vanaf 480px tekenbreedte), dan blijft de strook vrij van labels
+const sideOn = computed(() => !!props.chart.side && dim.w >= 480)
 
 const line = computed(() => {
   const W = dim.w, H = dim.h, R = gutter(W)
@@ -202,7 +204,7 @@ const bars = computed(() => {
         <rect class="mc-bar" :class="{ hot: b.hot }" :x="b.x" :width="b.w" :y="dim.h - B - b.h" :height="Math.max(b.h, 1.5)" rx="2" />
         <rect v-if="b.eh" class="mc-extra" :x="b.x" :width="b.w" :y="dim.h - B - b.h - b.eh" :height="b.eh" rx="2" :fill="`url(#hatch-${uid})`" />
       </template>
-      <text class="mc-lbl" :x="dim.w - gut + 6" :y="T + 4">{{ bars.max }}</text>
+      <text class="mc-lbl" :x="sideOn ? L + 4 : dim.w - gut + 6" :y="T + 4">{{ sideOn ? `max ${bars.max}` : bars.max }}</text>
       <text v-for="t in bars.ticks" :key="t.x" class="mc-lbl" :x="t.x" :y="dim.h - 8" :text-anchor="t.x < 40 ? 'start' : 'end'">{{ t.t }}</text>
     </svg>
     <div v-else-if="gauge" class="mc-gauge" :style="{ paddingRight: gut + 'px', paddingLeft: L + 'px' }" role="img" :aria-label="chart.aria || `Waarde ${gauge.val}`">

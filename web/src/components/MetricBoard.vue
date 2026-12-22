@@ -17,6 +17,7 @@ const props = defineProps({
   overview: { type: Object, default: null },
   overviewTitle: { type: String, default: 'Alles samen' },
   overviewSub: { type: String, default: '' },
+  side: Boolean,   // tegels naast de grafiek, gestapeld in de rechterstrook (op smal scherm eronder)
 })
 const sel = defineModel('selected', { type: String, default: null })
 const hov = ref(null)
@@ -28,6 +29,7 @@ const chart = computed(() => {
   if (zooms.value) return { ...props.overview, focus: { ...cur.value.chart, id: cur.value.id } }
   return cur.value ? cur.value.chart : props.overview && { ...props.overview, hi: hov.value }
 })
+const chartSide = computed(() => chart.value && props.side ? { ...chart.value, side: true } : chart.value)
 const chartKey = computed(() => (zooms.value || !cur.value ? 'all' : sel.value))
 // adviezen staan als apart blok onder de tegels, niet meer in de tegels zelf
 const advice = computed(() => props.tiles.filter(t => t.ins?.kort))
@@ -50,9 +52,15 @@ const uid = `mb-${Math.random().toString(36).slice(2, 8)}`
         <button v-if="cur" type="button" class="btn ghost mb-back" @click="sel = null">{{ overview ? 'Alles tonen' : 'Sluiten' }}</button>
       </div>
       <p v-if="isExtra && cur.ins?.kort" class="duid big"><StatusDot :tone="cur.ins.tone" :text="cur.ins.kort" /></p>
-      <MetricChart v-if="chart" :key="chartKey" :chart="chart" />
+      <div class="mb-plot" :class="{ 'has-side': side }">
+        <MetricChart v-if="chart" :key="chartKey" :chart="chartSide" />
+        <div v-if="side" class="mb-side" role="group" aria-label="Cijfers">
+          <MetricTile v-for="t in tiles" :key="t.id" compact :label="t.k" :value="t.v" :unit="t.u" :status="t.s"
+            :info="!!(t.chart || t.ins?.wat)" :open="sel === t.id" @toggle="tog(t.id)" />
+        </div>
+      </div>
     </section>
-    <div class="tiles mb-tiles" :style="{ '--n': Math.min(tiles.length, 4) }" role="group" aria-label="Cijfers">
+    <div v-if="!side" class="tiles mb-tiles" :style="{ '--n': Math.min(tiles.length, 4) }" role="group" aria-label="Cijfers">
       <MetricTile v-for="t in tiles" :key="t.id" :label="t.k" :value="t.v" :unit="t.u" :status="t.s"
         :info="!!(t.chart || t.ins?.wat)" :open="sel === t.id" @toggle="tog(t.id)"
         @mouseenter="hov = t.id" @mouseleave="hov = null" @focusin="hov = t.id" @focusout="hov = null" />
