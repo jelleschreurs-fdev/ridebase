@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { store } from '../store.js'
 import { insight } from '../lib/insight.js'
 import InfoBtn from './InfoBtn.vue'
+import StatusDot from './StatusDot.vue'
 const props = defineProps({ zones: { type: Array, required: true } })
 const ins = computed(() => insight('zones', { zones: props.zones }))
 // de ritkaart heeft een vaste hoogte: de uitleg opent groot in 'Deze rit' eronder
@@ -20,6 +21,6 @@ const show = () => { store.zonesFocus = [...props.zones] }
         <span>Z{{ z.i + 1 }} {{ z.pct }}%</span>
       </div>
     </div>
-    <p v-if="ins?.kort" class="duid"><span class="dot" :class="ins.tone"></span>{{ ins.kort }}</p>
+    <p v-if="ins?.kort" class="duid"><StatusDot :tone="ins.tone" />{{ ins.kort }}</p>
   </div>
 </template>

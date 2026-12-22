@@ -6,6 +6,8 @@ import { fmtDay, fmtNum, shoeSplit, shoeState, shoeOrder } from '../lib/gear.js'
 import { plural } from '../lib/format.js'
 import EmptyGear from './EmptyGear.vue'
 import { SHOE, shoeColors } from '../lib/bikeArt.js'
+import CardHead from './CardHead.vue'
+import StatusDot from './StatusDot.vue'
 
 const st = computed(() => store.gear?.shoe_stats || {})
 const shoes = computed(() => shoeOrder(store.gear))
@@ -25,8 +27,7 @@ const open = id => { store.dialog = { kind: 'shoes', shoe: id } }
     :hint="store.gear?.garmin_shoes?.length ? `${plural(store.gear.garmin_shoes.length, 'schoen', 'schoenen')} gevonden in Garmin.` : ''"
     action="Schoen toevoegen" @add="open(null)" />
   <section v-else class="card shoes" aria-labelledby="shoes-h">
-    <div class="card-head"><h2 id="shoes-h">Loopschoenen</h2>
-      <span v-if="live.length" class="sub">{{ fmtNum(total) }} km op {{ plural(live.length, 'schoen', 'schoenen') }} in gebruik</span></div>
+    <CardHead title="Loopschoenen" hid="shoes-h" :sub="live.length ? `${fmtNum(total)} km op ${plural(live.length, 'schoen', 'schoenen')} in gebruik` : ''" />
     <ul class="shoe-list">
       <li v-for="x in shoes" :key="x.id">
         <button type="button" class="shoe-row" :class="{ retired: x.retired }" :aria-label="`${x.name}: ${fmtNum(st[x.id]?.km)} km, ${shoeState(x, st[x.id])[1]}. Bewerken`" @click="open(x.id)">
@@ -39,7 +40,7 @@ const open = id => { store.dialog = { kind: 'shoes', shoe: id } }
             <span class="split" aria-hidden="true">
               <i class="out" :style="{ flexGrow: shoeSplit(st[x.id]).outdoor }"></i><i class="in" :style="{ flexGrow: shoeSplit(st[x.id]).indoor }"></i>
             </span>
-            <span class="split-l"><span><i class="dot out"></i>{{ fmtNum(st[x.id]?.km_outdoor) }} km buiten</span><span><i class="dot in"></i>{{ fmtNum(st[x.id]?.km_indoor) }} km loopband</span><span v-if="x.start_km">+ {{ fmtNum(x.start_km) }} km van voor Ridebase</span></span>
+            <span class="split-l"><span><StatusDot tone="out" />{{ fmtNum(st[x.id]?.km_outdoor) }} km buiten</span><span><StatusDot tone="in" />{{ fmtNum(st[x.id]?.km_indoor) }} km loopband</span><span v-if="x.start_km">+ {{ fmtNum(x.start_km) }} km van voor Ridebase</span></span>
             </template>
           </span>
           <span class="sh-side">

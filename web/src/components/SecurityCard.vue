@@ -3,6 +3,8 @@
 // Elke regel: status als stip én woord, wat het betekent, en waar het nodig is wat je kunt doen.
 import { ref, computed, onMounted } from 'vue'
 import { api } from '../store.js'
+import CardHead from './CardHead.vue'
+import StatusDot from './StatusDot.vue'
 
 const s = ref(null), err = ref('')
 onMounted(async () => { try { s.value = await api('/api/security') } catch (e) { err.value = e.message } })
@@ -27,11 +29,10 @@ const bad = computed(() => rows.value.filter(r => r[0] !== 'ok').length)
 
 <template>
   <section class="card sec-card" aria-labelledby="sec-h">
-    <div class="card-head"><h2 id="sec-h">Beveiliging</h2>
-      <span class="sub">{{ !s ? (err ? 'niet te lezen' : 'wordt gelezen…') : bad ? `${bad} om na te kijken` : 'alles in orde' }}</span></div>
+    <CardHead title="Beveiliging" hid="sec-h" :sub="!s ? (err ? 'niet te lezen' : 'wordt gelezen…') : bad ? `${bad} om na te kijken` : 'alles in orde'" />
     <ul v-if="s" class="todo sec">
       <li v-for="[tone, title, text] in rows" :key="title">
-        <div class="todo-row static"><span class="dot" :class="tone"></span>
+        <div class="todo-row static"><StatusDot :tone="tone" />
           <span class="todo-t"><b>{{ title }}</b><span class="sec-t">{{ text }}</span></span>
           <span class="sec-s" :class="tone">{{ tone === 'ok' ? 'in orde' : tone === 'w' ? 'nakijken' : 'actie nodig' }}</span>
         </div>

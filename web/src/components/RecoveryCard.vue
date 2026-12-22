@@ -3,26 +3,20 @@ import { computed, ref } from 'vue'
 import { store, dayLabels } from '../store.js'
 import { fmtDur } from '../lib/format.js'
 import { insight } from '../lib/insight.js'
+import { spark } from '../lib/spark.js'
 import MetricTile from './MetricTile.vue'
 import MetricFocus from './MetricFocus.vue'
+import CardHead from './CardHead.vue'
 
 const focus = ref(null)
 
 
 const rec = computed(() => store.body?.recovery)
-function spark (vals, band) {
-  const v = (vals || []).map(x => x ?? null), ok = v.filter(x => x != null)
-  if (ok.length < 2) return null
-  const lo = Math.min(...ok, band?.[0] ?? Infinity), hi = Math.max(...ok, band?.[1] ?? -Infinity), W = 100, H = 26
-  const y = x => H - 3 - (x - lo) / ((hi - lo) || 1) * (H - 6)
-  const pts = v.map((x, i) => x == null ? null : [(i / (v.length - 1) * W).toFixed(1), y(x).toFixed(1)]).filter(Boolean)
-  return { W, H, d: 'M' + pts.map(p => p.join(' ')).join('L'), band: band ? { y: y(band[1]).toFixed(1), h: (y(band[0]) - y(band[1])).toFixed(1) } : null }
-}
 const tiles = computed(() => {
   const r = rec.value; if (!r) return []
   return [
     { id: 'hrv', ctx: { v: r.hrv, lo: r.hrv_low, hi: r.hrv_high, series: r.hrv_series }, k: 'HRV', v: r.hrv, u: 'ms', s: r.hrv == null || !r.hrv_low ? null : r.hrv < r.hrv_low ? ['Onder je bereik', 'w'] : r.hrv > r.hrv_high ? ['Boven je bereik', 'b'] : ['In je bereik', 'ok'],
-      sp: spark(r.hrv_series, r.hrv_low ? [r.hrv_low, r.hrv_high] : null) },
+      sp: spark(r.hrv_series, { band: r.hrv_low ? [r.hrv_low, r.hrv_high] : null }) },
     { id: 'rhr', ctx: { v: r.rhr, avg: r.rhr_avg, series: r.rhr_series }, k: 'Rusthartslag', v: r.rhr, u: 'bpm', s: r.rhr == null || r.rhr_avg == null ? null : r.rhr >= r.rhr_avg + 3 ? ['Hoger dan normaal', 'w'] : ['Normaal', 'ok'], sp: spark(r.rhr_series) },
     { id: 'sleep', ctx: { v: r.sleep_score, series: r.sleep_score_series }, k: 'Slaapscore', v: r.sleep_score, u: r.sleep_s ? fmtDur(r.sleep_s) : '', s: r.sleep_score == null ? null : r.sleep_score < 60 ? ['Matig', 'w'] : r.sleep_score < 80 ? ['Goed', 'ok'] : ['Uitstekend', 'ok'], sp: spark(r.sleep_score_series) },
     { id: 'bb', ctx: { v: r.bb_max, series: r.bb_max_series }, k: 'Body Battery', v: r.bb_max, u: 'max', s: r.bb_max == null ? null : r.bb_max < 50 ? ['Laag opgeladen', 'w'] : ['Opgeladen', 'ok'], sp: spark(r.bb_max_series) },
@@ -47,7 +41,7 @@ const tog = id => { focus.value = focus.value === id ? null : id }
 
 <template>
   <section class="card" aria-labelledby="rec-h">
-    <div class="card-head"><h2 id="rec-h">Herstel</h2><span class="sub">laatste 14 dagen</span></div>
+    <CardHead title="Herstel" hid="rec-h" sub="laatste 14 dagen" />
     <div v-if="!rec" class="body-empty">HRV, rusthartslag, slaap en Body Battery komen uit de Garmin Personal API.
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
     <MetricFocus v-if="rec && big" :key="focus" :m="big" @close="focus = null" />

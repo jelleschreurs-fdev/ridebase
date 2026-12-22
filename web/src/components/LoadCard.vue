@@ -6,6 +6,8 @@ import MoreToggle from './MoreToggle.vue'
 import { insight } from '../lib/insight.js'
 import InfoBtn from './InfoBtn.vue'
 import MetricFocus from './MetricFocus.vue'
+import CardHead from './CardHead.vue'
+import StatusDot from './StatusDot.vue'
 const focus = ref(null)
 const tog = id => { focus.value = focus.value === id ? null : id }
 const ins = computed(() => b.value ? { load_acute: insight('load_acute', { v: b.value.acute }), load_ratio: insight('load_ratio', { v: b.value.ratio }) } : {})
@@ -34,7 +36,7 @@ const day = d => new Date(d).toLocaleDateString('nl-BE', { day: 'numeric', month
 
 <template>
   <section class="card" aria-labelledby="load-h">
-    <div class="card-head"><h2 id="load-h">Belasting deze week</h2><span class="sub">{{ b?.source === 'personal_api' ? 'via Garmin Personal API' : '' }}</span></div>
+    <CardHead title="Belasting deze week" hid="load-h" :sub="b?.source === 'personal_api' ? 'via Garmin Personal API' : ''" />
     <div v-if="!b" class="body-empty">{{ store.plan ? 'Belasting kon niet berekend worden.' : 'Wordt berekend…' }}</div>
     <div v-else-if="!hasLoad" class="body-empty">Geen trainingsbelasting gevonden. Die komt uit Garmin: koppel de Personal API om ze te zien.
       <button class="btn ghost" @click="store.dialog = { kind: 'connect', tab: 'key' }">Key instellen</button></div>
@@ -62,10 +64,10 @@ const day = d => new Date(d).toLocaleDateString('nl-BE', { day: 'numeric', month
           <span class="m now" :style="{ left: scale(b.ratio) + '%' }" title="Nu in Garmin"></span>
           <span v-if="moved" class="m full" :style="{ left: scale(b.ratio_full) + '%' }" title="Na uploaden"></span></div>
         <div class="track-axis"><span :style="{ left: scale(0.8) + '%' }">0,8</span><span :style="{ left: scale(1.3) + '%' }">1,3</span></div>
-        <p v-if="ins.load_ratio?.kort" class="duid"><span class="dot" :class="ins.load_ratio.tone"></span>{{ ins.load_ratio.kort }}</p>
+        <p v-if="ins.load_ratio?.kort" class="duid"><StatusDot :tone="ins.load_ratio.tone" />{{ ins.load_ratio.kort }}</p>
       </div>
       <MetricFocus v-if="big && focus === 'load_ratio'" :m="big" class="in-body" @close="focus = null" />
-      <ul v-if="b.notes.length" class="notes load-sec"><li v-for="n in notes" :key="n.text"><span class="dot" :class="n.level === 'warn' ? 'w' : 'b'"></span><span>{{ n.text }}</span></li></ul>
+      <ul v-if="b.notes.length" class="notes load-sec"><li v-for="n in notes" :key="n.text"><StatusDot :tone="n.level === 'warn' ? 'w' : 'b'" /><span>{{ n.text }}</span></li></ul>
       <MoreToggle v-if="narrow" :open="open" more="Verloop van 4 weken" less="Minder tonen" @toggle="open = !open" />
     </div>
   </section>

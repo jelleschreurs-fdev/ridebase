@@ -5,11 +5,14 @@ import { ref, computed, watch } from 'vue'
 import { api, store, focusRows, focusRow, activityDetails } from '../store.js'
 import { detailTiles, detailList, splitBars, sessionGear, story, detailChart } from '../lib/detail.js'
 import DetailChart from './DetailChart.vue'
+import { spark } from '../lib/spark.js'
 import { isRun, plural } from '../lib/format.js'
 import { insight } from '../lib/insight.js'
 import InfoBtn from './InfoBtn.vue'
 import MetricFocus from './MetricFocus.vue'
 import MetricTile from './MetricTile.vue'
+import CardHead from './CardHead.vue'
+import StatusDot from './StatusDot.vue'
 
 const r = computed(() => focusRow())
 const run = computed(() => r.value && isRun(r.value))
@@ -47,13 +50,6 @@ watch(() => r.value?.key, () => { focus.value = null })
 // de ⓘ bij de zones op de ritkaart (vaste hoogte) maakt de uitleg hier groot
 watch(() => store.zonesFocus, z => { if (!z) return; focusZones.value = z; focus.value = 'zones'; store.zonesFocus = null })
 
-function spark (vals) {
-  const v = (vals || []).filter(x => x != null)
-  if (v.length < 3) return null
-  const lo = Math.min(...v), hi = Math.max(...v), W = 100, H = 26
-  const pts = v.map((x, i) => [(i / (v.length - 1) * W).toFixed(1), (H - 3 - (x - lo) / ((hi - lo) || 1) * (H - 6)).toFixed(1)])
-  return 'M' + pts.map(p => p.join(' ')).join('L')
-}
 
 // rondes: alleen voor activiteiten in Garmin; per activiteit één keer opgehaald
 const laps = ref(null), lapsState = ref('')
@@ -98,12 +94,11 @@ const dotOf = a => a === 'due' ? 'w due' : a === 'soon' ? 'w' : 'ok'
   <section v-if="r && (T.tiles.length || bars || chart || sg)" class="stage det" aria-label="Details van de gekozen sessie">
     <div class="side-col one">
       <section v-if="T.tiles.length" class="card" aria-labelledby="det-h">
-        <div class="card-head"><h2 id="det-h">Deze {{ what }}</h2>
-          <span class="sub">{{ T.ok ? `gemiddeld, tegenover je vorige ${plural(T.n, what, many)}` : 'gemiddeld' }}</span></div>
+        <CardHead :title="`Deze ${what}`" hid="det-h" :sub="T.ok ? `gemiddeld, tegenover je vorige ${plural(T.n, what, many)}` : 'gemiddeld'" />
         <MetricFocus v-if="big" :key="focus" :m="big" @close="focus = null" />
         <div class="tiles" :class="{ rest: big }" :style="big ? { '--cols': Math.max(rest.length, 1) } : null">
           <MetricTile v-for="t in rest" :key="t.k" :label="t.k" :value="t.v" :unit="t.u" :status="t.s"
-            :spark="spark(t.sp) ? { W: 100, H: 26, d: spark(t.sp) } : null" :advice="t.ins" :info="!!t.ins" :open="focus === t.id" @toggle="tog(t.id)" />
+            :spark="spark(t.sp, { min: 3, keepGaps: false })" :advice="t.ins" :info="!!t.ins" :open="focus === t.id" @toggle="tog(t.id)" />
         </div>
         <p v-if="hint" class="det-note">{{ hint }}
           <InfoBtn label="Afstand per hartslag" :open="focus === 'efficiency'" @toggle="tog('efficiency')" /> De lijntjes tonen je vorige {{ many }} met ongeveer dezelfde afstand; hoger is beter.</p>
@@ -115,23 +110,22 @@ const dotOf = a => a === 'due' ? 'w due' : a === 'soon' ? 'w' : 'ok'
       </section>
 
       <section v-if="chart" class="card" aria-labelledby="vl-h">
-        <div class="card-head"><h2 id="vl-h">Verloop</h2><span class="sub">zwaarste en makkelijkste stuk</span></div>
+        <CardHead title="Verloop" hid="vl-h" sub="zwaarste en makkelijkste stuk" />
         <DetailChart :chart="chart" :bands="bands" :active="lit" />
         <ul v-if="st" class="story">
           <li v-for="p in st.points" :key="p.title" @pointerenter="lit = p.kind" @pointerleave="lit = ''">
-            <span class="dot" :class="p.kind"></span><b>{{ p.title }}</b><span class="sv">{{ p.value }}</span>
+            <StatusDot :tone="p.kind" /><b>{{ p.title }}</b><span class="sv">{{ p.value }}</span>
             <span class="st">{{ p.text }}</span>
           </li>
         </ul>
       </section>
       <section v-else-if="detState === 'loading'" class="card">
-        <div class="card-head"><h2>Verloop</h2></div>
+        <CardHead title="Verloop" />
         <p class="body-empty">Verloop wordt gelezen…</p>
       </section>
 
       <section v-if="bars && !chart" class="card" aria-labelledby="km-h">
-        <div class="card-head"><h2 id="km-h">{{ run ? 'Tempo per km' : 'Snelheid per ronde' }}</h2>
-          <span v-if="best" class="sub">snelste: {{ best.label }}, {{ best.value }}</span></div>
+        <CardHead :title="run ? 'Tempo per km' : 'Snelheid per ronde'" hid="km-h" :sub="best ? `snelste: ${best.label}, ${best.value}` : ''" />
         <div class="load-body">
           <div class="bars km" :class="{ vals: showVals }" aria-hidden="true">
             <div v-for="b in bars" :key="b.i" class="b" :class="{ wk: b.tag === 'best', part: b.partial }" :title="`${b.label}: ${b.value}${b.hr ? ', ' + Math.round(b.hr) + ' bpm' : ''}`">
@@ -151,18 +145,18 @@ const dotOf = a => a === 'due' ? 'w due' : a === 'soon' ? 'w' : 'ok'
         </div>
       </section>
       <section v-else-if="!chart && detState !== 'loading' && (lapsState === 'loading' || (r.kind === 'local' && !r.garmin))" class="card">
-        <div class="card-head"><h2>{{ run ? 'Tempo per km' : 'Snelheid per ronde' }}</h2></div>
+        <CardHead :title="run ? 'Tempo per km' : 'Snelheid per ronde'" />
         <p class="body-empty">{{ lapsState === 'loading' ? 'Rondes worden gelezen…' : `De rondes komen uit Garmin. Deze ${what} staat er nog niet in.` }}</p>
       </section>
     </div>
 
     <div class="side-col">
       <section v-if="sg" class="card" aria-labelledby="sg-h">
-        <div class="card-head"><h2 id="sg-h">Materiaal</h2><span class="sub">{{ sg.name || (run ? 'geen schoen gekoppeld' : 'geen fiets gekoppeld') }}</span></div>
+        <CardHead title="Materiaal" hid="sg-h" :sub="sg.name || (run ? 'geen schoen gekoppeld' : 'geen fiets gekoppeld')" />
         <ul v-if="sg.items.length" class="todo sg">
           <li v-for="it in sg.items" :key="it.id">
             <button type="button" class="todo-row" @click="openGear">
-              <span class="dot" :class="dotOf(it.advice[0])"></span>
+              <StatusDot :tone="dotOf(it.advice[0])" />
               <span class="todo-t"><span class="sg-name"><b>{{ it.name }}</b><small v-if="it.sub"> · {{ it.sub }}</small></span>
                 <span class="sg-line"><span class="sg-bar" aria-hidden="true"><i :class="it.advice[0]" :style="{ width: (it.pct ?? 0) + '%' }"></i></span>
                   <span class="sg-km">{{ it.km != null ? Math.round(it.km).toLocaleString('nl-BE') : '–' }}<template v-if="it.limit"> van {{ it.limit.toLocaleString('nl-BE') }}</template> km</span></span>

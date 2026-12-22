@@ -7,6 +7,8 @@ import { formSummary, recoverySummary, gearSummary, newRideCount, attentionItems
 import RideHero from '../components/RideHero.vue'
 import MoreToggle from '../components/MoreToggle.vue'
 import { narrow } from '../composables/narrow.js'
+import CardHead from '../components/CardHead.vue'
+import StatusDot from '../components/StatusDot.vue'
 
 const today = new Date().toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' })
 const form = computed(() => formSummary(store.body))
@@ -34,13 +36,13 @@ const shownTodo = computed(() => narrow.value && !allTodo.value ? listTodo.value
   </section>
   <section class="section today-todo">
       <section class="card" aria-labelledby="todo-h">
-        <div class="card-head"><h2 id="todo-h">Aandacht</h2><span class="sub">{{ listTodo.length ? plural(listTodo.length, 'punt', 'punten') : '' }}</span></div>
+        <CardHead title="Aandacht" hid="todo-h" :sub="listTodo.length ? plural(listTodo.length, 'punt', 'punten') : ''" />
         <ul v-if="listTodo.length" class="todo">
           <li v-for="(x, i) in shownTodo" :key="i">
             <button v-if="x.dialog" type="button" class="todo-row" @click="store.dialog = { kind: 'connect' }">
-              <span class="dot" :class="x.dot"></span><span class="todo-t">{{ x.text }}</span><span class="todo-a">{{ x.act }}</span></button>
+              <StatusDot :tone="x.dot" /><span class="todo-t">{{ x.text }}</span><span class="todo-a">{{ x.act }}</span></button>
             <router-link v-else class="todo-row" :to="x.bike ? { path: x.to, query: { fiets: x.bike } } : x.to">
-              <span class="dot" :class="x.dot"></span><span class="todo-t">{{ x.text }}</span><span class="todo-a">{{ x.act }}</span></router-link>
+              <StatusDot :tone="x.dot" /><span class="todo-t">{{ x.text }}</span><span class="todo-a">{{ x.act }}</span></router-link>
           </li>
         </ul>
         <div v-if="narrow && listTodo.length > 3" class="card-more"><MoreToggle :open="allTodo" :more="`Nog ${plural(listTodo.length - 3, 'punt', 'punten')}`" @toggle="allTodo = !allTodo" /></div>

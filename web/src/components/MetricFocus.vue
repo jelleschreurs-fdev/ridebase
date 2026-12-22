@@ -3,6 +3,7 @@
 // Geen venster op de voorgrond; de kaart wordt groter en de andere cijfers schuiven eronder.
 import { onMounted, ref } from 'vue'
 import MetricChart from './MetricChart.vue'
+import StatusDot from './StatusDot.vue'
 const props = defineProps({ m: { type: Object, required: true } })
 defineEmits(['close'])
 const root = ref(null)
@@ -22,7 +23,7 @@ void props
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
       </button>
     </div>
-    <p v-if="m.item.kort" class="duid big"><span class="dot" :class="m.item.tone"></span>{{ m.item.kort }}</p>
+    <p v-if="m.item.kort" class="duid big"><StatusDot :tone="m.item.tone" />{{ m.item.kort }}</p>
     <MetricChart v-if="m.chart" :chart="m.chart" />
     <dl class="mf-info">
       <div v-if="m.item.nu"><dt>Hoe sta je ervoor</dt><dd>{{ m.item.nu }}</dd></div>

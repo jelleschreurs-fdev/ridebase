@@ -9,6 +9,7 @@ import MoreToggle from '../components/MoreToggle.vue'
 import ShoesCard from '../components/ShoesCard.vue'
 import EmptyGear from '../components/EmptyGear.vue'
 import { narrow } from '../composables/narrow.js'
+import CardHead from '../components/CardHead.vue'
 
 const route = useRoute(), router = useRouter()
 const card = ref(null), showRetired = ref(false)
@@ -45,7 +46,7 @@ function zoom (c) { if (c.retired) return; window.scrollTo({ top: 0, behavior: '
     <BikeCard ref="card" :bike="bike" :limit="0" @select="select" />
     <div class="side-col one">
       <section class="card" aria-labelledby="parts-h">
-        <div class="card-head"><h2 id="parts-h">Onderdelen</h2><span class="sub">{{ fmtNum(bs.km) }} km · {{ bs.rides || 0 }} ritten</span></div>
+        <CardHead title="Onderdelen" hid="parts-h" :sub="`${fmtNum(bs.km)} km · ${bs.rides || 0} ritten`" />
         <ul class="mlist m-only" aria-label="Onderdelen">
           <li v-for="c in mobileComps" :key="c.id">
             <button type="button" class="mrow" :class="{ retired: c.retired }" :disabled="!!c.retired" @click="zoom(c)">
@@ -76,7 +77,7 @@ function zoom (c) { if (c.retired) return; window.scrollTo({ top: 0, behavior: '
         </div>
       </section>
       <section class="card" aria-labelledby="use-h">
-        <div class="card-head"><h2 id="use-h">Gebruik</h2><span class="sub">{{ fmtNum(bs.km_indoor) }} binnen · {{ fmtNum(bs.km_outdoor) }} buiten</span></div>
+        <CardHead title="Gebruik" hid="use-h" :sub="`${fmtNum(bs.km_indoor)} binnen · ${fmtNum(bs.km_outdoor)} buiten`" />
         <div v-if="narrow" class="card-more"><MoreToggle :open="useOpen" more="Details" less="Verbergen" @toggle="useOpen = !useOpen" /></div>
         <dl v-if="!narrow || useOpen" class="kv">
           <dt>Sinds</dt><dd>{{ fmtDay(bs.since) }}</dd>

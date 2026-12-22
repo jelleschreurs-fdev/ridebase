@@ -824,8 +824,16 @@ ol.steps li + li { margin-top: 4px; }
 .mt-label { font-size: 13px; line-height: 20px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mt-status { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; font-size: 12px; line-height: 20px; color: var(--muted); white-space: nowrap; overflow: hidden; }
 .mt-st-t { overflow: hidden; text-overflow: ellipsis; }
-.mt-head .info-btn { display: grid; place-items: center; width: 20px; height: 20px; margin: 0 -4px 0 0; align-self: center; position: relative; }
-.mt-head .info-btn svg { display: block; width: 11px; height: 11px; }
+.mt-hint { display: block; width: 11px; height: 11px; opacity: .5; }
+/* klikbare tegel: desktop toont het via hover, touch via het kleine ⓘ */
+.card .mtile.clickable { cursor: pointer; transition: background-color .15s ease; border-radius: 10px; }
+.card .mtile.clickable:focus-visible { outline: 2px solid var(--cobalt); outline-offset: -2px; }
+@media (hover: hover) {
+  .mt-hint { display: none; }
+  .card .mtile.clickable:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  .card .mtile.clickable:hover .mt-label { color: var(--ink); }
+}
+@media (prefers-reduced-motion: reduce) { .card .mtile.clickable { transition: none; } }
 .mt-value { display: flex; align-items: baseline; height: 40px; font-weight: 300; font-size: 36px; line-height: 40px; letter-spacing: -0.02em; white-space: nowrap; }
 .mt-value small { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 4px; letter-spacing: 0; }
 .mtile.empty .mt-value { color: var(--faint); }
