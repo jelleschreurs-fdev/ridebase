@@ -127,11 +127,16 @@ const multi = computed(() => {
   for (const e of ends) e.ly = Math.min(e.ly ?? e.last.y, H - B - 2)
   const labels = c.labels || []
   const ticks = [0, Math.floor((n - 1) / 2), n - 1].filter((t, i, a) => a.indexOf(t) === i && labels[t]).map(t => ({ x: x(t), t: labels[t] }))
+  // positie van het grote waardelabel bij het laatste punt van de gekozen lijn
+  const fl = f && lines.find(l => l.on)?.last
+  const clash = ly => !!fl && sideOn.value && Math.abs(ly - (fl.y - 10)) < 16
   // band: label hoort bij de rand waar die waarde echt ligt (bij een omgekeerde reeks staat de laagste waarde bovenaan)
   const bandE = f?.band ? f.band.map(v => ({ v, y: y(toRel(v)) })).sort((p, q) => p.y - q.y) : null
   return {
     lines, ticks, zero: y(0), top: T + 12, bot: H - B - 6, R2, xEnd: W - R2, focus: !!f, fmt, plotH: H - T - B,
-    band: bandE ? { y: bandE[0].y, h: bandE[1].y - bandE[0].y, hiY: bandE[0].y, loY: bandE[1].y, hi: fmt(bandE[0].v), lo: fmt(bandE[1].v) } : null,
+    band: bandE ? { y: bandE[0].y, h: bandE[1].y - bandE[0].y, hiY: bandE[0].y, loY: bandE[1].y, hi: fmt(bandE[0].v), lo: fmt(bandE[1].v),
+      // een bandlabel dat op de waarde van vannacht zou vallen, laten we weg (die waarde staat er al groot)
+      hideHi: clash(bandE[0].y + 14), hideLo: clash(bandE[1].y - 6) } : null,
     warn: (f?.warn || []).map(w => ({ y: y(toRel(w.v)), label: w.label })),
   }
 })
@@ -180,8 +185,8 @@ const bars = computed(() => {
       <text class="mc-lbl" :x="L" :y="multi.top">{{ chart.upLabel || 'boven gemiddelde' }}</text>
       <text class="mc-lbl" :x="L" :y="multi.bot">{{ chart.downLabel || 'onder gemiddelde' }}</text>
       <template v-if="multi.band">
-        <text class="mc-lbl mc-in" :x="sideOn ? multi.xEnd - 4 : multi.xEnd + 10" :y="sideOn ? multi.band.hiY + 14 : multi.band.hiY + 4" :text-anchor="sideOn ? 'end' : 'start'">{{ multi.band.hi }}</text>
-        <text class="mc-lbl mc-in" :x="sideOn ? multi.xEnd - 4 : multi.xEnd + 10" :y="sideOn ? multi.band.loY - 6 : multi.band.loY + 4" :text-anchor="sideOn ? 'end' : 'start'">{{ multi.band.lo }}</text>
+        <text v-if="!multi.band.hideHi" class="mc-lbl mc-in" :x="sideOn ? multi.xEnd - 4 : multi.xEnd + 10" :y="sideOn ? multi.band.hiY + 14 : multi.band.hiY + 4" :text-anchor="sideOn ? 'end' : 'start'">{{ multi.band.hi }}</text>
+        <text v-if="!multi.band.hideLo" class="mc-lbl mc-in" :x="sideOn ? multi.xEnd - 4 : multi.xEnd + 10" :y="sideOn ? multi.band.loY - 6 : multi.band.loY + 4" :text-anchor="sideOn ? 'end' : 'start'">{{ multi.band.lo }}</text>
       </template>
       <g v-for="w in multi.warn" :key="'w' + w.label" class="mc-in">
         <line class="mc-warn" :x1="L" :x2="multi.xEnd" :y1="w.y" :y2="w.y" />

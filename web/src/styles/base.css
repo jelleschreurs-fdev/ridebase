@@ -964,3 +964,8 @@ button.advice-row { cursor: pointer; }
 .mc-legend i.ref { border-top: 1.5px dashed var(--muted); }
 /* status als gekleurde tekst in een tegel met een kleurbol (geen twee bollen in één tegel) */
 .mt-st-t.tone-ok { color: var(--add); } .mt-st-t.tone-w, .mt-st-t.tone-bad { color: var(--warn); } .mt-st-t.tone-b { color: var(--cobalt); }
+
+/* tegels naast de grafiek: een lange status loopt over een tweede regel in plaats van afgekapt te worden */
+.mb-side .mt-head { height: auto; min-height: 20px; align-items: start; }
+.mb-side .mt-status { white-space: normal; overflow: visible; text-align: right; line-height: 16px; padding-top: 2px; }
+.mb-side .mt-st-t { overflow: visible; text-overflow: clip; }

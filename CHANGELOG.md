@@ -13,6 +13,11 @@ Versies volgen `0.minor.patch`. Ridebase vraagt een vaste minorversie van mywhoo
 
 
 
+
+## 0.2.55
+- Inzoomen: een bandlabel dat op de waarde van vannacht zou vallen, wordt weggelaten.
+- Tegels naast de grafiek: een lange status loopt over een tweede regel in plaats van afgekapt te worden.
+
 ## 0.2.54
 - Overzicht: algemene legende met een gekleurde bol per cijfer; de tegels gebruiken dezelfde bollen. De status staat in die tegels als gekleurde tekst (geen twee bollen in één tegel).
 - Gemiddelde-lijn beter zichtbaar en duidelijker benoemd: "gemiddelde per cijfer (14 d)". Korter: "elk cijfer t.o.v. zijn eigen gemiddelde", "boven/onder gemiddelde".
